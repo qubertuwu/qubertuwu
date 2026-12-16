@@ -1,0 +1,320 @@
+# Qubert OS — Ice Station · Design System
+
+## 1. Positioning
+
+Qubert is a developer who builds bots, websites, automations, presentations and Word documents, and sets up AI models. The work runs on Linux: console utilities and system programs written on NixOS and CachyOS, in C#, C++, CSS, Java, Rust and Python. The profile is not a CV page. It is one working OS window, "Qubert OS", running on a quiet ice station. Each block is a window, widget or dock inside that window. Visitors read it the way they would scan a desktop: who this is, what runs here, what has shipped. The tone is calm and exact. Every claim matches something real or a placeholder.
+
+**Tagline options**
+
+| # | Tagline | Chars |
+|---|---|---|
+| A | Bots, web and automation. Built Linux-first. | 44 |
+| B | Declarative setup, fast output. | 31 |
+| C | From chat bot to slide deck — one workstation. | 46 |
+
+**Chosen: A.** It names three concrete deliverables and the platform with no adjectives, so the grade is not inflated.
+At 44 monospace characters it fits the 4.85 s typewriter at 110 ms per character inside a 528 px line.
+
+---
+
+## 2. Layout
+
+### 2.1 README — 840 px, one OS window
+
+Concept: all SVGs share the same flat `night-900` ground and draw one continuous 1 px outer frame at x = 0.5 and x = 839.5. The frame only has 28 px corners at the very top (titlebar) and the very bottom (footer). Stacked, they read as a single window. Inner windows never span the full width. Each row has its own width, offset and asymmetry. That is what separates this from a stack of full-width panels.
+
+Seam rule: GitHub inserts a gap of about 4 px between inline images on separate lines (`<br>`). Every file is designed to tolerate a 0–6 px gap. No inner element comes closer than 24 px to a file's top or bottom edge, so a seam always reads as a hairline divider in both dark and light GitHub themes.
+
+```
+README.md · content width 840 · all images in one centered <p>, separated by <br>
+
+  y      0                                                          840
+  0     ╭────────────────────────────────────────────────────────────╮
+        │ ● ● ●      QUBERT OS — ICE STATION      ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪  │ titlebar.svg     840×56
+  56    ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ seam ≈4 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+  60    │  ╭───────────────────────────────────────────────────────╮ │
+        │  │ QUBERT@ICE-STATION: ~                                  │ │
+        │  │                                          ╭─────────╮   │ │
+        │  │ Qubert                                   │    ✻    │   │ │ hero.svg         840×420
+        │  │ Developer · bots, web, automation        │  flake  │   │ │ window 792×372 r28
+        │  │ Bots, web and automation. Built Linux-f█ ╰─────────╯   │ │
+        │  │ LINUX-NATIVE · NIXOS · CACHYOS                         │ │
+        │  │ [tux] [nix] [cachy]                                    │ │
+        │  ╰───────────────────────────────────────────────────────╯ │
+  480   ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+  484   │  ╭ ABOUT ─────────────────────────╮  ╭ WHOAMI ───────────╮ │
+        │  │ 76 words, Golos 14/20           │  │ ROLE  Developer   │ │ about.svg        840×288
+        │  │ …                               │  │ OS    NixOS·Cachy │ │ 480×240 + 288×240
+        │  ╰─────────────────────────────────╯  ╰───────────────────╯ │
+  772   ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+  776   │                         STACK                              │
+        │            ╭──[■][■][■][■][■][■] │ [▲][▲][▲]──╮            │ stack.svg        840×160
+        │            C# · C++ · CSS · JAVA · RUST · PYTHON | …       │ dock 520×72 r28
+  936   ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+  940   │ ╭ PROJECT 01 ──────────────╮ ┆ ╭ PROJECT 02 ──────────────╮ │ project-1.svg ┆ project-2.svg
+        │ │ title / desc / stack    │ ┆ │                          │ │ 416×184 each, linked
+  1124  ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+  1128  │ ╭ PROJECT 03 ──────────────╮ ┆ ╭ PROJECT 04 ──────────────╮ │ project-3.svg ┆ project-4.svg
+  1312  ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+  1316  │  ╭ SYSTEM MONITOR ───────────────────────────────────────╮ │
+        │  │ [COMMITS] [PRS] [STARS] [REPOS] │ TOP LANGUAGES ▮▮▮▮ │ │ monitor.svg      840×220
+        │  │ ▁▂▃▅▂▁▃▆▂… 52 WEEKS                                    │ │ window 792×172
+  1536  ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+  1540  │      ╭ TOOLS ──────────────────────────────────────────╮    │
+        │      │ AI   (ANTIGRAVITY)(OPENCODE)(GEMINI 4 NEON)(…)  │    │ tools.svg        840×152
+        │      │ DEV  (GIT)(GITHUB ACTIONS)(FIGMA)(BLENDER)(…)   │    │ panel 712×104
+  1692  ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+  1696  │   *    .     *       .        *                 🎅64       │
+        │▲▲▼▲▲▼▲▲▲▼▲▲▼▲▲▲▼▲ ice shelf ▲▲▼▲▲▲▼▲▲▼▲▲▲▼▲▲▼▲▲▲▼▲▲▲▼▲▲▼▲▲▲│ footer.svg       840×200
+        │ ☃32 QUBERT OS                         {{BUILD_DATE}}   EN │ taskbar 48
+  1896  ╰────────────────────────────────────────────────────────────╯
+  1912    GitHub · Telegram · Email · Site        (markdown text links, 24)
+  1936    total ≈ 1936 px (images 1872 + seams 28 + links row 36)
+```
+
+**Panel specs (README).** All coordinates are local to the file. All windows use Glass §4 unless marked otherwise.
+
+| File | Size | Contents and geometry |
+|---|---|---|
+| titlebar | 840×56 | Top corners r28. Traffic lights: 3 circles Ø12 at x 24/44/64, y 28. Colours: close `moroz`, minimize `ice-300`, zoom `cyan-400`, each with a 1px `night-900` inner ring. Title: label style, `frost`, centered at x 420. Garland: 16 pixel bulbs 6×6, x 520–808, step 18, hung on a 1px `frost` 40% wire with 4 px sag. Bottom hairline `rgba(76,195,242,.18)`. |
+| hero | 840×420 | Window x24 y24 792×372 r28. Header bar 40 tall with a label at x56. Content padding 32. Left column 544 wide. Name baseline y 136 (Unbounded 61/64, `snow`). Role y 152–184 (Golos 20/32, `frost`). Tagline y 208–236 (JetBrains Mono 500 20/28, `ice-300`, 528 px max). Cursor block 12×22 `ice-300`. Third line y 268 (label, `frost`). Platform icons 24×24 at y 308, gap 16. Right: glass disc Ø200 centered at (688, 210) holding the NixOS-form flake 160×160, `ice-300` 2px strokes. |
+| about | 840×288 | ABOUT window x24 y24 480×240 r20: label at y 48, text block 416 wide from y 72, Golos 14/20 `snow`, max 9 lines. WHOAMI widget x528 y24 288×240 r20: 4 rows, 48 apart, key in label style `frost`, value Golos 14/20 `snow`. |
+| stack | 840×160 | Label "STACK" centered at y 32. Dock x160 y48 520×72 r28, padding 16. 6 language tiles 40×40 r12 (`night-700` fill, 16px icon centered), gap 8. Divider 1px `frost` 30%, 16 px margins. 3 OS tiles 48×48 r12 (24px icon). Caption row at y 136, label style `frost`. |
+| project-N | 416×184 | Window x16 y16 384×152 r20 (left card draws the outer frame line at x 0.5, right card at x 415.5). Header 32: label "PROJECT 0N" `frost` + title text in the header right? No: header holds the label only. Title Unbounded 20/28 `snow` at y 64. Description Golos 14/20 `frost`, 2 lines, max 96 chars. Stack chips: label style in pills h24 r999 at y 128. "OPEN ↗" label `ice-500` aligned right at y 136. |
+| monitor | 840×220 | Window x24 y24 792×172 r20. 4 metric tiles 128×72 r12 at y 64, x 56/192/328/464: value Unbounded 25/32 `snow`, label below. Top-languages column x 616 (176 wide): 5 bars 176×6 r999, 20 apart, fill `ice-500`, track `night-700`. Sparkline: 52 bars 4 wide, gap 4, max 24 tall, `ice-300` 70%, at y 152. |
+| tools | 840×152 | Panel x64 y24 712×104 r20. Row label 40 wide ("AI" / "DEV"). Chips h32 r999, padding 12, label style `snow` on `night-700`, gap 8. Rows at y 40 and y 80. |
+| footer | 840×200 | Bottom corners r28. Ice shelf: jagged polygon y 88–152, `night-700` fill, 2px `ice-300` top edge, icicles 4–12 px. Moroz 64×64 sits on the shelf at x 712 y 40. Taskbar y 152–200 `night-800`: snowman 32×32 at x 16 y 160, pixel text "QUBERT OS" (5×7 ×2), `{{BUILD_DATE}}` and "EN"/"RU" right-aligned at x 808. |
+
+Language variants: hero, about, project-1…4 and monitor ship as `-en` and `-ru` files. titlebar, stack, tools and footer are shared. Pixel text is Latin and digits only.
+
+### 2.2 Site — home page
+
+Grid: container 1120, 12 columns of 71.33, gutter 24. Section padding 96 desktop / 64 mobile.
+Spans: 3 cols = 262, 4 = 357, 5 = 453, 6 = 548, 7 = 643.
+
+```
+DESKTOP ≥1200 (viewport 1440)
+┌──────────────────────────────────────────────────────────────────────┐
+│            ╭ nav 1120×56 r999 · fixed top 16 ────────────────────╮   │
+│            │ ☃ QUBERT     About Services Stack Projects Contacts  EN|RU│
+│            ╰─────────────────────────────────────────────────────╯   │
+│ HERO  min-height 760 · snow canvas behind full section               │
+│   cols 1–7 (643)                       cols 8–12 (453)               │
+│   QUBERT@ICE-STATION: ~                ╭ glass window 453×420 r28 ╮ │
+│   Qubert                 61/64         │      ✻  flake 200        │ │
+│   Developer · bots…      20/32         │   [tux] [nix] [cachy]    │ │
+│   Bots, web and auto█    mono 20/28    ╰──────────────────────────╯ │
+│   LINUX-NATIVE · NIXOS · CACHYOS                                     │
+│   [ View projects ]  [ Contact ]       buttons h48 r999              │
+├──────────────────────────────────────────────────────────────────────┤
+│ ABOUT  cols 1–5: Sculta render 453×453 r28 │ cols 6–12: heading 39,   │
+│                                            │ body 16/24, pull line 25 │
+├──────────────────────────────────────────────────────────────────────┤
+│ SERVICES  heading                                                    │
+│ [262×200][262×200][262×200][262×200]      row 1: 4 × 3 cols          │
+│ [357×200      ][357×200      ][357×200      ]  row 2: 3 × 4 cols     │
+├──────────────────────────────────────────────────────────────────────┤
+│ STACK  dock 760×88 centered · AI + DEV chip rows below, 2 × h32      │
+├──────────────────────────────────────────────────────────────────────┤
+│ PROJECTS  [548×320 window][548×320 window]                           │
+│           [548×320 window][548×320 window]                           │
+├──────────────────────────────────────────────────────────────────────┤
+│ CONTACTS  window cols 3–10 (738×280): 4 rows h56                     │
+├──────────────────────────────────────────────────────────────────────┤
+│ FOOTER  ice shelf 120 + Moroz 64 (2× = 128 rendered) + taskbar 48    │
+└──────────────────────────────────────────────────────────────────────┘
+
+MOBILE <768 (viewport 390 · margins 16 · content 358 · 4 cols · gutter 16)
+┌──────────────────────────────┐
+│ ╭ nav 358×48 r999 ─────────╮ │  ☃ QUBERT ·········· EN|RU [≡]
+│ ╰──────────────────────────╯ │
+│ HERO  pad 64                 │
+│ Qubert            39/48      │
+│ role              16/24      │
+│ tagline█          mono 16/24 │  (wraps to 2 lines, typewriter off)
+│ LINUX-NATIVE · NIXOS · CACHY │
+│ [ View projects ]  h48 full  │
+│ [ Contact ]        h48 full  │
+│ ╭ glass 358×280 r20 ───────╮ │
+│ ╰──────────────────────────╯ │
+│ ABOUT render 358×358, text   │
+│ SERVICES 7 × card 358×auto   │
+│ STACK dock wraps 2 rows      │
+│ PROJECTS 4 × 358×280         │
+│ CONTACTS 4 rows h56          │
+│ FOOTER shelf 80 + taskbar 48 │
+└──────────────────────────────┘
+TABLET 768–1199: 8 cols, gutter 24, margins 32; hero stacks; services 2-up; projects 2-up.
+```
+
+---
+
+## 3. Tokens
+
+### 3.1 Colour (contrast measured on night-900)
+
+| Token | Hex | Role | Contrast |
+|---|---|---|---|
+| night-900 | #060B18 | Page and README ground | — |
+| night-800 | #0B1226 | Window body fallback, taskbar | — |
+| night-700 | #121C33 | Tiles, chips, tracks, ice shelf | — |
+| snow | #F2FBFF | Primary text, headings | 18.7:1 (≈16.3:1 on night-700) |
+| frost | #7C9CC4 | Secondary text, labels, captions | 6.9:1 (≈6.0:1 on night-700) |
+| ice-300 | #A5E4FF | Tagline, emblem strokes, key accents | 14.2:1 |
+| ice-500 | #4CC3F2 | Links, buttons, bars, interactive | 9.7:1 |
+| cyan-400 | #22D3EE | Focus ring, glow, glints | ≈10.8:1 (computed) |
+| moroz | #E4572E | Moroz's coat, close light, garland colour 4 | ≈5.3:1 (computed). Use only at ≥24 px or as non-text graphics. Max 5% of any composition. |
+
+Ground gradient (site and README): night-900 flat, plus a radial `night-700` at 40% opacity (radius 60% of the width) behind the main window of each file or section.
+
+### 3.2 Typography
+
+| Role | Face | Weight | Size/line | Tracking | Case |
+|---|---|---|---|---|---|
+| display-xl | Unbounded | 600 | 61/64 | −0.02em | Sentence |
+| display-l | Unbounded | 600 | 49/56 | −0.02em | Sentence |
+| h1 | Unbounded | 600 | 39/48 | −0.02em | Sentence |
+| h2 | Unbounded | 600 | 31/40 | −0.02em | Sentence |
+| h3 | Unbounded | 600 | 25/32 | −0.02em | Sentence |
+| title-s | Unbounded | 600 | 20/28 | −0.02em | Sentence |
+| lead | Golos Text | 400 | 20/32 | 0 | Sentence |
+| body | Golos Text | 400 | 16/24 | 0 | Sentence |
+| body-strong | Golos Text | 500 | 16/24 | 0 | Sentence |
+| small | Golos Text | 400 | 14/20 | 0 | Sentence |
+| mono-type | JetBrains Mono | 500 | 20/28 (16/24 mobile) | 0 | As written |
+| label | JetBrains Mono | 500 | 12/16 | 0.08em | UPPERCASE |
+| pixel | Qubert 5×7 bitmap | — | 7 px cap, ×2 = 14 | 1 px gap | UPPERCASE |
+
+- Mobile: display-xl → 39/48; h1 → 31/40; h2 → 25/32.
+- README: every glyph is converted to outlines, pre-scaled to final px, with coordinates at 1 decimal. Each unique glyph is defined once in `<defs>` and placed with `<use>`. No `<text>` and no font files.
+- Forbidden faces: Inter, Poppins, Montserrat, Space Grotesk, Roboto, Manrope, Playfair, Open Sans.
+
+### 3.3 Spacing, radii, borders
+
+- Spacing (8-grid): 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96.
+- Radii: 8 = buttons-s, inputs. 12 = tiles, icon tiles. 20 = windows, cards. 28 = hero window, README outer corners, dock. 999 = pills, chips, nav, buttons.
+- Border: always 1px. Glass edge per §4. Solid divider `rgba(124,156,196,.30)` (frost 30%).
+
+### 3.4 Elevation
+
+| Token | Value | Use |
+|---|---|---|
+| shadow-glass | 0 24px 60px rgba(0,0,0,.45) | Every glass window |
+| shadow-chip | 0 8px 24px rgba(0,0,0,.35) | Hovered chips and buttons (site only) |
+| glow-inner | inset 0 0 24px rgba(34,211,238,.12) | Glass L3 |
+| focus | 2px solid cyan-400, offset 2px | All focusable elements |
+
+---
+
+## 4. Glass (Liquid Glass, ice tint)
+
+Three layers, always in this order, bottom to top:
+
+| Layer | Spec |
+|---|---|
+| L1 Body | Fill `rgba(165,228,255,.06)`. Backdrop blur 18 px (nav, chips), 20 px (cards), 24 px (hero window). Saturate 160%. Monochrome noise at 3% opacity, 128×128 tile. |
+| L2 Edge | 1px inset stroke as a vertical gradient: 0% `rgba(242,251,255,.35)` → 40% transparent → 60% transparent → 100% `rgba(76,195,242,.18)`. Specular: a 160 px wide band (transparent → `rgba(242,251,255,.9)` → transparent) clipped to the top 1.5 px of the edge, sweeping every 7 s (MOTION §2). |
+| L3 Depth | Inner glow `inset 0 0 24px rgba(34,211,238,.12)`. Drop shadow `0 24px 60px rgba(0,0,0,.45)`. |
+
+**Site fallback chain**
+
+1. **WebGL2 refraction.** Applies only to the hero window and the nav (max 2 canvases). Displacement lives in a 16 px edge band: 6 px offset at the edge, 0 at the inner end of the band. RGB split of 0.5 px (R out, B in). Center stays undistorted.
+   Use it only when WebGL2 is present, `navigator.deviceMemory ≥ 4` (or unknown), there is no reduced-transparency preference, and measured fps stays ≥ 50.
+2. **backdrop-filter.** L1–L3 as specified, without refraction. This is also the default for cards and chips.
+3. **Solid.** Fill `rgba(11,18,38,.94)` (night-800 at 94%) with no blur. Keep L2 edge and L3 shadow.
+   Use it when backdrop-filter is unsupported or `prefers-reduced-transparency: reduce` is set.
+
+**README glass (SVG).** No backdrop exists in SVG, so it is faked statically:
+
+- L1: a pre-blurred copy of the static ground under the window (feGaussianBlur stdDeviation 10, feColorMatrix saturate 1.6), plus the fill rgba and a feTurbulence noise rect (baseFrequency .9, numOctaves 2) at opacity .03.
+- L2: gradient stroke.
+- L3: a blurred 8 px stroke of glow colour clipped inside, plus feDropShadow dy 24, stdDeviation 30, opacity .45.
+- Animated snow is never inside a filtered group.
+
+---
+
+## 5. Pixel layer
+
+- **Grids:** 16×16 language icons, 24×24 platform icons, 32×32 snowman, 64×64 Moroz, 5×7 font. Render at integer scale only (×1, ×2). In SVG: integer coordinates, `shape-rendering: crispEdges`, merged rect runs as one path per colour. On the site: `image-rendering: pixelated`.
+- **No anti-aliasing:** no half-pixels, no gradients, no alpha below 100% inside a sprite, no rotation except 90° steps.
+- **Outline:** 1 px `night-900`, never black. Light comes from the top-left: a 1 px `snow` or `cyan-400` glint on top-left edges, `frost` shade on bottom-right.
+
+**Sprite palette (indexed, tokens only)**
+
+| Idx | Token | Use |
+|---|---|---|
+| 0 | transparent | — |
+| 1 | night-900 | Outline, eyes, buttons |
+| 2 | night-700 | Cast shadow |
+| 3 | frost | Shade on snow and beard |
+| 4 | ice-500 | Scarf, staff, mid-tones |
+| 5 | ice-300 | Moroz face (ice-born station Moroz), highlights |
+| 6 | snow | Snow body, beard, coat trim |
+| 7 | cyan-400 | Glint (1–2 px), staff flake |
+| 8 | moroz | Snowman nose (2 px), Moroz coat and hat, cheeks (1 px each) |
+
+- **Snowman 32×32:** 3 stacked balls (Ø 10 / 12 / 14), `ice-500` scarf (2 rows), `moroz` nose 2×1, eyes 1×2 each. He sits at the left of the taskbar as the start button.
+- **Moroz 64×64:** coat about 30% of the sprite, `snow` trim 2 px, beard 18 px tall, staff topped with a 7×7 NixOS-form flake in `cyan-400`.
+- **Snowflake (NixOS form):** 6 rays at 60° with a hexagon hub. Ray length 3 units, hub = a hexagon of side 1 unit, ray tips forked at 1 unit. Sizes 6 / 10 / 14 px in motion, 160 px emblem. Strokes, never filled blobs.
+
+---
+
+## 6. 3D asset (Sculta render)
+
+| Where | Output | Budget |
+|---|---|---|
+| OG / social preview | 1280×640 PNG (GitHub repo social preview) + 1200×630 crop for the site `og:image` | ≤ 300 KB each |
+| Site About block | 912×912 (2× of 456) AVIF + WebP fallback, shown at 453×453 r28 | AVIF ≤ 100 KB, WebP ≤ 140 KB |
+| README | Not used (budget) | — |
+
+- **Scene:** a small hexagonal ice station module with a glass dome, a NixOS-form flake antenna, and the snowman (voxel version of the 32 px sprite) beside it on a snow plane. Isometric camera at 35°.
+- **Palette lock:**
+  - Ground `night-900`, snow `snow`, ice `ice-300` subsurface, glass `ice-500` transmission tint, emission `cyan-400` only on the antenna.
+  - `moroz` only on the snowman's nose and scarf tip, ≤ 5% of pixels.
+  - Lights: key `#A5E4FF`, rim `#22D3EE`. No warm light.
+- **Post:** bloom ≤ 0.3, grain 3%, no text in the render. All copy is overlaid in HTML.
+
+---
+
+## 7. Iconography
+
+Simplified glyphs built from tokens. They are not copies of official logos.
+Languages are 16×16, 2 colours + outline, on a 40×40 `night-700` tile.
+Platforms are 24×24, 3 colours + outline, on a 48×48 tile.
+
+| Icon | Grid | Drawing |
+|---|---|---|
+| C# | 16 | Open "C" ring 10 px, `ice-300`; 4×4 "#" lattice at the right, `ice-500` |
+| C++ | 16 | Open "C" ring 10 px, `ice-300`; two 3×3 plus signs stacked at the right, `ice-500` |
+| CSS | 16 | Pair of curly braces "{ }" 12 px tall, `ice-500`, with a 2×2 `cyan-400` dot between them |
+| Java | 16 | Cup 8×6, `ice-300`, with handle; two 1 px wavy steam lines, `frost` |
+| Rust | 16 | 8-tooth gear ring 12 px, `ice-500`, with a pixel "R" inside, `snow` |
+| Python | 16 | Two rounded 6×6 squares offset diagonally, overlapping 2 px: `ice-300` top-left, `ice-500` bottom-right, 1 px eye each |
+| Linux (Tux) | 24 | Penguin silhouette: `night-900` back, `snow` belly oval, `ice-300` beak and feet (no orange) |
+| NixOS | 24 | NixOS-form flake: 6 rays plus hexagon hub, alternating `ice-300` / `ice-500` rays |
+| CachyOS | 24 | Open "C" arc 270°, `cyan-400`, with 3 trailing square particles of 3 / 2 / 1 px, `ice-300` |
+
+---
+
+## 8. Anti-patterns
+
+1. Full-width panels with their own borders and radii stacked one under another.
+2. Copying another profile's titlebar layout, typeface or block order.
+3. Any forbidden face, or live `<text>` and webfonts inside README SVGs.
+4. `moroz` used for text under 24 px, for UI states, or on more than 5% of an area.
+5. Pure black (#000) or pure white (#FFF) anywhere.
+6. Anti-aliased, rotated or alpha-blended pixel sprites, or non-integer scale.
+7. Glass with no edge highlight or no shadow (flat frosted rectangles), or blur above 24 px.
+8. Animating blur, filters, width/height, x/y, top/left, or `transition: all`.
+9. Adjectives instead of facts ("passionate", "expert", "any task", "senior").
+10. Official logos reproduced, or external images, scripts and fonts inside SVGs.
+
+---
+
+## Done when…
+
+- [ ] Each of the 8 README files and 4 project cards can be drawn from §2.1 Panel specs alone, with the total height between 1600 and 2000 px.
+- [ ] Every colour, size, radius and shadow used in a mockup is a token in §3, and every text pair meets its listed contrast.
+- [ ] Glass is built from exactly 3 layers, with the 3-step site fallback and the static SVG variant.
+- [ ] All 9 icons and both sprites use only the §5 palette at integer scale, with no anti-aliasing.
+- [ ] No item from the 10 anti-patterns appears in any mockup.

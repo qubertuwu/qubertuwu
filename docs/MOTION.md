@@ -1,0 +1,213 @@
+# Qubert OS — Motion
+
+## 1. Motion tokens
+
+| Token | Value | Use |
+|---|---|---|
+| dur-1 | 120 ms | Press, focus ring fade-in, snowman blink close/open |
+| dur-2 | 180 ms | Hover (lift, glow), language crossfade |
+| dur-3 | 280 ms | Nav glass assembly, mobile menu open |
+| dur-4 | 420 ms | Card specular sweep, tagline erase, spring settle |
+| dur-5 | 600 ms | Hero entry per element |
+| ease-out | cubic-bezier(.22,1,.36,1) | Every UI transition, hero entry, specular |
+| spring | stiffness 180, damping 26, mass 1 | Hero emblem, nav pill scale. ζ ≈ 0.97 (no overshoot), settles in ≈ 420 ms. CSS fallback: dur-4 + ease-out |
+| ease-sway | cubic-bezier(.45,0,.55,1) | Loop-only: snow horizontal sway. Never used for UI |
+| linear | linear | Snow fall, rotation |
+| steps | steps(N, end) | Typewriter (N = character count) |
+| stagger | 40 ms | Between siblings in any sequence |
+
+- Animatable properties: `transform`, `opacity`, `fill`. Nothing else.
+- Always list properties explicitly. Never `transition: all`.
+- All SVG transforms use `transform-box: fill-box` with the origin stated in each row.
+
+---
+
+## 2. Hero storyboard (README hero.svg, master cycle 12 s, infinite)
+
+The static frame is defined by the element attributes: full tagline visible, cursor solid at the end of the line, flakes at their static y, specular hidden. Animations only override it. Name, role, third line, icons, window and emblem never animate.
+
+**Phases:** 0.00–0.60 pre-roll · 0.60–5.45 typing (4.85 s) · 5.45–11.45 rest, cursor blinks 6 × 1 s · 11.45–11.58 hold · 11.58–12.00 erase (420 ms).
+
+| Time (s) | Keyframe % | Layer | Property | Values | Duration | Delay | Easing |
+|---|---|---|---|---|---|---|---|
+| 0.00–0.60 | 0 → 5 | tagline-clip (rect 528×28) | transform | translateX(−528px) hold | 600 ms | 0 | — |
+| 0.60–5.45 | 5 → 45.4167 | tagline-clip | transform | translateX(−528px) → translateX(0) | 4850 ms | 600 ms | steps(44, end) = 110.2 ms/char |
+| 5.45–12.00 | 45.4167 → 100 | tagline-clip | transform | translateX(0) hold; jumps to −528 at loop restart | 6550 ms | — | — |
+| 0.00–0.60 | 0 → 5 | cursor-x (group) | transform | translateX(0) hold | 600 ms | 0 | — |
+| 0.60–5.45 | 5 → 45.4167 | cursor-x | transform | translateX(0) → translateX(528px) | 4850 ms | 600 ms | steps(44, end) |
+| 5.45–12.00 | 45.4167 → 100 | cursor-x | transform | 528 hold; jumps to 0 at restart | — | — | — |
+| 0.00–5.45 | 0 → 45.4167 | cursor-blink (rect 12×22) | opacity | 1 (solid while typing) | 5450 ms | 0 | step-end |
+| 5.45–11.45 | 45.4167 → 95.4167 | cursor-blink | opacity | 1 at 45.4167 · 0 at 49.5833 · 1 at 53.75 · 0 at 57.9167 · 1 at 62.0833 · 0 at 66.25 · 1 at 70.4167 · 0 at 74.5833 · 1 at 78.75 · 0 at 82.9167 · 1 at 87.0833 · 0 at 91.25 · 1 at 95.4167 | 6 × 1000 ms | 5450 ms | step-end |
+| 11.45–11.58 | 95.4167 → 96.5 | cursor-blink | opacity | 1 (hold) | 130 ms | — | step-end |
+| 11.58–12.00 | 96.5 → 100 | cursor-blink | opacity | 0 | 420 ms | — | step-end |
+| 0.00–11.58 | 0 → 96.5 | tagline (group) | opacity | 1 | — | — | — |
+| 11.58–12.00 | 96.5 → 100 | tagline | opacity | 1 → 0 | 420 ms | 11580 ms | ease-out |
+| 0.00–1.40 | spec 0 → 20 (own 7 s cycle) | specular-x | transform | translateX(−160px) → translateX(952px) | 1400 ms | 0 | ease-out |
+| 0.00–1.40 | spec 0/3/17/20 | specular-op (parent) | opacity | 0 → 1 (3%) → 1 (17%) → 0 (20%) | 1400 ms | 0 | linear |
+| 1.40–7.00 | spec 20 → 100 | specular | — | rest (hidden at 952) | 5600 ms | — | — |
+| 7.00–8.40 | next spec cycle | specular | same as 0.00–1.40 | — | 1400 ms | 7000 ms | ease-out |
+| 0–12 continuous | — | snow far/mid/near | transform | per table below (own 18/13/9 s loops) | 9–18 s | negative | linear + ease-sway |
+
+RU hero: steps(42, end), clip from −504px, cursor to 504px (42 × 12 px). All times stay the same (115.5 ms/char).
+
+**Snow (hero), 3 depth layers, 18 flakes, NixOS-form sprite via `<use>`**
+
+Per flake there are two nodes:
+- outer `<g>` animates the fall: `translateY(−24px) → translateY(444px)`, linear, infinite.
+- inner `<g>` animates the sway: `translateX(−d) → translateX(+d)`, ease-sway, alternate, infinite, delay −(index × 0.75 s).
+
+Near layer only: the inner sprite also rotates 0 → 60deg (linear, over the fall duration, origin center). The flake is 6-fold symmetric, so the loop is seamless.
+
+| Layer | Size | Colour / opacity | Fall | Sway d / half-period | Z |
+|---|---|---|---|---|---|
+| far F1–F8 | 6 px | frost / .35 | 18 s | 8 px / 3 s | behind window |
+| mid M1–M6 | 10 px | ice-300 / .60 | 13 s | 12 px / 2.5 s | behind window |
+| near N1–N4 | 14 px | snow / .90 | 9 s | 16 px / 2 s | in front of window |
+
+| Flake | x | Fall delay | Static y | Flake | x | Fall delay | Static y |
+|---|---|---|---|---|---|---|---|
+| F1 | 40 | 0 s | 60 | M1 | 90 | 0 s | 180 |
+| F2 | 150 | −2.25 s | 300 | M2 | 228 | −2.17 s | 70 |
+| F3 | 262 | −4.50 s | 140 | M3 | 366 | −4.33 s | 260 |
+| F4 | 371 | −6.75 s | 380 | M4 | 504 | −6.50 s | 350 |
+| F5 | 488 | −9.00 s | 40 | M5 | 642 | −8.67 s | 130 |
+| F6 | 596 | −11.25 s | 220 | M6 | 780 | −10.83 s | 240 |
+| F7 | 705 | −13.50 s | 330 | N1 | 120 | 0 s | 90 |
+| F8 | 800 | −15.75 s | 110 | N2 | 330 | −2.25 s | 310 |
+| | | | | N3 | 560 | −4.50 s | 200 |
+| | | | | N4 | 760 | −6.75 s | 40 |
+
+---
+
+## 3. README — what moves and why
+
+| File | Animated | Nodes | Static (why) |
+|---|---|---|---|
+| titlebar | Garland: 16 bulbs in 4 groups A/B/C/D (ABCD repeating). Fill keyframes over 1.2 s, step-end: 0% ice-300, 25% ice-500, 50% cyan-400, 75% moroz. Delays A 0, B −0.3 s, C −0.6 s, D −0.9 s. Specular sweep along the top edge every 7 s (as in §2, 840 + 160 px travel). | 6 | Traffic lights and title: identity, must read instantly |
+| hero | Typewriter, cursor, snow 18, specular | 46 | Name, role, third line, emblem: the first frame GitHub caches must be complete |
+| about | none | 0 | 76 words of reading; motion would compete |
+| stack | none | 0 | Icons are reference data |
+| project-1…4 | none | 0 | Clickable cards. GitHub shows no hover on images, so motion would suggest interaction that doesn't exist |
+| monitor | none | 0 | Numbers must be legible and are regenerated by GitHub Actions |
+| tools | none | 0 | List data |
+| footer | Snowman blink, 6 s cycle, eyes group scaleY (origin center): 0–98% 1, 98–99% 1 → 0.1 (60 ms), 99–100% 0.1 → 1 (60 ms) = one 120 ms blink at 5.88–6.00 s. 6 flakes (mid layer params, fall 0 → 120 px onto the shelf, 13 s, delays 0/−2.17/−4.33/−6.5/−8.67/−10.83 s, x 96/232/368/504/600/680). Specular on the shelf's top edge every 7 s. | 15 | Moroz is a static cameo: one living character (the snowman) is enough |
+
+**Reduced motion (inside every SVG):** `@media (prefers-reduced-motion: reduce)` sets `animation: none` on all nodes. The static frame is then:
+- full tagline, cursor solid at x 528 (504 RU)
+- flakes at their static y
+- garland fixed as A ice-300 · B ice-500 · C cyan-400 · D moroz
+- eyes open, specular hidden
+
+---
+
+## 4. Site
+
+### 4.1 Hero entry (on first paint, once)
+
+Each element goes opacity 0 → 1 and translateY(16px) → 0 over 600 ms, ease-out.
+
+| Order | Element | Delay | Extra |
+|---|---|---|---|
+| 1 | nav | 0 | translateY(−16px) → 0 instead |
+| 2 | window label | 40 ms | — |
+| 3 | name | 80 ms | — |
+| 4 | role | 120 ms | — |
+| 5 | tagline line (empty) + cursor | 160 ms | Typing starts at 760 ms: 4.85 s steps(44), then blink 1 s, infinite. No erase loop on the site |
+| 6 | third line | 200 ms | — |
+| 7 | CTA buttons | 240 ms, 280 ms | — |
+| 8 | glass window | 280 ms | scale(.96) → 1 with the spring, opacity over 420 ms |
+| 9 | snow canvas | 320 ms | opacity 0 → 1, 600 ms |
+
+Entry finishes by 880 ms.
+
+### 4.2 Glass nav assembly on scroll
+
+Threshold-triggered, not scroll-linked. Enters state B at scrollY ≥ 64, returns to state A at scrollY < 32 (hysteresis).
+
+| Step | Layer | Property | A → B | Duration | Delay |
+|---|---|---|---|---|---|
+| 1 | glass body (L1) | opacity | 0 → 1 | 280 ms | 0 |
+| 2 | pill | transform | scale(.98) → scale(1) | spring (≈420 ms) | 0 |
+| 3 | edge (L2) | opacity | 0 → 1 | 280 ms | 40 ms |
+| 4 | shadow + glow (L3) | opacity | 0 → 1 | 280 ms | 80 ms |
+| 5 | nav items | transform, opacity | translateY(−4px) → 0, .8 → 1 | 180 ms | 120 ms + 40 ms stagger |
+
+B → A plays steps 5 → 1 in reverse, 180 ms each, no stagger.
+
+### 4.3 Card hover (services, projects)
+
+| Trigger | Property | Values | Duration | Easing |
+|---|---|---|---|---|
+| hover in | transform | translateY(0) → translateY(−4px) | 180 ms | ease-out |
+| hover in | glow layer opacity | 0 → 1 (layer = inset 0 0 24px rgba(34,211,238,.24)) | 180 ms | ease-out |
+| hover in | specular band transform | translateX(−100%) → translateX(100%), once | 420 ms | ease-out |
+| hover out | transform, glow | back to rest | 180 ms | ease-out |
+| press | transform | scale(.98) | 120 ms | ease-out |
+| focus-visible | ring opacity | 0 → 1 | 120 ms | ease-out |
+
+### 4.4 Snow canvas
+
+- One `<canvas>` behind the hero only, with 60 particles in 3 layers: far 24 / mid 20 / near 16.
+- Sizes 2 / 3 / 5 px. The near layer uses the pre-rendered NixOS-form sprite; far and mid are squares.
+- Fall time per viewport height: 18 / 13 / 9 s.
+- Sway: sine with amplitude 8 / 12 / 16 px and period 6 / 5 / 4 s.
+- Opacity: .35 / .60 / .90.
+- Colours: frost / ice-300 / snow.
+- Resolution: DPR capped at 2. Sized from clientWidth/clientHeight, redrawn on ResizeObserver.
+- Pauses when the hero leaves the viewport (IntersectionObserver, threshold 0) and when `document.visibilityState` is hidden. Resumes from the stored state with no jump.
+
+### 4.5 Other
+
+- Language switch: content crossfade, opacity 1 → 0 → 1, 180 + 180 ms.
+- Mobile menu: panel opacity plus translateY(−8px) → 0 over 280 ms, items staggered 40 ms.
+- Anchor scroll: native smooth scroll, disabled under reduced motion.
+
+---
+
+## 5. Reduced motion and transparency
+
+| Preference | Result |
+|---|---|
+| prefers-reduced-motion: reduce | No entry animation (final state shown). Typewriter replaced by full text with a static cursor. Snow canvas draws 1 static frame of 60 particles, then stops. Card hover: glow opacity only, no lift, no sweep. Nav switches A ↔ B instantly. README SVGs show their static frames (§3). |
+| prefers-reduced-transparency: reduce | Glass falls back to the solid fill `rgba(11,18,38,.94)` with edge and shadow kept. WebGL refraction disabled. |
+| prefers-contrast: more | Glass edges become 1px snow at 60%. Frost text becomes snow. Noise removed. |
+| Mobile < 768 | Typewriter off (wrapped line), WebGL off, snow 30 particles. |
+
+---
+
+## 6. Performance budget
+
+| Asset | Max KB | Target KB | Animated nodes (max 60) |
+|---|---|---|---|
+| titlebar (shared) | 40 | 10 | 6 |
+| hero ×2 (EN, RU) | 100 each | 64 each | 46 |
+| about ×2 | 40 each | 34 each | 0 |
+| stack (shared) | 40 | 20 | 0 |
+| project-1…4 ×2 | 40 each | 10 each | 0 |
+| monitor ×2 | 40 each | 20 each | 0 |
+| tools (shared) | 40 | 18 | 0 |
+| footer (shared) | 40 | 32 | 15 |
+| **All README assets, both languages** | **400** | **396** | — |
+
+- **README:** no `<script>`, no external `href`, no fonts. Glyphs via `<defs>` and `<use>` at 1-decimal coordinates. Animations are CSS `@keyframes` inside `<style>`.
+- **Site:**
+  - JS ≤ 50 KB gzip.
+  - Fonts ≤ 150 KB (Unbounded 600, Golos 400/500, JetBrains Mono 500; woff2, Latin + Cyrillic subsets).
+  - LCP ≤ 2.0 s, CLS ≤ 0.05.
+  - 60 fps target, WebGL glass ≤ 4 ms per frame. If fps < 50 for 2 s, drop to the backdrop-filter tier.
+- **Forbidden:**
+  - animating `filter`, `backdrop-filter` or blur radius
+  - animating width, height, top, left, margin, padding, SVG x/y/r attributes
+  - `transition: all`
+  - filters on groups that contain animated nodes
+  - more than 2 backdrop-filter layers stacked in one viewport area
+
+---
+
+## Done when…
+
+- [ ] The hero keyframes for clip, cursor-x, cursor-blink, tagline and specular can be typed straight from §2, with all percentages as given.
+- [ ] Every animated node in the README is listed in §3, and no file exceeds 60.
+- [ ] Every site transition uses a token duration, ease-out or the spring, and only transform, opacity or fill.
+- [ ] Each animated asset has a defined static frame that appears under reduced motion.
+- [ ] Measured file sizes stay within the §6 table and the README total stays ≤ 400 KB.
