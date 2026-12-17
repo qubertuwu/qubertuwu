@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="44" viewBox="0 0 128 44" role="img" aria-label="CONTACT">
+<defs><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(6,11,24,.35)"/><stop offset="1" stop-color="undefined"/></linearGradient></defs>
+<rect x="0" y="0" width="128" height="44" rx="10" fill="rgba(255,255,255,.62)"/>
+<rect x="0.5" y="0.5" width="127" height="43" rx="9.5" fill="none" stroke="url(#e)"/>
+<rect x="4" y="3" width="120" height="1" fill="rgba(255,255,255,.55)" opacity=".8"/>
+<path d="M25 15h6v2h-6zM37 15h6v2h-6zM47 15h2v2h-2zM55 15h2v6h-2zM59 15h10v2h-10zM73 15h6v2h-6zM85 15h6v2h-6zM95 15h10v2h-10zM23 17h2v10h-2zM31 17h2v2h-2zM35 17h2v10h-2zM43 17h2v10h-2zM47 17h4v2h-4zM63 17h2v12h-2zM71 17h2v4h-2zM79 17h2v4h-2zM83 17h2v10h-2zM91 17h2v2h-2zM99 17h2v12h-2zM47 19h2v10h-2zM51 19h2v2h-2zM53 21h4v2h-4zM71 21h10v2h-10zM55 23h2v6h-2zM71 23h2v6h-2zM79 23h2v6h-2zM31 25h2v2h-2zM91 25h2v2h-2zM25 27h6v2h-6zM37 27h6v2h-6zM85 27h6v2h-6z" fill="#060B18" shape-rendering="crispEdges"/>
+</svg>

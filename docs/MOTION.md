@@ -211,3 +211,28 @@ B → A plays steps 5 → 1 in reverse, 180 ms each, no stagger.
 - [ ] Every site transition uses a token duration, ease-out or the spring, and only transform, opacity or fill.
 - [ ] Each animated asset has a defined static frame that appears under reduced motion.
 - [ ] Measured file sizes stay within the §6 table and the README total stays ≤ 400 KB.
+
+---
+
+## Appendix — Banner v2 motion (implemented in `tools/build-hero.mjs`)
+
+Cycle 12 000 ms; typing starts at 600 ms and lasts 4 850 ms across 30 characters (`steps` are SMIL `calcMode="discrete"` on clip-rect `width` and cursor `transform` — one timeline, 161.7 ms/char). Line 1 = 14 chars (252 px clip), line 2 = 16 chars (288 px clip), cursor 6×21 px `ice-300` / `night-900`, snaps to x = 56 + 18·k + 2 on each character, moves to line 2 at t = 2 863 ms, blinks 1 s during rest (5.45–11.45 s), hold 130 ms, block fades out ease-out 420 ms.
+
+| Element | Animation | Timing |
+|---|---|---|
+| Frame, frost overlay | fade-in | 280 ms, delay 0 |
+| Name plate + QUBERT | rise (translateY 10→0, opacity 0→1) | 420 ms, delay 40 ms |
+| Role, titles, NixOS line | rise | 420 ms, delays 120 / 160 / 200 ms |
+| Buttons | pop (scale .94→1, overshoot easing) | 420 ms, delays 240 / 280 ms |
+| Avatar squircle | pop entry + float ±5 px | 420 ms delay 280 ms; float 7 s alternate |
+| NixOS snowflake | spin-in (−30°, .9→1) + 360° spin | 600 ms delay 320 ms; 48 s linear |
+| Halo | opacity .55→1 | 8 s alternate |
+| Fireplace | rise 420 ms delay 400 ms; 3 flame frames; embers up 26 px; glow opacity | flames .6 s step-end; embers 3 s linear (delays 0 / −1.5 s); glow 4 s alternate |
+| Snowflakes 10 | fall translateY −16→440 px linear + sway ±8/12/16 px + rotate 60° (near) | 18 / 13 / 9 s; sway 3 / 2.5 / 2 s; delays 0…−6.75 s |
+| Twinkles ×4 | opacity .15→.9 | 4.5–6 s alternate, negative delays |
+| Aurora | translateX −24→24 px | 40 s alternate |
+| Specular | band translateX −160→952 px + opacity 0→1→0 | 7 s, 1.4 s sweep |
+
+**Reduced motion:** all CSS animations off; `.q-type-anim` hidden and `.q-type-static` shown (both lines complete + cursor after line 2); flame frame 1 visible; snow placed at static y. Verified via Chromium `--force-prefers-reduced-motion` in dark and light.
+
+**Node budget:** 51 CSS-animated nodes (limit 60); SMIL timeline is one shared keyTime/values table repeated for 5 nodes. No layout properties, no blur/filter animations.
