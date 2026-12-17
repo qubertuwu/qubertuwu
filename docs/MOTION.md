@@ -287,3 +287,15 @@ Cycle 12 000 ms; typing starts at 600 ms and lasts 4 850 ms across 30 characters
 - **README strip tiles:** static stills cropped from the same artwork coordinates — no CSS animations inside `strip-*.svg`. The `hero-card` tile still animates its own entrance/typing/snow inside its `<img>`; reduced-motion users see the complete card and all dock controls in both.
 - **Node count (full hero):** 48 CSS-animated elements (1 aurora + 23 snow + 4 twinkles + 6 text [4 rise, typed fade, cursor blink] + 5 avatar [halo, 2 snowflake spins, pop, float] + 7 dock pops + 2 sweep) + 3 SMIL = 51 ≤ 60. Card crop: 41 CSS (the same minus the 7 dock pops) + 3 SMIL. No layout or filter animations; only transform, opacity and clip-rect width (SMIL) are animated.
 - **Verified:** `prefers-reduced-motion: reduce` via context emulation for direct SVG and `--force-prefers-reduced-motion` for SVG-as-`<img>` (README mock); live Chromium computed-style probe confirms 0 running animations and `.q-type-static` visible.
+
+
+---
+
+## Appendix — Banner v7 motion
+
+v6 timeline (12 s SMIL cycle, 600 ms start, 4 850 ms over 30 chars) and all v6 ambient motion are unchanged. v7 adds two CSS-only motion layers:
+
+- **Floating orbs (6 nodes, `.q-orb`):** `q-orb` keyframes `translate(0,0)` → `translate(var(--dx), var(--dy))`, `ease-in-out` alternate infinite. Durations 9.6 / 11.2 / 10.4 / 8.8 / 10.8 / 9.2 s with negative delays −1 / −3 / −5 / −2 / −6 / −4 s; displacement (5,6) / (−5,7) / (−6,−5) / (−5,−4) / (5,−3) / (−4,−4) px for C# / Rust / NixOS / C++ / Python / Java. Each orb drifts on its own vector, period and phase; the shadow ellipse stays put so the orb reads as hovering. Transform only.
+- **Name glint (`q-name-glint`):** 11 s linear infinite, clipped to the `Qbert` outlines: 0% x = 0 opacity 0 → 6% opacity .9 → 32% x = NAME_W + 180 px opacity .9 → 38–100% parked at NAME_W + 180 px, opacity 0. Same timing family as the v6 name-plate sweep, now sweeping the glass glyphs themselves.
+- **Node count (full hero):** 53 CSS + 3 SMIL = 56 (limit 60) — v6's 48 CSS + 3 SMIL plus 6 orbs and 1 glint. Card crop: 46 CSS + 3 SMIL = 49. Orbs and glint live in the card region, so the README card animates them; strip tiles stay static stills of the rest pose.
+- **Reduced motion:** `@media (prefers-reduced-motion: reduce)` still disables every CSS animation — orbs rest at their base coordinates (all six logos and the NixOS snowflake visible), glint stays at opacity 0, typing shows the full tagline with the end cursor. Verified in Chromium: 0 active CSS animations in dark and light, direct SVG and README mock; 8/8 README anchors hit, no wrapping at 846 / 823 / 640 / 390 / 358 px.

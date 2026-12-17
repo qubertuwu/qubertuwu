@@ -406,3 +406,29 @@ Redesigned as a **frozen window**: the full 840×420 figure is one piece of iced
 - **Theme switching:** `<picture><source media="(prefers-color-scheme: light)" srcset="...-light.svg"><img src="...-dark.svg" …></picture>` per tile, matching v5 convention (dark default, light override).
 - **Docs note:** the typed string is 30 characters (`Any whim —` 10 + `for the right price.` 20); the v5 appendix's “26 characters” was inaccurate. v6 derives the timeline from the actual string lengths.
 - **Budgets (measured):** `hero-dark.svg` 95.2 KB, `hero-light.svg` 95.2 KB (limit 100); `hero-card-*` 75.9 KB; strip tiles 7.1–13.4 KB each; README loads ≈167 KB per theme (≈334 KB both, ≤400 KB); valid XML; no `<script>`, `<foreignObject>`, `<text>`, external resources or `transition: all`; hex colours only from `data/tokens.json` (alpha values as `rgba()` literals in `THEMES`, same convention as v5); 51 animated nodes in the full hero (48 CSS + 3 SMIL, limit 60).
+
+
+---
+
+## Appendix — Banner v7 (implemented, supersedes Banner v6)
+
+v6 frozen-window composition and README mechanics are kept; v7 turns the nickname into liquid glass and floats the language + NixOS logos in glass orbs over a slightly richer frost. Same generator (`tools/build-hero.mjs`), same 840×420 grid, same split at y = 336.
+
+- **Liquid-glass `Qbert`:** Golos Text SemiBold 100 px outlines, baseline 148, optical left edge x = 52. Stack: aura ellipse behind (`q-name-aura`, rx 58% of width), drop shadow glyphs offset +5 px (`nameShadow` @ .42), fill gradient `q-name-g` (`snow` .90 → `ice-300` .52 → `ice-500` .38 dark; `night-900` .95 → `night-700` .84 → `night-700` .66 light). Inside the glyph clip `q-name-clip`: specular top band `q-name-spec` (`nameShine` .58 → 0 → `nameRimB` .4), one diagonal streak `nameStreak` (.14 dark / .26 light), soft bottom internal rim ellipse, two droplets. Outside: 1.6 px-equivalent gradient rim stroke (`q-name-rim`: `nameRimA` → .35 → `nameRimB`), plus a top-half inner highlight (clip `q-name-top`, `nameEdgeIn` @ .85); 11 s clipped glint sweep `q-name-glint`. No blur/filter — only gradients and alpha.
+- **Glass orbs (6) with logos:** `<use href="#q-ico-*">` reuses the shared 24 px Simple Icons (CC0) paths; all six defs are emitted once in `heroDefs` (and only the needed one in each strip tile). Orbs float in different places, radii and directions:
+
+  | Glyph | Center (x, y) | r | Drift (dx, dy) px | Duration / delay | Icon tint |
+  |---|---|---|---|---|---|
+  | C# | 470, 80 | 19 | +5, +6 | 9.6 s / −1 s | `orbIcon` |
+  | Rust | 764, 74 | 21 | −5, +7 | 11.2 s / −3 s | `orbIcon2` |
+  | NixOS | 786, 182 | 23 | −6, −5 | 10.4 s / −5 s | `orbIcon` |
+  | C++ | 778, 268 | 18 | −5, −4 | 8.8 s / −2 s | `orbIcon2` |
+  | Python | 674, 314 | 19 | +5, −3 | 10.8 s / −6 s | `orbIcon` |
+  | Java | 548, 312 | 18 | −4, −4 | 9.2 s / −4 s | `orbIcon2` |
+
+  Each orb: static drop-shadow ellipse below, then an animated group — radial body `q-orb-body` (`orbBodyA`→`orbBodyB`→`orbBodyC`), icon at 57% of radius (≈.94 opacity), radial shade `q-orb-shade`, outer rim stroke `q-orb-rim` (1.5 px, 1.7 px on the r 23 orb), inner hairline `orbInner`, bottom caustic arc `orbCaustic`, tilted glint ellipse `q-orb-glint`, one spark `orbSpark`. Dark theme: translucent ice-blue glass with `ice-300` / `snow` glyphs; light theme: milky white glass with `ice-500` / `night-700` glyphs. The v6 secondary NixOS snowflake at (472, 86) is gone — its spot is the C# orb; the main 236 px snowflake behind the avatar remains.
+- **Background / freeze refinement:** ferns 5 → 7 (corner ferns lengthened to 92 / 156 / 122 / 146 px, top-centre 46 px, plus right-lower 54 px and left-middle 44 px), crystal stars 5 → 8 (added at 40,286 · 812,354 · 610,12), new `frostDust()` adds 40 tiny cross specks clustered near the edges, and `edgeHaze()` adds 38 px side frost gradients (`q-frost-left/right`, `frostSideA`). Corner blooms 170/180 → 176/188. Light theme calmed: `bgB` `rgba(165,228,255,.72)`, `bgC` `rgba(76,195,242,.55)`, facet alpha .13, softer `orbRimC`/`orbInner`.
+- **Icon path budget:** `roundPath()` rewrites the logo path data to a 0.1 grid with an arc-aware tokenizer (arc flags kept as single digits) — Rust logo 4 164 → 2 397 chars, all six defs 8 539 → 5 402 chars; renders pixel-equivalent at chip/orb sizes (verified at 5× zoom).
+- **Avatar:** recompressed to 196×196 WebP (5.68 KB, base64 7.57 KB; was 280 px / 8.3 KB) to fund the new artwork inside the 100 KB budget; still rendered at Ø176 in the same glass ring.
+- **Unchanged from v6:** all copy, 30-char typing timeline, dock (2 CTA + 5 chips), 7 `<a href>` in hero-*.svg, README block (hero-card + 9 strip tiles, percentage widths summing to 100.00%, 8 clickable targets), theme switching, strip cropping/`viewBox` coordinates.
+- **Budgets (measured):** `hero-dark.svg` 96 675 B, `hero-light.svg` 96 663 B (≤ 100 KB); `hero-card-*` 85.1 KB; strip tiles 7.6–14.5 KB; XML valid for all 22 SVGs; 0 forbidden constructs / non-token hex colours; 53 CSS-animated + 3 SMIL = 56 animated nodes in the full hero, 46 CSS + 3 SMIL = 49 in the card (limit 60).

@@ -65,9 +65,6 @@ const AX = 632;
 const AY = 176;
 const AR = 88; // image radius; ring radius AR + 4
 const BIGFLAKE = 236;
-const SMALLFLAKE = 44;
-const SMALL_X = 472;
-const SMALL_Y = 86;
 
 const lsb = (key, size) => (SHAPES[COPY[key].font].shapes[COPY[key].text].lsb || 0) * size;
 const ASC = { typed: 0.78 };
@@ -80,6 +77,8 @@ const textW = (key, size, tracking = 0) => {
   const s = shape(key);
   return s.width * size + (s.text.length - 1) * tracking;
 };
+const NAME_X = X - lsb('name', NAME_SIZE);
+const NAME_W = textW('name', NAME_SIZE);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const fnum = (n, p = 3) => {
   const s = Number(n).toFixed(p).replace(/0+$/, '').replace(/\.$/, '');
@@ -109,11 +108,11 @@ function rng(seed) {
 function fern(x, y, angle, len, seed, depth = 2) {
   const rnd = rng(seed);
   const levels = [[], [], []];
-  const line = (lvl, x1, y1, x2, y2) => levels[lvl].push(`M${fnum(x1, 1)} ${fnum(y1, 1)}L${fnum(x2, 1)} ${fnum(y2, 1)}`);
+  const line = (lvl, x1, y1, x2, y2) => levels[lvl].push(`M${Math.round(x1)} ${Math.round(y1)}L${Math.round(x2)} ${Math.round(y2)}`);
   const grow = (px, py, ang, L, lvl, stem) => {
     if (L < 3.4 || lvl > depth) return;
     const pieces = stem ? 3 : L > 14 ? 2 : 1;
-    const bend = (rnd() - 0.5) * (stem ? 14 : 18);
+    const bend = (rnd() - 0.5) * (stem ? 9 : 12);
     const pts = [[px, py]];
     let a = ang;
     let cx = px;
@@ -138,7 +137,7 @@ function fern(x, y, angle, len, seed, depth = 2) {
       const sides = stem ? [-1, 1] : [k % 2 ? 1 : -1];
       for (const side of sides) {
         const major = stem && (k % 2 === 0) === (side === 1);
-        const spread = (stem ? 56 : 50) + (rnd() - 0.5) * 10;
+        const spread = (stem ? 58 : 52) + (rnd() - 0.5) * 6;
         const lenF = stem ? (major ? 0.36 : 0.25) : 0.34;
         const bl = L * lenF * (1 - t * 0.62) * (0.85 + rnd() * 0.3);
         if (bl < 3.6) continue;
@@ -166,21 +165,21 @@ function crystalStar(cx, cy, r, rot, seed) {
   for (let k = 0; k < 6; k++) {
     const a = rot + k * 60;
     const [ex, ey] = [cx + Math.cos((a * Math.PI) / 180) * r, cy + Math.sin((a * Math.PI) / 180) * r];
-    d += `M${fnum(cx, 1)} ${fnum(cy, 1)}L${fnum(ex, 1)} ${fnum(ey, 1)}`;
+    d += `M${Math.round(cx)} ${Math.round(cy)}L${Math.round(ex)} ${Math.round(ey)}`;
     for (const t of [0.36, 0.62, 0.82]) {
       const bx = cx + Math.cos((a * Math.PI) / 180) * r * t;
       const by = cy + Math.sin((a * Math.PI) / 180) * r * t;
       for (const s of [-1, 1]) {
         const bl = r * 0.26 * (1.25 - t) * (0.9 + rnd() * 0.3);
         const ba = a + s * 60;
-        d += `M${fnum(bx, 1)} ${fnum(by, 1)}L${fnum(bx + Math.cos((ba * Math.PI) / 180) * bl, 1)} ${fnum(by + Math.sin((ba * Math.PI) / 180) * bl, 1)}`;
+        d += `M${Math.round(bx)} ${Math.round(by)}L${Math.round(bx + Math.cos((ba * Math.PI) / 180) * bl)} ${Math.round(by + Math.sin((ba * Math.PI) / 180) * bl)}`;
       }
     }
   }
   const hub = [];
   for (let k = 0; k < 6; k++) {
     const [hx, hy] = polar(r * 0.2, rot + k * 60);
-    hub.push(`${fnum(cx + hx, 1)},${fnum(cy + hy, 1)}`);
+    hub.push(`${Math.round(cx + hx)},${Math.round(cy + hy)}`);
   }
   return `<path d="${d}" fill="none"/><polygon points="${hub.join(' ')}" fill="none"/>`;
 }
@@ -199,11 +198,12 @@ const THEMES = {
     tintA: 'rgba(165,228,255,.10)',
     tintB: 'rgba(76,195,242,.03)',
     sheenA: 'rgba(242,251,255,.10)',
-    facet: 'rgba(242,251,255,.05)',
+    facet: 'rgba(242,251,255,.03)',
     frostCornerA: 'rgba(242,251,255,.30)',
     frostCornerB: 'rgba(165,228,255,.12)',
     frostTopA: 'rgba(242,251,255,.18)',
     frostBotA: 'rgba(76,195,242,.20)',
+    frostSideA: 'rgba(165,228,255,.10)',
     snowCapA: 'rgba(242,251,255,.94)',
     snowCapB: 'rgba(242,251,255,.58)',
     snowCapEdge: 'rgba(165,228,255,.50)',
@@ -218,6 +218,28 @@ const THEMES = {
     nameA: C.snow,
     nameB: C['ice-300'],
     nameShadow: 'rgba(0,0,0,.55)',
+    nameGlassTop: 'rgba(242,251,255,.90)',
+    nameGlassMid: 'rgba(165,228,255,.52)',
+    nameGlassBot: 'rgba(76,195,242,.38)',
+    nameRimA: 'rgba(242,251,255,.98)',
+    nameRimB: 'rgba(76,195,242,.55)',
+    nameEdgeIn: 'rgba(242,251,255,.85)',
+    nameAura: 'rgba(76,195,242,.20)',
+    nameShine: 'rgba(242,251,255,.92)',
+    nameStreak: 'rgba(242,251,255,.14)',
+    orbBodyA: 'rgba(242,251,255,.30)',
+    orbBodyB: 'rgba(165,228,255,.12)',
+    orbBodyC: 'rgba(11,18,38,.42)',
+    orbRimA: 'rgba(242,251,255,.95)',
+    orbRimB: 'rgba(165,228,255,.30)',
+    orbRimC: 'rgba(76,195,242,.72)',
+    orbInner: 'rgba(242,251,255,.16)',
+    orbShadow: 'rgba(0,0,0,.52)',
+    orbGlint: 'rgba(242,251,255,.80)',
+    orbIcon: C['ice-300'],
+    orbIcon2: C.snow,
+    orbSpark: 'rgba(242,251,255,.9)',
+    orbCaustic: 'rgba(76,195,242,.55)',
     role: C['ice-300'],
     typed: C.snow,
     nixos: 'rgba(165,228,255,.86)',
@@ -271,19 +293,20 @@ const THEMES = {
     id: 'light',
     bg0: C.snow,
     bgA: C.snow,
-    bgB: C['ice-300'],
-    bgC: C['ice-500'],
+    bgB: 'rgba(165,228,255,.72)',
+    bgC: 'rgba(76,195,242,.55)',
     glowCore: 'rgba(255,255,255,.85)',
     glowMain: 'rgba(76,195,242,.16)',
     dockGlow: 'rgba(76,195,242,.14)',
     tintA: 'rgba(255,255,255,.55)',
     tintB: 'rgba(165,228,255,.25)',
     sheenA: 'rgba(255,255,255,.55)',
-    facet: 'rgba(255,255,255,.40)',
+    facet: 'rgba(255,255,255,.13)',
     frostCornerA: 'rgba(255,255,255,.85)',
     frostCornerB: 'rgba(76,195,242,.18)',
     frostTopA: 'rgba(255,255,255,.70)',
     frostBotA: 'rgba(76,195,242,.18)',
+    frostSideA: 'rgba(255,255,255,.52)',
     snowCapA: 'rgba(255,255,255,.98)',
     snowCapB: 'rgba(255,255,255,.72)',
     snowCapEdge: 'rgba(76,195,242,.45)',
@@ -298,6 +321,28 @@ const THEMES = {
     nameA: C['night-900'],
     nameB: C['night-700'],
     nameShadow: 'rgba(255,255,255,.7)',
+    nameGlassTop: 'rgba(11,18,38,.95)',
+    nameGlassMid: 'rgba(18,28,51,.84)',
+    nameGlassBot: 'rgba(18,28,51,.66)',
+    nameRimA: 'rgba(255,255,255,1)',
+    nameRimB: 'rgba(18,28,51,.42)',
+    nameEdgeIn: 'rgba(255,255,255,.92)',
+    nameAura: 'rgba(255,255,255,.72)',
+    nameShine: 'rgba(255,255,255,.95)',
+    nameStreak: 'rgba(255,255,255,.26)',
+    orbBodyA: 'rgba(255,255,255,.94)',
+    orbBodyB: 'rgba(255,255,255,.62)',
+    orbBodyC: 'rgba(165,228,255,.55)',
+    orbRimA: 'rgba(255,255,255,1)',
+    orbRimB: 'rgba(165,228,255,.55)',
+    orbRimC: 'rgba(18,28,51,.24)',
+    orbInner: 'rgba(18,28,51,.08)',
+    orbShadow: 'rgba(18,28,51,.22)',
+    orbGlint: 'rgba(255,255,255,.98)',
+    orbIcon: C['ice-500'],
+    orbIcon2: C['night-700'],
+    orbSpark: 'rgba(255,255,255,.95)',
+    orbCaustic: 'rgba(76,195,242,.55)',
     role: C['night-700'],
     typed: C['night-900'],
     nixos: 'rgba(18,28,51,.78)',
@@ -380,6 +425,76 @@ const BTN2_X = BTN1_X + BTN1_W + BTN_GAP;
     cx += chip.w + CHIP_GAP;
   }
 }
+const ORBS = [
+  { icon: 'csharp', x: 470, y: 80, r: 19, dx: 5, dy: 6, dur: 9.6, dl: -1, tint: 0 },
+  { icon: 'rust', x: 764, y: 74, r: 21, dx: -5, dy: 7, dur: 11.2, dl: -3, tint: 1 },
+  { icon: 'nixos', x: 786, y: 182, r: 23, dx: -6, dy: -5, dur: 10.4, dl: -5, tint: 0 },
+  { icon: 'cpp', x: 778, y: 268, r: 18, dx: -5, dy: -4, dur: 8.8, dl: -2, tint: 1 },
+  { icon: 'python', x: 674, y: 314, r: 19, dx: 5, dy: -3, dur: 10.8, dl: -6, tint: 0 },
+  { icon: 'java', x: 548, y: 312, r: 18, dx: -4, dy: -4, dur: 9.2, dl: -4, tint: 1 }
+];
+const ALL_ICONS = [...CHIPS.map((c) => ({ name: c.name, d: c.icon })), { name: 'nixos', d: NIXOS_PATH }];
+const roundPath = (d, nd = 1) => {
+  const f = 10 ** nd;
+  const arity = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+  const numRe = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/;
+  let i = 0;
+  let cmd = '';
+  let argi = 0;
+  let out = '';
+  let lastTok = '';
+  let lastWasCmd = true;
+  const emit = (str) => {
+    if (!lastWasCmd) {
+      const safe = str[0] === '-' || (str[0] === '.' && lastTok.includes('.'));
+      if (!safe) out += ' ';
+    }
+    out += str;
+    lastTok = str;
+    lastWasCmd = false;
+  };
+  while (i < d.length) {
+    const ch = d[i];
+    if (/[a-zA-Z]/.test(ch)) {
+      cmd = ch;
+      argi = 0;
+      i++;
+      out += ch;
+      lastTok = ch;
+      lastWasCmd = true;
+      continue;
+    }
+    if (/[\s,]/.test(ch)) {
+      i++;
+      continue;
+    }
+    const isArc = cmd.toUpperCase() === 'A';
+    const idx = isArc ? argi % 7 : argi % (arity[cmd.toUpperCase()] || 1);
+    if (isArc && (idx === 3 || idx === 4)) {
+      emit(ch === '1' ? '1' : '0');
+      i++;
+      argi++;
+      continue;
+    }
+    const m = d.slice(i).match(numRe);
+    if (!m) {
+      i++;
+      continue;
+    }
+    i += m[0].length;
+    argi++;
+    const r = Math.round(parseFloat(m[0]) * f) / f;
+    let str = Number.isInteger(r) ? String(r === 0 ? 0 : r) : r.toFixed(nd).replace(/0+$/, '').replace(/\.$/, '');
+    if (str.startsWith('0.')) str = str.slice(1);
+    else if (str.startsWith('-0.')) str = '-' + str.slice(2);
+    emit(str);
+  }
+  return out;
+};
+const iconDefs = (names) =>
+  ALL_ICONS.filter((i) => names.includes(i.name))
+    .map((i) => `<path id="q-ico-${i.name}" d="${roundPath(i.d)}"/>`)
+    .join('\n');
 const HREF = {
   projects: 'https://github.com/qubertuwu?tab=repositories',
   contact: 'https://github.com/qubertuwu',
@@ -404,6 +519,17 @@ for (const key of Object.keys(COPY)) {
   for (const g of SHAPES[c.font].shapes[c.text].glyphs) {
     if (g.d) glyphId(c.font, g.d);
   }
+}
+function glyphUses(key, { x = 0, y = 0, size = 1, tracking = 0 }) {
+  const c = COPY[key];
+  const s = SHAPES[c.font].shapes[c.text];
+  let uses = '';
+  for (const g of s.glyphs) {
+    if (!g.d) continue;
+    const xe = g.x + (g.c * tracking) / size;
+    uses += `<use href="#${glyphId(c.font, g.d)}" transform="translate(${fnum(xe, 4)} 0)"/>`;
+  }
+  return { uses, transform: `translate(${fnum(x)} ${fnum(y)}) scale(${fnum(size, 2)})` };
 }
 function glyphDefsFor(keys) {
   const m = new Map();
@@ -471,10 +597,6 @@ function css() {
 @keyframes q-snow-sway{from{transform:translateX(calc(var(--sw,12px) * -1))}to{transform:translateX(var(--sw,12px))}}
 .q-flake-spin{transform-box:fill-box;transform-origin:center;animation:q-snow-spin 9s linear infinite;animation-delay:var(--dl,0s)}
 @keyframes q-snow-spin{from{transform:rotate(0deg)}to{transform:rotate(60deg)}}
-.q-bigflake-spin{transform-box:fill-box;transform-origin:center;animation:q-big-spin 48s linear infinite}
-@keyframes q-big-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.q-bigflake-rev{transform-box:fill-box;transform-origin:center;animation:q-big-rev 36s linear infinite}
-@keyframes q-big-rev{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
 .q-float{animation:q-float 7s ease-in-out infinite alternate}
 @keyframes q-float{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
 .q-halo{animation:q-halo 8s ease-in-out infinite alternate}
@@ -483,6 +605,10 @@ function css() {
 @keyframes q-aurora{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
 .q-twinkle{animation:q-twinkle var(--td,5s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
 @keyframes q-twinkle{from{opacity:.15}to{opacity:.9}}
+.q-orb{animation:q-orb var(--od,10s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+@keyframes q-orb{from{transform:translate(0,0)}to{transform:translate(var(--dx,4px),var(--dy,4px))}}
+.q-name-glint{animation:q-name-glint 11s linear infinite}
+@keyframes q-name-glint{0%{transform:translateX(0);opacity:0}6%{opacity:.9}32%{transform:translateX(${Math.round(NAME_W + 180)}px);opacity:.9}38%,100%{transform:translateX(${Math.round(NAME_W + 180)}px);opacity:0}}
 
 .q-spec{animation:q-spec-x 7s linear infinite}
 @keyframes q-spec-x{0%{transform:translateX(-160px);animation-timing-function:${EASE}}20%{transform:translateX(940px)}100%{transform:translateX(940px)}}
@@ -567,11 +693,13 @@ function frostLayers(T) {
   const add = (x0, x1, y0, y1, svg) => layers.push({ x0, x1, y0, y1, svg });
   // corner + edge ferns growing inward from the pane corners
   const ferns = [
-    { x: 5, y: 5, a: 52, len: 82, seed: 11, w: 1.35 },
-    { x: 835, y: 5, a: 129, len: 148, seed: 23, w: 1.4 },
-    { x: 5, y: 415, a: 310, len: 112, seed: 37, w: 1.35 },
-    { x: 835, y: 415, a: 229, len: 136, seed: 53, w: 1.4 },
-    { x: 556, y: 2, a: 98, len: 44, seed: 61, w: 1.1 }
+    { x: 5, y: 5, a: 52, len: 92, seed: 11, w: 1.4 },
+    { x: 835, y: 5, a: 129, len: 156, seed: 23, w: 1.45 },
+    { x: 5, y: 415, a: 310, len: 122, seed: 37, w: 1.4 },
+    { x: 835, y: 415, a: 229, len: 146, seed: 53, w: 1.45 },
+    { x: 556, y: 2, a: 98, len: 46, seed: 61, w: 1.15 },
+    { x: 832, y: 332, a: 174, len: 54, seed: 67, w: 1.15 },
+    { x: 8, y: 96, a: 6, len: 44, seed: 71, w: 1.05 }
   ];
   for (const f of ferns) {
     const lv = fern(f.x, f.y, f.a, f.len, f.seed, 2);
@@ -597,7 +725,10 @@ function frostLayers(T) {
     { x: 804, y: 112, r: 12, rot: 20, seed: 9, w: 1.05 },
     { x: 462, y: 296, r: 11, rot: 5, seed: 17, w: 1 },
     { x: 438, y: 66, r: 9, rot: 14, seed: 29, w: 0.9 },
-    { x: 742, y: 44, r: 10, rot: 0, seed: 41, w: 0.95 }
+    { x: 742, y: 44, r: 10, rot: 0, seed: 41, w: 0.95 },
+    { x: 40, y: 286, r: 8, rot: 18, seed: 47, w: 0.85 },
+    { x: 812, y: 354, r: 7, rot: 4, seed: 59, w: 0.8 },
+    { x: 610, y: 12, r: 7, rot: 12, seed: 63, w: 0.8 }
   ];
   for (const s of stars) {
     add(s.x - s.r, s.x + s.r, s.y - s.r, s.y + s.r, `<g transform="translate(0 0)" stroke="${T.fern}" stroke-width="${s.w}" stroke-linecap="round" opacity=".62">${crystalStar(s.x, s.y, s.r, s.rot, s.seed)}</g>`);
@@ -620,6 +751,26 @@ function iceDust(T, filter = () => true) {
   const pts = SPECKS.filter(filter).map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
   return `<g fill="${T.dust}" opacity="${T.dustOp}">${pts}</g>`;
 }
+// ---- fine frost dust / crystal specks clustered toward the pane edges ----
+function frostDust(T) {
+  const rnd = rng(91);
+  const parts = [];
+  const clusters = [
+    [0, 0, 170, 120], [840, 0, 190, 150], [0, 420, 160, 110], [840, 420, 190, 130],
+    [0, 200, 60, 220], [840, 210, 60, 210], [380, 420, 340, 42], [430, 0, 260, 34]
+  ];
+  for (const [cx, cy, w, h] of clusters) {
+    for (let i = 0; i < 5; i++) {
+      const x = cx + (rnd() - 0.5) * w;
+      const y = cy + (rnd() - 0.5) * h;
+      if (x < 8 || x > W - 8 || y < 12 || y > H - 8) continue;
+      const s = 1.6 + rnd() * 2.6;
+      parts.push(`M${fnum(x - s, 1)} ${fnum(y, 1)}L${fnum(x + s, 1)} ${fnum(y, 1)}M${fnum(x, 1)} ${fnum(y - s, 1)}L${fnum(x, 1)} ${fnum(y + s, 1)}`);
+    }
+  }
+  return `<path d="${parts.join('')}" fill="none" stroke="${T.fern}" stroke-width=".85" stroke-linecap="round" opacity=".4"/>`;
+}
+
 // ---- gradient & pattern defs (full 840×420 user space so card + strip tiles align) ----
 function bgDefs(T) {
   return `<linearGradient id="q-bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${T.bgA}"/><stop offset="0.5" stop-color="${T.bgB}"/><stop offset="1" stop-color="${T.bgC}"/></linearGradient>
@@ -632,6 +783,8 @@ function bgDefs(T) {
 <linearGradient id="q-frost-bottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.frostBotA}" stop-opacity="0"/><stop offset="1" stop-color="${T.frostBotA}"/></linearGradient>
 <linearGradient id="q-snowcap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.snowCapA}"/><stop offset="0.5" stop-color="${T.snowCapB}"/><stop offset="1" stop-color="${T.snowCapB}" stop-opacity="0"/></linearGradient>
 <linearGradient id="q-edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}"><stop offset="0" stop-color="${T.frameA}"/><stop offset="0.5" stop-color="${T.frameM}"/><stop offset="1" stop-color="${T.frameB}"/></linearGradient>
+<linearGradient id="q-frost-left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.frostSideA}"/><stop offset="1" stop-color="${T.frostSideA}" stop-opacity="0"/></linearGradient>
+<linearGradient id="q-frost-right" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${T.frostSideA}"/><stop offset="1" stop-color="${T.frostSideA}" stop-opacity="0"/></linearGradient>
 <pattern id="q-noise" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r=".7" fill="${T.dust}"/><circle cx="15" cy="16" r=".5" fill="${T.dust}"/></pattern>`;
 }
 
@@ -670,6 +823,8 @@ const bgBase = (T) => `<rect width="${W}" height="${H}" fill="${T.bg0}"/>
 <rect width="${W}" height="${H}" fill="url(#q-sheen-diag)"/>
 <rect width="${W}" height="${H}" fill="url(#q-noise)" opacity="${T.noiseOp}"/>`;
 
+const edgeHaze = (T) => `<rect x="0" y="0" width="38" height="${H}" fill="url(#q-frost-left)"/><rect x="${W - 38}" y="0" width="38" height="${H}" fill="url(#q-frost-right)"/>`;
+
 const frostBottomBloom = (T) => `<rect x="0" y="${H - 110}" width="${W}" height="110" fill="url(#q-frost-bottom)"/>
 <circle cx="0" cy="${H}" r="180" fill="url(#q-frost-corner)"/>
 <circle cx="${W}" cy="${H}" r="190" fill="url(#q-frost-corner)"/>`;
@@ -680,7 +835,9 @@ function bgStrip(T, x0, x1) {
     .map((l) => l.svg)
     .join('');
   return `${bgBase(T)}
+${edgeHaze(T)}
 ${frostBottomBloom(T)}
+${frostDust(T)}
 ${layers}
 ${iceDust(T, ([x, y]) => y >= SPLIT - 4 && x >= x0 - 6 && x <= x1 + 6)}`;
 }
@@ -747,8 +904,23 @@ function chipSvg(c, T) {
 <rect class="q-glass" x="0" y="0" width="${w}" height="${CHIP_H}" rx="${r}" fill="url(#${id}f)"/>
 <rect x=".6" y=".6" width="${w - 1.2}" height="${CHIP_H - 1.2}" rx="${r - 0.6}" fill="none" stroke="url(#${id}e)" stroke-width="1.2"/>
 <path d="M${fnum(r * 0.8, 1)} 3.4H${fnum(w - r * 0.8, 1)}" stroke="${T.ctrlSheen}" stroke-width="1" stroke-linecap="round" opacity=".5"/>
-<path d="${c.icon}" transform="translate(${fnum(ix, 2)} ${fnum(iy, 2)}) scale(${sc.toFixed(4)})" fill="${T.chipIcon}"/>
+<use href="#q-ico-${c.name}" transform="translate(${fnum(ix, 2)} ${fnum(iy, 2)}) scale(${sc.toFixed(4)})" fill="${T.chipIcon}"/>
 ${textNode(c.key, { x: tx, y: ty, size: CHIP_SIZE, tracking: CHIP_TRACK, fill: T.chipText })}`;
+}
+
+// ---- floating glass orbs with language / NixOS glyphs ----
+function orbSvg(T, o) {
+  const { r } = o;
+  const ir = r * 0.57;
+  const tint = o.tint ? T.orbIcon2 : T.orbIcon;
+  const sc = (ir / 12).toFixed(3);
+  const R = (v) => Math.round(v);
+  const gx = R(-r * 0.3);
+  const gy = R(-r * 0.46);
+  return `<g transform="translate(${o.x} ${o.y})"><ellipse cy="${R(r * 0.86)}" rx="${R(r * 0.74)}" ry="${R(r * 0.2)}" fill="${T.orbShadow}" opacity=".55"/><g class="q-anim q-orb" style="--od:${o.dur}s;--dx:${o.dx}px;--dy:${o.dy}px;--dl:${o.dl}s"><circle r="${r}" fill="url(#q-orb-body)"/><use href="#q-ico-${o.icon}" transform="translate(${fnum(-ir, 1)} ${fnum(-ir, 1)}) scale(${sc})" fill="${tint}" opacity=".94"/><circle r="${r}" fill="url(#q-orb-shade)"/><circle r="${(r - 0.8).toFixed(1)}" fill="none" stroke="url(#q-orb-rim)" stroke-width="${r > 21 ? 1.7 : 1.5}"/><circle r="${(r - 3.6).toFixed(1)}" fill="none" stroke="${T.orbInner}" stroke-width=".9"/><path d="M${R(-r * 0.64)} ${R(r * 0.42)}A${R(r * 0.78)} ${R(r * 0.78)} 0 0 0 ${R(r * 0.52)} ${R(r * 0.62)}" fill="none" stroke="${T.orbCaustic}" stroke-width="1.5" stroke-linecap="round" opacity=".75"/><ellipse cx="${gx}" cy="${gy}" rx="${R(r * 0.44)}" ry="${R(r * 0.2)}" transform="rotate(-28 ${gx} ${gy})" fill="url(#q-orb-glint)"/><circle cx="${R(r * 0.4)}" cy="${R(r * 0.42)}" r="${fnum(r * 0.075, 1)}" fill="${T.orbSpark}" opacity=".85"/></g></g>`;
+}
+function orbsMarkup(T) {
+  return ORBS.map((o) => orbSvg(T, o)).join('');
 }
 
 function controlsMarkup(T, withLinks = true) {
@@ -813,14 +985,23 @@ function buildTyping() {
 function heroDefs(T) {
   return `${bgDefs(T)}
 <clipPath id="q-avatar-clip"><circle r="${AR}"/></clipPath>
-<linearGradient id="q-name-g" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stop-color="${T.nameA}"/><stop offset="1" stop-color="${T.nameB}"/></linearGradient>
+${iconDefs(ALL_ICONS.map((i) => i.name))}
+<linearGradient id="q-name-g" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="${T.nameGlassTop}"/><stop offset="0.55" stop-color="${T.nameGlassMid}"/><stop offset="1" stop-color="${T.nameGlassBot}"/></linearGradient>
+<linearGradient id="q-name-rim" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="${T.nameRimA}"/><stop offset="0.55" stop-color="${T.nameRimA}" stop-opacity=".35"/><stop offset="1" stop-color="${T.nameRimB}"/></linearGradient>
+<linearGradient id="q-name-spec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.nameShine}" stop-opacity=".58"/><stop offset="0.45" stop-color="${T.nameShine}" stop-opacity="0"/><stop offset="0.78" stop-color="${T.nameShine}" stop-opacity="0"/><stop offset="1" stop-color="${T.nameRimB}" stop-opacity=".4"/></linearGradient>
+<radialGradient id="q-name-aura" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.nameAura}"/><stop offset="1" stop-color="${T.nameAura}" stop-opacity="0"/></radialGradient>
+<linearGradient id="q-name-shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.nameShine}" stop-opacity="0"/><stop offset="0.5" stop-color="${T.nameShine}"/><stop offset="1" stop-color="${T.nameShine}" stop-opacity="0"/></linearGradient>
+<radialGradient id="q-orb-body" cx="0.34" cy="0.28" r="0.78"><stop offset="0" stop-color="${T.orbBodyA}"/><stop offset="0.55" stop-color="${T.orbBodyB}"/><stop offset="1" stop-color="${T.orbBodyC}"/></radialGradient>
+<linearGradient id="q-orb-rim" x1="0" y1="0" x2="0.65" y2="1"><stop offset="0" stop-color="${T.orbRimA}"/><stop offset="0.5" stop-color="${T.orbRimB}"/><stop offset="1" stop-color="${T.orbRimC}"/></linearGradient>
+<radialGradient id="q-orb-glint" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.orbGlint}"/><stop offset="1" stop-color="${T.orbGlint}" stop-opacity="0"/></radialGradient>
+<radialGradient id="q-orb-shade" cx="0.5" cy="0.62" r="0.68"><stop offset="0.62" stop-color="${T.orbBodyC}" stop-opacity="0"/><stop offset="1" stop-color="${T.orbBodyC}"/></radialGradient>
 <linearGradient id="q-avatar-frame" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${T.avatarFrameA}"/><stop offset="1" stop-color="${T.avatarFrameB}"/></linearGradient>
 <linearGradient id="q-avatar-ring" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="${T.avatarRingA}"/><stop offset="1" stop-color="${T.avatarRingB}"/></linearGradient>
-<linearGradient id="q-bigflake" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.bigFlakeA}"/><stop offset="1" stop-color="${T.bigFlakeB}"/></linearGradient>
 <radialGradient id="q-halo-g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.halo}"/><stop offset="0.55" stop-color="${T.haloMid}"/><stop offset="1" stop-color="${T.halo}" stop-opacity="0"/></radialGradient>
 <radialGradient id="q-avatar-shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.avatarShadow}"/><stop offset="1" stop-color="${T.avatarShadow}" stop-opacity="0"/></radialGradient>
 <linearGradient id="q-spec-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.specG}" stop-opacity="0"/><stop offset="0.5" stop-color="${T.specG}" stop-opacity=".85"/><stop offset="1" stop-color="${T.specG}" stop-opacity="0"/></linearGradient>
 <clipPath id="q-spec-clip"><rect x="0" y="0" width="${W}" height="2"/></clipPath>
+${(() => { const g = glyphUses('name', { x: NAME_X, y: NAME_BASE, size: NAME_SIZE }); return `<clipPath id="q-name-clip"><g transform="${g.transform}">${g.uses}</g></clipPath><clipPath id="q-name-top"><rect x="${fnum(NAME_X - 6, 1)}" y="64" width="${fnum(NAME_W + 18, 1)}" height="48"/></clipPath>`; })()}
 ${miniFlake()}
 ${GLYPH_LIST.map((g) => `<path id="${g.id}" d="${g.d}"/>`).join('\n')}
 <g id="q-txt1">${textNode('line1', { x: TYPED_X('line1'), y: TYPED_BASE1, size: TYPED_SIZE, tracking: TYPED_TRACK, fill: T.typed })}</g>
@@ -830,12 +1011,9 @@ ${GLYPH_LIST.map((g) => `<path id="${g.id}" d="${g.d}"/>`).join('\n')}
 
 // ---- avatar: round photo in a frozen glass ring, rotating NixOS snowflakes ----
 function avatarMarkup(T) {
-  const bigT = `translate(${fnum((-BIGFLAKE / 24) * 12, 2)} ${fnum((-BIGFLAKE / 24) * 12, 2)}) scale(${(BIGFLAKE / 24).toFixed(4)})`;
-  const smallT = `translate(${fnum((-SMALLFLAKE / 24) * 12, 2)} ${fnum((-SMALLFLAKE / 24) * 12, 2)}) scale(${(SMALLFLAKE / 24).toFixed(4)})`;
   const ring = AR + 4;
   return `<g transform="translate(${AX} ${AY})">
-<circle class="q-anim q-halo" r="146" fill="url(#q-halo-g)"/>
-<g class="q-anim q-bigflake-spin"><path d="${NIXOS_PATH}" transform="${bigT}" fill="url(#q-bigflake)" opacity="${T.bigFlakeOp}"/></g>
+<circle class="q-anim q-halo" r="138" fill="url(#q-halo-g)"/>
 <ellipse cx="0" cy="98" rx="72" ry="12" fill="url(#q-avatar-shadow)" opacity=".75"/>
 <g class="q-anim q-pop" style="--d:280ms"><g class="q-anim q-float">
 <circle class="q-glass" r="${ring}" fill="url(#q-avatar-frame)"/>
@@ -851,19 +1029,37 @@ function avatarMarkup(T) {
 <circle cx="${fnum(-ring * 0.66, 1)}" cy="${fnum(-ring * 0.72, 1)}" r="2.1" fill="${T.specG}" opacity=".9"/>
 <circle cx="${fnum(-ring * 0.56, 1)}" cy="${fnum(-ring * 0.8, 1)}" r="1.1" fill="${T.specG}" opacity=".65"/>
 </g></g>
-<g transform="translate(${SMALL_X - AX} ${SMALL_Y - AY})">
-<g class="q-anim q-bigflake-rev"><path d="${NIXOS_PATH}" transform="${smallT}" fill="url(#q-bigflake)" opacity="${T.smallFlakeOp}"/></g>
+</g>`;
+}
+
+// ---- liquid-glass nickname ----
+function nameMarkup(T) {
+  const g = glyphUses('name', { x: NAME_X, y: NAME_BASE, size: NAME_SIZE });
+  const sh = glyphUses('name', { x: NAME_X, y: NAME_BASE + 5, size: NAME_SIZE });
+  const cx = NAME_X + NAME_W * 0.5;
+  return `<!-- Qbert -->
+<g class="q-anim q-enter" style="--d:40ms">
+<ellipse cx="${fnum(cx, 1)}" cy="112" rx="${fnum(NAME_W * 0.58, 1)}" ry="52" fill="url(#q-name-aura)"/>
+<g transform="${sh.transform}" fill="${T.nameShadow}" opacity=".42">${sh.uses}</g>
+<g transform="${g.transform}" fill="url(#q-name-g)">${g.uses}</g>
+<g clip-path="url(#q-name-clip)">
+<rect x="${fnum(NAME_X - 8, 1)}" y="62" width="${fnum(NAME_W + 16, 1)}" height="102" fill="url(#q-name-spec)"/>
+<path d="M${fnum(NAME_X - 14, 1)} 200 L${fnum(NAME_X + 78, 1)} 58 L${fnum(NAME_X + 112, 1)} 58 L${fnum(NAME_X + 20, 1)} 200 Z" fill="${T.nameStreak}"/>
+<ellipse cx="${fnum(NAME_X + NAME_W * 0.56, 1)}" cy="154" rx="${fnum(NAME_W * 0.44, 1)}" ry="9" fill="${T.nameRimB}" opacity=".38"/>
+<circle cx="${fnum(NAME_X + 24, 1)}" cy="100" r="3.2" fill="${T.nameShine}" opacity=".55"/>
+<circle cx="${fnum(NAME_X + 148, 1)}" cy="92" r="2.2" fill="${T.nameShine}" opacity=".5"/>
+<g opacity="0" class="q-anim q-name-glint"><path d="M${fnum(NAME_X - 84, 1)} -20 L${fnum(NAME_X - 46, 1)} -20 L${fnum(NAME_X + 62, 1)} 200 L${fnum(NAME_X + 24, 1)} 200 Z" fill="url(#q-name-shine)"/></g>
 </g>
+<g transform="${g.transform}" fill="none" stroke="url(#q-name-rim)" stroke-width=".016" stroke-linejoin="round">${g.uses}</g>
+<g clip-path="url(#q-name-top)"><g transform="${g.transform}" fill="none" stroke="${T.nameEdgeIn}" stroke-width=".018" stroke-linejoin="round" opacity=".85">${g.uses}</g></g>
 </g>`;
 }
 
 // ---- left column copy ----
 function copyMarkup(T) {
   const TYPING = buildTyping();
-  return `<!-- Qbert -->
-<g class="q-anim q-enter" style="--d:40ms">
-${textNode('name', { x: X - lsb('name', NAME_SIZE), y: NAME_BASE, size: NAME_SIZE, fill: 'url(#q-name-g)' })}
-</g>
+  return `<!-- Qbert in liquid glass -->
+${nameMarkup(T)}
 <!-- FULL-STACK DEVELOPER -->
 <g class="q-anim q-enter" style="--d:110ms">
 ${textNode('role', { x: X - lsb('role', ROLE_SIZE), y: ROLE_BASE, size: ROLE_SIZE, tracking: ROLE_TRACK, fill: T.role })}
@@ -890,7 +1086,7 @@ ${textNode('role', { x: X - lsb('role', ROLE_SIZE), y: ROLE_BASE, size: ROLE_SIZ
 </g>
 <!-- I use NixOS · CachyOS for speed -->
 <g class="q-anim q-enter" style="--d:230ms">
-<path d="${NIXOS_PATH}" transform="translate(${fnum(X, 2)} ${fnum(NIX_BASE - 11.5, 2)}) scale(${(NIX_ICON / 24).toFixed(4)})" fill="${T.nixIcon}"/>
+<use href="#q-ico-nixos" transform="translate(${fnum(X, 2)} ${fnum(NIX_BASE - 11.5, 2)}) scale(${(NIX_ICON / 24).toFixed(4)})" fill="${T.nixIcon}"/>
 ${textNode('nixos', { x: X + NIX_ICON + NIX_ICON_GAP - lsb('nixos', NIX_SIZE), y: NIX_BASE, size: NIX_SIZE, tracking: NIX_TRACK, fill: T.nixos })}
 </g>`;
 }
@@ -931,9 +1127,11 @@ ${bgBase(T)}
 <g class="q-anim q-aurora"><ellipse cx="600" cy="150" rx="300" ry="168" fill="url(#q-glow-g)"/></g>
 <g fill="${T.facet}"><path d="M420 0L640 0L840 190L840 250Z"/><path d="M0 210L150 0L210 0L0 290Z"/><path d="M520 336L840 96L840 130L560 336Z"/></g>
 <rect x="0" y="0" width="${W}" height="96" fill="url(#q-frost-top)"/>
-<circle cx="0" cy="0" r="170" fill="url(#q-frost-corner)"/>
-<circle cx="${W}" cy="0" r="180" fill="url(#q-frost-corner)"/>
+<circle cx="0" cy="0" r="176" fill="url(#q-frost-corner)"/>
+<circle cx="${W}" cy="0" r="188" fill="url(#q-frost-corner)"/>
+${edgeHaze(T)}
 ${frostBottomBloom(T)}
+${frostDust(T)}
 ${snowNodes(T)}
 ${twinklesMarkup(T)}
 ${frostLayerList(T).map((l) => l.svg).join('')}
@@ -941,6 +1139,7 @@ ${iceDust(T)}
 ${snowCap(T)}
 ${copyMarkup(T)}
 ${avatarMarkup(T)}
+${orbsMarkup(T)}
 ${full ? traySvg(T) + controlsMarkup(T, true) : ''}
 <g class="q-anim q-spec-op" clip-path="url(#q-spec-clip)"><g class="q-anim q-spec"><rect x="0" y="0" width="160" height="2" fill="url(#q-spec-g)"/></g></g>
 </g>
@@ -988,6 +1187,7 @@ function buildStripTile(T, tile, label) {
 <clipPath id="q-tile">${tileClip(tile)}</clipPath>
 ${bgDefs(T)}
 ${keys.length ? keys.map((k) => glyphDefsFor([k])).join('') : ''}
+${tile.kind === 'chip' ? iconDefs([tile.chip]) : ''}
 </defs>
 <g clip-path="url(#q-tile)">
 ${bgStrip(T, tile.x0, tile.x1)}
