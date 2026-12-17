@@ -24,16 +24,17 @@ const STRIP_H = H - SPLIT;
 
 // ---- copy & layout ----
 const X = 64;
-const NAME_SIZE = 112;
-const ROLE_SIZE = 36;
-const ROLE_TRACK = 0.5;
-const TYPED_SIZE = 38;
+const NAME_SIZE = 96;
+const ROLE_SIZE = 30;
+const ROLE_TRACK = 0.6;
+const TYPED_SIZE = 34;
 const TYPED_TRACK = 0.2;
-const NIX_SIZE = 12;
-const NIX_TRACK = 0.8;
+const NIX_SIZE = 13;
+const NIX_TRACK = 0.4;
 const BTN_SIZE = 13;
 const BTN_TRACK = 1.2;
 const BTN_H = 44;
+const PILL_H = 46;
 const BTN_PAD = 24;
 const BTN_GAP = 14;
 const CHIP_SIZE = 13;
@@ -43,20 +44,8 @@ const CHIP_PAD = 14;
 const CHIP_GAP = 8;
 const GAP_AFTER_CTA = 24;
 
-const NAME_PLATE_W = Math.round((2.108 - 0.056) * NAME_SIZE + 48);
-const NAME_PLATE_X = X - 24;
-const NAME_PLATE_Y = 24;
-const NAME_PLATE_H = 112;
-const NAME_BASE = 122;
-const ROLE_BASE = 182;
-const TYPED_BASE1 = 258;
-const TYPED_BASE2 = 296;
-const NIX_BASE = 326;
-const BTN_Y = 358;
-const CHIP_Y = SPLIT + ((STRIP_H - CHIP_H) / 2);
-
-const BEARING = { name: 0.056, role: 0.012, line1: -0.038, line2: -0.117, nixos: 0.098 };
-const ASC = { name: 0.726, typed: 0.726 };
+const lsb = (key, size) => (SHAPES[COPY[key].font].shapes[COPY[key].text].lsb || 0) * size;
+const ASC = { typed: 0.78 };
 
 const shape = (key) => {
   const c = COPY[key];
@@ -72,6 +61,18 @@ const fnum = (n, p = 3) => {
   return s === '-0' ? '0' : s;
 };
 
+const NAME_PLATE_W = Math.round(textW('name', NAME_SIZE) + 48);
+const NAME_PLATE_X = X - 24;
+const NAME_PLATE_Y = 24;
+const NAME_PLATE_H = 112;
+const NAME_BASE = Math.round(NAME_PLATE_Y + (NAME_PLATE_H + 0.7 * NAME_SIZE) / 2);
+const ROLE_BASE = 180;
+const TYPED_BASE1 = 256;
+const TYPED_BASE2 = 296;
+const NIX_BASE = 326;
+const BTN_Y = 358;
+const CHIP_Y = SPLIT + ((STRIP_H - CHIP_H) / 2);
+
 const LINE1 = COPY.line1.text;
 const LINE2 = COPY.line2.text;
 const BTN1_W = Math.round(textW('btnProjects', BTN_SIZE, BTN_TRACK) + BTN_PAD * 2);
@@ -80,7 +81,7 @@ const BTN2_X = X + BTN1_W + BTN_GAP;
 const CURSOR_W = 2;
 const CURSOR_H = 28;
 const CURSOR_GAP = 4;
-const TYPED_X = (key) => X - BEARING[key] * TYPED_SIZE;
+const TYPED_X = (key) => X - lsb(key, TYPED_SIZE);
 
 // ---- language chips (glass pills) ----
 const CHIPS = [
@@ -97,6 +98,15 @@ const CHIPS = [
     cx += chip.w + CHIP_GAP;
   }
 }
+
+// ---- spinning language badges in the right zone ----
+const LOGOS = [
+  { name: 'csharp', label: 'C#', d: "M1.194 7.543v8.913c0 1.103.588 2.122 1.544 2.674l7.718 4.456a3.086 3.086 0 0 0 3.088 0l7.718-4.456a3.087 3.087 0 0 0 1.544-2.674V7.543a3.084 3.084 0 0 0-1.544-2.673L13.544.414a3.086 3.086 0 0 0-3.088 0L2.738 4.87a3.085 3.085 0 0 0-1.544 2.673Zm5.403 2.914v3.087a.77.77 0 0 0 .772.772.773.773 0 0 0 .772-.772.773.773 0 0 1 1.317-.546.775.775 0 0 1 .226.546 2.314 2.314 0 1 1-4.631 0v-3.087c0-.615.244-1.203.679-1.637a2.312 2.312 0 0 1 3.274 0c.434.434.678 1.023.678 1.637a.769.769 0 0 1-.226.545.767.767 0 0 1-1.091 0 .77.77 0 0 1-.226-.545.77.77 0 0 0-.772-.772.771.771 0 0 0-.772.772Zm12.35 3.087a.77.77 0 0 1-.772.772h-.772v.772a.773.773 0 0 1-1.544 0v-.772h-1.544v.772a.773.773 0 0 1-1.317.546.775.775 0 0 1-.226-.546v-.772H12a.771.771 0 1 1 0-1.544h.772v-1.543H12a.77.77 0 1 1 0-1.544h.772v-.772a.773.773 0 0 1 1.317-.546.775.775 0 0 1 .226.546v.772h1.544v-.772a.773.773 0 0 1 1.544 0v.772h.772a.772.772 0 0 1 0 1.544h-.772v1.543h.772a.776.776 0 0 1 .772.772Zm-3.088-2.315h-1.544v1.543h1.544v-1.543Z", x: 468, y: 104, r: 18, ld: '24s', dl: '-3s' },
+  { name: 'rust', label: 'Rust', d: "M23.8346 11.7033l-1.0073-.6236a13.7268 13.7268 0 00-.0283-.2936l.8656-.8069a.3483.3483 0 00-.1154-.578l-1.1066-.414a8.4958 8.4958 0 00-.087-.2856l.6904-.9587a.3462.3462 0 00-.2257-.5446l-1.1663-.1894a9.3574 9.3574 0 00-.1407-.2622l.49-1.0761a.3437.3437 0 00-.0274-.3361.3486.3486 0 00-.3006-.154l-1.1845.0416a6.7444 6.7444 0 00-.1873-.2268l.2723-1.153a.3472.3472 0 00-.417-.4172l-1.1532.2724a14.0183 14.0183 0 00-.2278-.1873l.0415-1.1845a.3442.3442 0 00-.49-.328l-1.076.491c-.0872-.0476-.1742-.0952-.2623-.1407l-.1903-1.1673A.3483.3483 0 0016.256.955l-.9597.6905a8.4867 8.4867 0 00-.2855-.086l-.414-1.1066a.3483.3483 0 00-.5781-.1154l-.8069.8666a9.2936 9.2936 0 00-.2936-.0284L12.2946.1683a.3462.3462 0 00-.5892 0l-.6236 1.0073a13.7383 13.7383 0 00-.2936.0284L9.9803.3374a.3462.3462 0 00-.578.1154l-.4141 1.1065c-.0962.0274-.1903.0567-.2855.086L7.744.955a.3483.3483 0 00-.5447.2258L7.009 2.348a9.3574 9.3574 0 00-.2622.1407l-1.0762-.491a.3462.3462 0 00-.49.328l.0416 1.1845a7.9826 7.9826 0 00-.2278.1873L3.8413 3.425a.3472.3472 0 00-.4171.4171l.2713 1.1531c-.0628.075-.1255.1509-.1863.2268l-1.1845-.0415a.3462.3462 0 00-.328.49l.491 1.0761a9.167 9.167 0 00-.1407.2622l-1.1662.1894a.3483.3483 0 00-.2258.5446l.6904.9587a13.303 13.303 0 00-.087.2855l-1.1065.414a.3483.3483 0 00-.1155.5781l.8656.807a9.2936 9.2936 0 00-.0283.2935l-1.0073.6236a.3442.3442 0 000 .5892l1.0073.6236c.008.0982.0182.1964.0283.2936l-.8656.8079a.3462.3462 0 00.1155.578l1.1065.4141c.0273.0962.0567.1914.087.2855l-.6904.9587a.3452.3452 0 00.2268.5447l1.1662.1893c.0456.088.0922.1751.1408.2622l-.491 1.0762a.3462.3462 0 00.328.49l1.1834-.0415c.0618.0769.1235.1528.1873.2277l-.2713 1.1541a.3462.3462 0 00.4171.4161l1.153-.2713c.075.0638.151.1255.2279.1863l-.0415 1.1845a.3442.3442 0 00.49.327l1.0761-.49c.087.0486.1741.0951.2622.1407l.1903 1.1662a.3483.3483 0 00.5447.2268l.9587-.6904a9.299 9.299 0 00.2855.087l.414 1.1066a.3452.3452 0 00.5781.1154l.8079-.8656c.0972.0111.1954.0203.2936.0294l.6236 1.0073a.3472.3472 0 00.5892 0l.6236-1.0073c.0982-.0091.1964-.0183.2936-.0294l.8069.8656a.3483.3483 0 00.578-.1154l.4141-1.1066a8.4626 8.4626 0 00.2855-.087l.9587.6904a.3452.3452 0 00.5447-.2268l.1903-1.1662c.088-.0456.1751-.0931.2622-.1407l1.0762.49a.3472.3472 0 00.49-.327l-.0415-1.1845a6.7267 6.7267 0 00.2267-.1863l1.1531.2713a.3472.3472 0 00.4171-.416l-.2713-1.1542c.0628-.0749.1255-.1508.1863-.2278l1.1845.0415a.3442.3442 0 00.328-.49l-.49-1.076c.0475-.0872.0951-.1742.1407-.2623l1.1662-.1893a.3483.3483 0 00.2258-.5447l-.6904-.9587.087-.2855 1.1066-.414a.3462.3462 0 00.1154-.5781l-.8656-.8079c.0101-.0972.0202-.1954.0283-.2936l1.0073-.6236a.3442.3442 0 000-.5892zm-6.7413 8.3551a.7138.7138 0 01.2986-1.396.714.714 0 11-.2997 1.396zm-.3422-2.3142a.649.649 0 00-.7715.5l-.3573 1.6685c-1.1035.501-2.3285.7795-3.6193.7795a8.7368 8.7368 0 01-3.6951-.814l-.3574-1.6684a.648.648 0 00-.7714-.499l-1.473.3158a8.7216 8.7216 0 01-.7613-.898h7.1676c.081 0 .1356-.0141.1356-.088v-2.536c0-.074-.0536-.0881-.1356-.0881h-2.0966v-1.6077h2.2677c.2065 0 1.1065.0587 1.394 1.2088.0901.3533.2875 1.5044.4232 1.8729.1346.413.6833 1.2381 1.2685 1.2381h3.5716a.7492.7492 0 00.1296-.0131 8.7874 8.7874 0 01-.8119.9526zM6.8369 20.024a.714.714 0 11-.2997-1.396.714.714 0 01.2997 1.396zM4.1177 8.9972a.7137.7137 0 11-1.304.5791.7137.7137 0 011.304-.579zm-.8352 1.9813l1.5347-.6824a.65.65 0 00.33-.8585l-.3158-.7147h1.2432v5.6025H3.5669a8.7753 8.7753 0 01-.2834-3.348zm6.7343-.5437V8.7836h2.9601c.153 0 1.0792.1772 1.0792.8697 0 .575-.7107.7815-1.2948.7815zm10.7574 1.4862c0 .2187-.008.4363-.0243.651h-.9c-.09 0-.1265.0586-.1265.1477v.413c0 .973-.5487 1.1846-1.0296 1.2382-.4576.0517-.9648-.1913-1.0275-.4717-.2704-1.5186-.7198-1.8436-1.4305-2.4034.8817-.5599 1.799-1.386 1.799-2.4915 0-1.1936-.819-1.9458-1.3769-2.3153-.7825-.5163-1.6491-.6195-1.883-.6195H5.4682a8.7651 8.7651 0 014.907-2.7699l1.0974 1.151a.648.648 0 00.9182.0213l1.227-1.1743a8.7753 8.7753 0 016.0044 4.2762l-.8403 1.8982a.652.652 0 00.33.8585l1.6178.7188c.0283.2875.0425.577.0425.8717zm-9.3006-9.5993a.7128.7128 0 11.984 1.0316.7137.7137 0 01-.984-1.0316zm8.3389 6.71a.7107.7107 0 01.9395-.3625.7137.7137 0 11-.9405.3635z", x: 728, y: 78, r: 19, ld: '34s', dl: '-11s' },
+  { name: 'cpp', label: 'C++', d: "M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z", x: 790, y: 196, r: 18, ld: '27s', dl: '-7s', rev: true },
+  { name: 'python', label: 'Python', d: "M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088", x: 700, y: 312, r: 18, ld: '30s', dl: '-17s', rev: true },
+  { name: 'java', label: 'Java', d: "M8.851 18.56s-.917.534.653.714c1.902.218 2.874.187 4.969-.211 0 0 .552.346 1.321.646-4.699 2.013-10.633-.118-6.943-1.149M8.276 15.933s-1.028.761.542.924c2.032.209 3.636.227 6.413-.308 0 0 .384.389.987.602-5.679 1.661-12.007.13-7.942-1.218M13.116 11.475c1.158 1.333-.304 2.533-.304 2.533s2.939-1.518 1.589-3.418c-1.261-1.772-2.228-2.652 3.007-5.688 0-.001-8.216 2.051-4.292 6.573M19.33 20.504s.679.559-.747.991c-2.712.822-11.288 1.069-13.669.033-.856-.373.75-.89 1.254-.998.527-.114.828-.093.828-.093-.953-.671-6.156 1.317-2.643 1.887 9.58 1.553 17.462-.7 14.977-1.82M9.292 13.21s-4.362 1.036-1.544 1.412c1.189.159 3.561.123 5.77-.062 1.806-.152 3.618-.477 3.618-.477s-.637.272-1.098.587c-4.429 1.165-12.986.623-10.522-.568 2.082-1.006 3.776-.892 3.776-.892M17.116 17.584c4.503-2.34 2.421-4.589.968-4.285-.355.074-.515.138-.515.138s.132-.207.385-.297c2.875-1.011 5.086 2.981-.928 4.562 0-.001.07-.062.09-.118M14.401 0s2.494 2.494-2.365 6.33c-3.896 3.077-.888 4.832-.001 6.836-2.274-2.053-3.943-3.858-2.824-5.539 1.644-2.469 6.197-3.665 5.19-7.627M9.734 23.924c4.322.277 10.959-.153 11.116-2.198 0 0-.302.775-3.572 1.391-3.688.694-8.239.613-10.937.168 0-.001.553.457 3.393.639", x: 486, y: 304, r: 18, ld: '22s', dl: '-5s' }
+];
 const HREF = {
   projects: 'https://github.com/qubertuwu?tab=repositories',
   contact: 'https://github.com/qubertuwu',
@@ -191,6 +201,8 @@ function css() {
 @keyframes q-big-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .q-bigflake-rev{transform-box:fill-box;transform-origin:center;animation:q-big-rev 36s linear infinite}
 @keyframes q-big-rev{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+.q-logo-spin{transform-box:view-box;animation:q-logo-rot var(--ld,26s) linear infinite;animation-delay:var(--dl,0s);animation-direction:var(--dir,normal)}
+@keyframes q-logo-rot{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .q-float{animation:q-float 7s ease-in-out infinite alternate}
 @keyframes q-float{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
 .q-halo{animation:q-halo 8s ease-in-out infinite alternate}
@@ -321,41 +333,45 @@ function frostOrnaments(T) {
   const diamond = (x, y, r, op = 0.85) => `<path d="M${x} ${y - r}l${r * 0.55} ${r * 0.45} ${r * 0.45} ${r * 0.55}-${r * 0.45} ${r * 0.55}-${r * 0.55} ${r * 0.45}-${r * 0.45}-${r * 0.55}-${r * 0.55}-${r * 0.45} ${r * 0.45}-${r * 0.55} ${r * 0.55}-${r * 0.45}z" fill="${col}" stroke="none" opacity="${op}"/>`;
   return `<g stroke="${col}" stroke-linecap="round" stroke-linejoin="round" color="${col}">
 <g opacity="${T.ornamentOp}">
-${mandala(34, 782, 66, { petals: 8, rot: 22.5, sw: 0.95 })}
-${mandala(21, 816, 228, { petals: 6, rot: 0, sw: 0.85 })}
-${mandala(13, 742, 360, { petals: 6, rot: 15, sw: 0.75, scallops: false })}
-${mandala(10, 706, 44, { petals: 8, rot: 22.5, sw: 0.7, scallops: false })}
-${stem('M752 96 Q738 108 728 124', 0.8)}
-${stem('M752 96 Q760 112 758 128', 0.7)}
-${stem('M728 124 q-6 -8 2 -12', 0.7)}
-${stem('M798 242 Q812 260 812 278', 0.75)}
-${stem('M798 242 Q786 250 776 260', 0.7)}
-${stem('M730 350 Q712 346 700 356', 0.7)}
+${mandala(32, 780, 56, { petals: 8, rot: 22.5, sw: 0.95 })}
+${mandala(13, 820, 146, { petals: 6, rot: 0, sw: 0.8 })}
+${mandala(11, 520, 40, { petals: 8, rot: 22.5, sw: 0.75, scallops: false })}
+${mandala(11, 640, 318, { petals: 6, rot: 15, sw: 0.75, scallops: false })}
+${stem('M748 88 Q734 102 724 118', 0.8)}
+${stem('M748 88 Q760 102 762 118', 0.7)}
+${stem('M818 162 Q828 176 826 192', 0.7)}
+${stem('M652 314 Q666 322 678 334', 0.7)}
 </g>
 <g fill="none" opacity="${T.ornamentOp}">
-${diamond(722, 76, 5, 0.9)}
-${diamond(806, 140, 4, 0.8)}
-${diamond(752, 262, 4.5, 0.85)}
-${diamond(786, 300, 3.5, 0.8)}
-${diamond(754, 396, 4, 0.85)}
-${diamond(688, 70, 3.5, 0.75)}
-${diamond(826, 340, 3.5, 0.8)}
+${diamond(702, 42, 4.5, 0.9)}
+${diamond(826, 110, 3.5, 0.8)}
+${diamond(752, 246, 4, 0.8)}
+${diamond(668, 330, 3.5, 0.8)}
+${diamond(448, 62, 3.5, 0.75)}
+${diamond(830, 320, 3.5, 0.8)}
+${diamond(532, 330, 3.5, 0.75)}
 </g>
 </g>`;
 }
 
 // ---- snow ----
 const FLAKES = [
-  { l: 'far', x: 40, y: 92, d: 0, sw: 8, sx: 3, dl: 0 },
-  { l: 'far', x: 448, y: 306, d: 18, sw: 8, sx: 3, dl: -2.25 },
-  { l: 'far', x: 468, y: 112, d: 18, sw: 8, sx: 3, dl: -4.5 },
-  { l: 'far', x: 712, y: 74, d: 18, sw: 8, sx: 3, dl: -6.75 },
-  { l: 'mid', x: 462, y: 72, d: 13, sw: 12, sx: 2.5, dl: 0 },
-  { l: 'mid', x: 470, y: 352, d: 13, sw: 12, sx: 2.5, dl: -2.17 },
-  { l: 'mid', x: 470, y: 208, d: 13, sw: 12, sx: 2.5, dl: -4.33 },
+  { l: 'far', x: 40, y: 92, d: 18, dl: 0 },
+  { l: 'far', x: 196, y: 34, d: 14, dl: -3 },
+  { l: 'far', x: 330, y: 60, d: 18, dl: -6 },
+  { l: 'far', x: 448, y: 306, d: 18, dl: -2.25 },
+  { l: 'far', x: 468, y: 112, d: 18, dl: -4.5 },
+  { l: 'far', x: 556, y: 34, d: 16, dl: -8 },
+  { l: 'far', x: 712, y: 74, d: 18, dl: -6.75 },
+  { l: 'far', x: 812, y: 118, d: 20, dl: -9 },
+  { l: 'mid', x: 462, y: 64, d: 13, sw: 12, sx: 2.5, dl: 0 },
+  { l: 'mid', x: 470, y: 300, d: 13, sw: 12, sx: 2.5, dl: -2.17 },
+  { l: 'mid', x: 470, y: 188, d: 13, sw: 12, sx: 2.5, dl: -4.33 },
+  { l: 'mid', x: 534, y: 16, d: 13, sw: 10, sx: 2.5, dl: -6.5 },
   { l: 'near', x: 498, y: 130, d: 9, sw: 16, sx: 2, dl: 0 },
   { l: 'near', x: 800, y: 44, d: 9, sw: 16, sx: 2, dl: -2.25 },
-  { l: 'near', x: 488, y: 300, d: 9, sw: 16, sx: 2, dl: -4.5 }
+  { l: 'near', x: 488, y: 300, d: 9, sw: 16, sx: 2, dl: -4.5 },
+  { l: 'near', x: 760, y: 140, d: 9, sw: 16, sx: 2, dl: -6.75 }
 ];
 const LAYER = {
   far: { size: 8, opacity: 0.35 },
@@ -367,9 +383,28 @@ function snowNodes(theme) {
   return FLAKES.map((fl) => {
     const p = LAYER[fl.l];
     const use = `<use href="#q-flake" x="${-p.size / 2}" y="${-p.size / 2}" width="${p.size}" height="${p.size}" color="${colors[fl.l]}" opacity="${p.opacity}"/>`;
+    if (fl.l === 'far') {
+      return `<g transform="translate(${fl.x} 0)"><g class="q-anim q-fall" style="--fd:${fl.d}s;--dl:${fl.dl}s" transform="translate(0 ${fl.y})">${use}</g></g>`;
+    }
     const inner = fl.l === 'near' ? `<g class="q-anim q-flake-spin" style="--dl:${fl.dl}s">${use}</g>` : use;
     return `<g transform="translate(${fl.x} 0)"><g class="q-anim q-fall" style="--fd:${fl.d}s;--dl:${fl.dl}s" transform="translate(0 ${fl.y})"><g class="q-anim q-sway" style="--sd:${fl.sx}s;--sw:${fl.sw}px;--dl:${(fl.dl % 2).toFixed(2)}s">${inner}</g></g></g>`;
   }).join('');
+}
+
+function languageLogos(T) {
+  const size = 20;
+  const sc = size / 24;
+  return LOGOS.map((l) => {
+    const r = l.r;
+    return `<g transform="translate(${l.x} ${l.y})">
+<circle cy="2" r="${r}" fill="${T.avatarShadow}" opacity=".5"/>
+<circle r="${r}" fill="url(#q-avatar-frame)"/>
+<circle r="${r}" fill="none" stroke="url(#q-avatar-ring)" stroke-width="1.3"/>
+<circle r="${r - 3}" fill="none" stroke="${T.innerEdge}" stroke-width=".9"/>
+<path d="M${fnum(-r * 0.72, 2)} ${fnum(-r * 0.48, 2)} A${r} ${r} 0 0 1 ${fnum(-r * 0.1, 2)} ${fnum(-r * 0.97, 2)}" fill="none" stroke="${T.avatarRingA}" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+</g>
+<g class="q-anim q-logo-spin" style="transform-origin:${l.x}px ${l.y}px;--ld:${l.ld};--dl:${l.dl};--dir:${l.rev ? 'reverse' : 'normal'}"><path d="${l.d}" transform="translate(${fnum(l.x - size / 2, 2)} ${fnum(l.y - size / 2, 2)}) scale(${sc.toFixed(4)})" fill="url(#q-bigflake)"/></g>`;
+  }).join('\n');
 }
 
 // ---- fine ice dust ----
@@ -644,15 +679,6 @@ function controlsMarkup(T, withLinks = true) {
   return btns + chips;
 }
 
-function figureSvg(T, mode) {
-  const clip = mode === 'full'
-    ? `<rect x="0" y="0" width="${W}" height="${H}" rx="${RX}"/>`
-    : mode === 'top'
-      ? `<path d="M${RX} 0 H${W - RX} Q${W} 0 ${W} ${RX} V${SPLIT} H0 V${RX} Q0 0 ${RX} 0 Z"/>`
-      : `<path d="M0 0 H${W} V${H - RX} Q${W} ${H} ${W - RX} ${H} H${RX} Q0 ${H} 0 ${H - RX} Z"/>`;
-  return clip;
-}
-
 function buildFigure(theme, mode) {
   const T = theme;
   const AV = { x: 600, y: 190 };
@@ -660,12 +686,12 @@ function buildFigure(theme, mode) {
   const bigT = `translate(${fnum(-bigScale * 12, 2)} ${fnum(-bigScale * 12, 2)}) scale(${(bigScale).toFixed(4)})`;
   const secondScale = 68 / 24;
   const secondT = `translate(${fnum(-secondScale * 12, 2)} ${fnum(-secondScale * 12, 2)}) scale(${secondScale.toFixed(4)})`;
-  const vbH = mode === 'top' ? SPLIT : H;
+  const vbH = mode === 'full' ? H : SPLIT;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${vbH}" viewBox="0 0 ${W} ${vbH}" role="img" aria-labelledby="q-title q-desc">
 <title id="q-title">Qbert — Full-stack developer. Any whim — for the right price.</title>
-<desc id="q-desc">Frozen-glass portfolio banner: Qbert in italic serif on a liquid-glass nameplate, Full-stack developer in the same display serif, glass language buttons C#, Rust, C++, Python and Java, typed line Any whim — for the right price., NixOS and CachyOS line, glass buttons, round GitHub avatar with rotating NixOS snowflakes and frost ornaments.</desc>
+<desc id="q-desc">Frozen-glass portfolio banner: Qbert in bold sans-serif on a liquid-glass nameplate, FULL-STACK DEVELOPER and the typed line Any whim — for the right price. in Golos Text, NixOS and CachyOS line, glass language buttons C#, Rust, C++, Python and Java, round GitHub avatar with rotating NixOS snowflakes, spinning programming-language badges and frost ornaments.</desc>
 <defs>
-<clipPath id="q-card">${figureSvg(T, mode)}</clipPath>
+<clipPath id="q-card"><rect x="0" y="0" width="${W}" height="${vbH}" rx="${RX}"/></clipPath>
 <clipPath id="q-avatar-clip"><circle cx="0" cy="0" r="92"/></clipPath>
 <clipPath id="q-plate-clip"><rect x="0" y="0" width="${NAME_PLATE_W}" height="${NAME_PLATE_H}" rx="32"/></clipPath>
 <clipPath id="q-spec-clip"><rect x="0" y="0" width="${W}" height="2"/></clipPath>
@@ -694,7 +720,7 @@ ${bgContent(T)}
 <g class="q-anim q-twinkle" style="--td:5s;--dl:0s"><path d="M470 56l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="${T.twinkle}"/></g>
 <g class="q-anim q-twinkle" style="--td:6s;--dl:-2s"><path d="M808 240l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z" fill="${T.twinkle}"/></g>
 <g class="q-anim q-twinkle" style="--td:5.5s;--dl:-3.5s"><path d="M476 300l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" fill="${T.twinkle}"/></g>
-<g class="q-anim q-twinkle" style="--td:4.5s;--dl:-1s"><path d="M758 130l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" fill="${T.twinkle}"/></g>
+<g opacity=".7"><path d="M758 130l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" fill="${T.twinkle}"/></g>
 ${snowNodes(T)}
 ${frostOrnaments(T)}
 
@@ -709,14 +735,14 @@ ${frostOrnaments(T)}
 <path d="M38 6 Q30 6 28 14" fill="none" stroke="${T.sheen}" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
 <ellipse cx="70" cy="20" rx="46" ry="18" fill="${T.sheenSoft}" opacity=".55"/>
 <circle cx="${NAME_PLATE_W - 24}" cy="${NAME_PLATE_H - 18}" r="2" fill="${T.accent2}" opacity=".5"/>
-${textNode('name', { x: (X - NAME_PLATE_X) - BEARING.name * NAME_SIZE, y: NAME_BASE - NAME_PLATE_Y, size: NAME_SIZE, fill: T.name })}
+${textNode('name', { x: (X - NAME_PLATE_X) - lsb('name', NAME_SIZE), y: NAME_BASE - NAME_PLATE_Y, size: NAME_SIZE, fill: T.name })}
 </g>
 <g clip-path="url(#q-plate-clip)"><g class="q-anim q-plate-sweep"><rect x="0" y="0" width="88" height="${NAME_PLATE_H}" fill="url(#q-sweep)" transform="skewX(-20)"/></g></g>
 </g>
 
-<!-- role in the same display serif -->
+<!-- role in the same bold sans-serif -->
 <g class="q-anim q-enter" style="--d:100ms">
-${textNode('role', { x: X - BEARING.role * ROLE_SIZE, y: ROLE_BASE, size: ROLE_SIZE, tracking: ROLE_TRACK, fill: T.role })}
+${textNode('role', { x: X - lsb('role', ROLE_SIZE), y: ROLE_BASE, size: ROLE_SIZE, tracking: ROLE_TRACK, fill: T.role })}
 </g>
 
 <!-- typed tagline -->
@@ -741,10 +767,10 @@ ${textNode('role', { x: X - BEARING.role * ROLE_SIZE, y: ROLE_BASE, size: ROLE_S
 </g>
 
 <g class="q-anim q-enter" style="--d:200ms">
-${textNode('nixos', { x: X - BEARING.nixos * NIX_SIZE, y: NIX_BASE, size: NIX_SIZE, tracking: NIX_TRACK, fill: T.accent })}
+${textNode('nixos', { x: X - lsb('nixos', NIX_SIZE), y: NIX_BASE, size: NIX_SIZE, tracking: NIX_TRACK, fill: T.accent })}
 </g>
 
-<!-- right illustration: round avatar, two rotating NixOS snowflakes -->
+<!-- right illustration: round avatar, rotating NixOS snowflakes, spinning language badges -->
 <g transform="translate(${AV.x} ${AV.y})">
 <circle class="q-anim q-halo" r="148" fill="url(#q-halo-g)"/>
 <g class="q-anim q-spinin" style="--d:320ms"><g class="q-anim q-bigflake-spin"><path d="${NIXOS_PATH}" transform="${bigT}" fill="url(#q-bigflake)" opacity=".78"/></g></g>
@@ -764,111 +790,61 @@ ${textNode('nixos', { x: X - BEARING.nixos * NIX_SIZE, y: NIX_BASE, size: NIX_SI
 <circle cx="-58" cy="-79" r="1.2" fill="${T.frostWhite}" opacity=".65"/>
 </g></g>
 </g>
-<g transform="translate(756 292)">
+<g transform="translate(792 292)">
 <g class="q-anim q-spinin" style="--d:380ms"><g class="q-anim q-bigflake-rev"><path d="${NIXOS_PATH}" transform="${secondT}" fill="url(#q-bigflake)" opacity=".74"/></g></g>
 </g>
+${languageLogos(T)}
 
 <!-- top-edge specular sweep -->
 <g class="q-anim q-spec-op" clip-path="url(#q-spec-clip)"><g class="q-anim q-spec"><rect x="0" y="0" width="160" height="2" fill="url(#q-spec-g)"/></g></g>
 ${mode === 'full' ? controlsMarkup(T, true) : ''}
 </g>
-<rect x="0.75" y="0.75" width="${W - 1.5}" height="${H - 1.5}" rx="${RX - 0.75}" fill="none" stroke="url(#q-edge)" stroke-width="1.5"/>
+<rect x="0.75" y="0.75" width="${W - 1.5}" height="${vbH - 1.5}" rx="${RX - 0.75}" fill="none" stroke="url(#q-edge)" stroke-width="1.5"/>
 </svg>
 `;
 }
 
-// ---- strip tiles: each slice shows identical background plus one clickable control ----
-function buildStripTile(theme, seg) {
+// ---- standalone README pills & card ----
+function buildPill(theme, kind) {
   const T = theme;
-  const { x, w } = seg;
-  let defs = BG_DEFS(T).replace(/<linearGradient id="q-frost-top"[\s\S]*?<\/linearGradient>/, '');
-  let control = '';
-  let glyphKeys = [];
-  if (seg.kind === 'btnProjects' || seg.kind === 'btnContact') {
-    const primary = seg.kind === 'btnProjects';
-    const bw = primary ? BTN1_W : BTN2_W;
-    const bx = primary ? X : BTN2_X;
-    const inner = buttonSvg(seg.kind, bw, T, primary, `-${T.id}`);
-    const m = inner.match(/<defs>([\s\S]*?)<\/defs>/);
-    defs += m ? m[1] : '';
-    control = `<g transform="translate(${bx} ${BTN_Y})">${inner.replace(/^<defs>[\s\S]*?<\/defs>\n?/, '')}</g>`;
-    glyphKeys = [seg.kind];
-  } else if (seg.kind === 'chip') {
-    const c = CHIPS.find((v) => v.name === seg.chipName);
-    const inner = chipSvg(c.key, c.w, T, `${c.name}-${T.id}`);
-    const m = inner.match(/<defs>([\s\S]*?)<\/defs>/);
-    defs += m ? m[1] : '';
-    control = `<g transform="translate(${c.x} ${CHIP_Y})">${inner.replace(/^<defs>[\s\S]*?<\/defs>\n?/, '')}</g>`;
-    glyphKeys = [c.key];
+  let inner, w, key, label;
+  if (kind.name === 'projects' || kind.name === 'contact') {
+    const primary = kind.name === 'projects';
+    w = primary ? BTN1_W : BTN2_W;
+    key = primary ? 'btnProjects' : 'btnContact';
+    label = primary ? 'View projects' : 'Contact Qbert';
+    inner = buttonSvg(key, w, T, primary);
+  } else {
+    const c = CHIPS.find((v) => v.name === kind.name);
+    w = c.w;
+    key = c.key;
+    label = c.label;
+    inner = `<g transform="translate(0 ${(PILL_H - CHIP_H) / 2})">${chipSvg(c.key, c.w, T, c.name)}</g>`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${STRIP_H}" viewBox="${x} ${SPLIT} ${w} ${STRIP_H}" role="img">
+  const defs = (inner.match(/<defs>([\s\S]*?)<\/defs>/) || ['', ''])[1];
+  const body = inner.replace(/^<defs>[\s\S]*?<\/defs>\n?/, '');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${PILL_H}" viewBox="0 0 ${w} ${PILL_H}" role="img" aria-label="${esc(label)}">
 <defs>
-<clipPath id="q-tile-clip"><path d="M0 ${SPLIT} H${W} V${H - RX} Q${W} ${H} ${W - RX} ${H} H${RX} Q0 ${H} 0 ${H - RX} Z"/></clipPath>
 ${defs}
-${glyphDefsFor(glyphKeys)}
+${glyphDefsFor([key])}
 </defs>
-<g clip-path="url(#q-tile-clip)">
-${bgContent(T, true)}
-${control}
-</g>
-<rect x="0.75" y="0.75" width="${W - 1.5}" height="${H - 1.5}" rx="${RX - 0.75}" fill="none" stroke="url(#q-edge)" stroke-width="1.5"/>
+${body}
 </svg>
 `;
 }
 
-// ---- README banner block (seamless top + clickable strip tiles) ----
-function pic(theme, name, w, h, alt) {
-  const src = `${name}-${theme}.svg`;
-  const other = `${name}-${theme === 'dark' ? 'light' : 'dark'}.svg`;
-  // two <picture> trees (dark default + light source) — built by caller per theme instead
-  return { src, other, w, h, alt };
+function readmeImg(theme, name, w, h, alt) {
+  return `<picture><source media="(prefers-color-scheme: ${theme})" srcset="assets/${name}-${theme}.svg"><img src="assets/${name}-dark.svg" width="${w}" height="${h}" alt="${alt}"></picture>`;
 }
 function buildReadmeBlock() {
-  const segs = [];
-  let cx = 0;
-  const push = (x, w, extra = {}) => segs.push({ x, w, ...extra });
-  push(0, X, { name: 'bg-a' });
-  push(X, BTN1_W, { name: 'projects', kind: 'btnProjects', href: HREF.projects, alt: 'View projects' });
-  push(X + BTN1_W, BTN_GAP, { name: 'gap-a' });
-  push(BTN2_X, BTN2_W, { name: 'contact', kind: 'btnContact', href: HREF.contact, alt: 'Contact Qbert' });
-  const chipStart = BTN2_X + BTN2_W;
-  let px = chipStart;
-  const gapStart = px;
-  const afterCta = X + BTN1_W + BTN_GAP + BTN2_W;
-  push(afterCta, GAP_AFTER_CTA, { name: 'gap-b' });
-  px = afterCta + GAP_AFTER_CTA;
-  CHIPS.forEach((c, i) => {
-    push(px, c.w, { name: `chip-${c.name}`, kind: 'chip', chipName: c.name, href: HREF.chip(c.lang), alt: c.label });
-    px += c.w;
-    if (i < CHIPS.length - 1) {
-      push(px, CHIP_GAP, { name: `gap-c${i}` });
-      px += CHIP_GAP;
-    }
-  });
-  push(px, W - px, { name: 'bg-b' });
-  void cx;
-  void gapStart;
-
-  const makeImg = (seg, theme) => {
-    const file = `strip-${seg.name}-${theme}.svg`;
-    return { file, w: seg.w };
-  };
-  let tilesHtml = '';
-  for (const seg of segs) {
-    for (const theme of ['dark', 'light']) {
-      writeFileSync(`${ROOT}assets/strip-${seg.name}-${theme}.svg`, compact(buildStripTile(THEMES[theme], seg)));
-    }
-    const alt = seg.alt || '';
-    const picture = theme => `<picture><source media="(prefers-color-scheme: ${theme === 'light' ? 'light' : 'dark'})" srcset="assets/strip-${seg.name}-${theme}.svg"><img src="assets/strip-${seg.name}-${theme}.svg" width="${seg.w}" height="${STRIP_H}" alt="${alt}"></picture>`;
-    // default dark, light source overrides
-    const inner = `<picture><source media="(prefers-color-scheme: light)" srcset="assets/strip-${seg.name}-light.svg"><img src="assets/strip-${seg.name}-dark.svg" width="${seg.w}" height="${STRIP_H}" align="top" alt="${alt}"></picture>`;
-    void picture;
-    const open = seg.href ? `<a href="${esc(seg.href)}">` : '';
-    const close = seg.href ? '</a>' : '';
-    tilesHtml += `${open}${inner}${close}`;
-  }
-  const top = `<a href="${esc(HREF.projects)}"><picture><source media="(prefers-color-scheme: light)" srcset="assets/hero-top-light.svg"><img src="assets/hero-top-dark.svg" width="${W}" height="${SPLIT}" align="top" alt="Qbert — Full-stack developer. Any whim — for the right price."></picture></a><br>${tilesHtml}`;
-  return `<div align="center">\n${top}\n</div>`;
+  const card = `<a href="${esc(HREF.projects)}">${readmeImg('light', 'hero-card', W, SPLIT, 'Qbert — Full-stack developer. Any whim — for the right price.')}</a>`;
+  const pills = [
+    `<a href="${esc(HREF.projects)}">${readmeImg('light', 'pill-projects', BTN1_W, PILL_H, 'View projects')}</a>`,
+    `<a href="${esc(HREF.contact)}">${readmeImg('light', 'pill-contact', BTN2_W, PILL_H, 'Contact Qbert')}</a>`,
+    ...CHIPS.map((c) => `<a href="${esc(HREF.chip(c.lang))}">${readmeImg('light', `pill-${c.name}`, c.w, PILL_H, c.label)}</a>`)
+  ];
+  const row = pills.join('&nbsp;&nbsp;');
+  return `<div align="center">\n${card}\n</div>\n<p align="center">\n  ${row}\n</p>`;
 }
 
 // ---- write everything ----
@@ -876,9 +852,12 @@ for (const key of ['dark', 'light']) {
   const theme = THEMES[key];
   const full = buildFigure(theme, 'full');
   writeFileSync(`${ROOT}assets/hero-${key}.svg`, compact(full));
-  const top = buildFigure(theme, 'top');
-  writeFileSync(`${ROOT}assets/hero-top-${key}.svg`, compact(top));
-  console.log(`hero-${key}.svg`, Buffer.byteLength(full), '| hero-top', Buffer.byteLength(top));
+  const card = buildFigure(theme, 'card');
+  writeFileSync(`${ROOT}assets/hero-card-${key}.svg`, compact(card));
+  for (const kind of [{ name: 'projects' }, { name: 'contact' }, ...CHIPS]) {
+    writeFileSync(`${ROOT}assets/pill-${kind.name}-${key}.svg`, compact(buildPill(theme, kind)));
+  }
+  console.log(`hero-${key}.svg`, Buffer.byteLength(compact(full)), '| hero-card', Buffer.byteLength(compact(card)));
 }
 const block = buildReadmeBlock();
 console.log('readme block chars', block.length);

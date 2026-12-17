@@ -257,3 +257,14 @@ Cycle 12 000 ms; typing starts at 600 ms and lasts 4 850 ms across 30 characters
 - Entrance/ambient choreography is unchanged from v3 (45 → 50 animated nodes after adding the second snowflake, ornaments are static, 8 chip/button pops in full figure). Timing: plate+name 40 ms, role 100, typed 160, NixOS 200, buttons 250/290, avatar 280, snowflake 320, second snowflake 380 (spin-in), chips 330–450 ms in 30 ms steps.
 - SMIL typing: 26 characters total across `Any whim —` (11) and `for the right price.` (15), 4.85 s from 600 ms; proportional `charX` cursor positions; static fallback shows both lines + trailing cursor.
 - README strip tiles are static stills (no CSS animation) and visually match the animated top at rest; the top starts animating shortly after the strip is already visible (acceptable trade-off for GitHub `<img>` isolation).
+
+
+---
+
+## Appendix — Banner v5 motion
+
+- **Nodes (full hero 59, card 52, limit 60):** entrance pops for plate/name, role, typed block, NixOS line, 7 controls, avatar, main snowflake, second snowflake; 5 language badges (one node each); 16 flakes (8 far = 1 node fall, 4 mid = fall+sway, 4 near = fall+sway+spin); halo, aurora, glint sweep, top-edge sweep, float, big snowflake spins, twinkles.
+- **Language badges:** `q-logo-rot` linear 360° loop on `.q-logo-spin` (`transform-box: view-box`, `transform-origin` at badge centre), durations 22–34 s with negative delays so badges start at different angles: C# 24 s, Rust 34 s −11 s, C++ 27 s reverse −7 s, Python 30 s reverse −17 s, Java 22 s −5 s. Entrance delay: same wave as neighbouring snow (330–450 ms).
+- **Snow:** 16 flakes — far 8 px fall 26 s / sway 8, mid 12 px fall 20 s / sway 12, near 18 px fall 14 s / sway 16 + 60° spin; shared `q-snow-fall`, `q-snow-sway`, `q-snow-spin` keyframes with negative delays so they are decorrelated on load.
+- **Typing:** unchanged 12 s SMIL cycle, start 600 ms, 4.85 s for 26 characters (`Any whim —` 11, `for the right price.` 15) with 34 px Golos advances; static fallback shows both lines with trailing cursor.
+- **README:** `hero-card` and pills are still SVG stills of the same design; card animates its entrance/typing/snow when loaded (within the `<img>`), pills are static (no motion). No CSS animations are required for layout correctness, so reduced-motion users see the complete tagline and all controls.

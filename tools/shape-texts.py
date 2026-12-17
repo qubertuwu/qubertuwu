@@ -11,6 +11,7 @@ import tempfile
 
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
@@ -18,9 +19,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FONTS = {
-    "cormorant": {"file": "assets/fonts/CormorantGaramond-Italic[wght].ttf", "wght": 600, "precision": 2},
     "golos": {"file": "assets/fonts/GolosText[wght].ttf", "wght": 600, "precision": 2},
-    "mono": {"file": "assets/fonts/JetBrainsMono[wght].ttf", "wght": 500, "precision": 2},
 }
 
 
@@ -94,6 +93,9 @@ def main():
                     )
                     pen_x += pos.x_advance
                 width = round(pen_x / upem, 4)
+                bp = BoundsPen(glyph_set)
+                glyph_set[order[buf.glyph_infos[0].codepoint]].draw(bp)
+                lsb = round(bp.bounds[0] / upem, 4) if bp.bounds else 0.0
                 n = len(text)
                 char_x = [None] * (n + 1)
                 char_x[n] = width
@@ -108,7 +110,7 @@ def main():
                         char_x[i] = last
                     else:
                         last = char_x[i]
-                shapes[text] = {"glyphs": glyphs, "width": width, "charX": char_x}
+                shapes[text] = {"glyphs": glyphs, "width": width, "charX": char_x, "lsb": lsb}
             out[key] = {
                 "upem": upem,
                 "ascent": round(hhea.ascent / upem, 4),
