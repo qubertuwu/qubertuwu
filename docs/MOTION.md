@@ -236,3 +236,15 @@ Cycle 12 000 ms; typing starts at 600 ms and lasts 4 850 ms across 30 characters
 **Reduced motion:** all CSS animations off; `.q-type-anim` hidden and `.q-type-static` shown (both lines complete + cursor after line 2); flame frame 1 visible; snow placed at static y. Verified via Chromium `--force-prefers-reduced-motion` in dark and light.
 
 **Node budget:** 51 CSS-animated nodes (limit 60); SMIL timeline is one shared keyTime/values table repeated for 5 nodes. No layout properties, no blur/filter animations.
+
+
+---
+
+## Appendix — Banner v3 motion (implemented)
+
+- **Timeline:** 12 000 ms cycle; entrance 0–600 ms; SMIL typing 600–5450 ms over 30 characters (14 + 16) at shaped proportional positions; rest with 1 s cursor blink until 11 450 ms; hold 130 ms; fade 420 ms ease-out. Cursor is a 2×28 px bar positioned per character from `charX` in `data/text-shapes.json`.
+- **SMIL:** `<animate attributeName="width" calcMode="discrete">` on two clip rects and `<animateTransform type="translate">` on the cursor share one keyTimes/values table.
+- **Entrance (CSS, ease-out `.22,1,.36,1`; pop `.34,1.56,.64,1`):** plate + name rise 420 ms delay 40 ms; role 100 ms; titles 140 ms; typed block 180 ms; NixOS 220 ms; buttons pop 260/300 ms; avatar pop 280 ms; snowflake spin-in 320 ms.
+- **Ambient:** snow 10 flakes (4 far 8 px / 3 mid 12 px / 3 near 18 px; fall 18/13/9 s, sway 8/12/16 px, near spin 60°); 4 twinkles 4.5–6 s; aurora ellipse ±24 px / 40 s; halo opacity .55–1 / 8 s; avatar float ±5 px / 7 s; snowflake 360° / 48 s; name-plate glint sweep 9 s; top-edge specular sweep 7 s; 45 CSS-animated nodes (limit 60).
+- **Reduced motion:** all CSS animations off; `.q-type-anim` hidden, `.q-type-static` shows both complete lines + cursor at the end; static snow, static snowflake, no glint. Verified with Chromium `--force-prefers-reduced-motion`.
+- **No fireplace, no flames, no embers, no ember/fireglow keyframes.**

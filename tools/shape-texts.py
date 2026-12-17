@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Shape banner copy with HarfBuzz and export glyph outlines as em-normalised SVG paths.
+
+Usage: python tools/shape-texts.py   (needs fonttools + uharfbuzz, e.g. from /tmp/opencode/fontenv)
+Reads  data/banner-copy.json
+Writes data/text-shapes.json   (committed, so build-hero.mjs needs Node only)
+"""
+import json
+import os
+import tempfile
+
+import uharfbuzz as hb
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+FONTS = {
+    "cormorant": {"file": "assets/fonts/CormorantGaramond-Italic[wght].ttf", "wght": 600},
+    "golos": {"file": "assets/fonts/GolosText[wght].ttf", "wght": 600},
+    "mono": {"file": "assets/fonts/JetBrainsMono[wght].ttf", "wght": 500},
+}
+
+
+def ntos(v):
+    s = f"{v:.4f}".rstrip("0").rstrip(".")
+    return "0" if s in ("-0", "") else s
+
+
+def load_static(path, wght):
+    font = TTFont(path)
+    instantiateVariableFont(font, {"wght": wght}, inplace=True)
+    fd, tmp = tempfile.mkstemp(suffix=".ttf")
+    os.close(fd)
+    font.save(tmp)
+    return font, tmp
+
+
+def main():
+    copy = json.load(open(os.path.join(ROOT, "data/banner-copy.json"), encoding="utf-8"))
+    specs = {}
+    for item in copy.values():
+        specs.setdefault(item["font"], []).append(item["text"])
+
+    out = {}
+    for key, conf in FONTS.items():
+        if key not in specs:
+            continue
+        font, tmp = load_static(os.path.join(ROOT, conf["file"]), conf["wght"])
+        try:
+            upem = font["head"].unitsPerEm
+            glyph_set = font.getGlyphSet()
+            order = font.getGlyphOrder()
+            os2 = font["OS/2"]
+            hhea = font["hhea"]
+            blob = hb.Blob.from_file_path(tmp)
+            face = hb.Face(blob)
+            hbfont = hb.Font(face)
+            shapes = {}
+            for text in specs[key]:
+                buf = hb.Buffer()
+                buf.add_str(text)
+                buf.guess_segment_properties()
+                hb.shape(
+                    hbfont,
+                    buf,
+                    {"kern": True, "liga": False, "clig": False, "calt": False},
+                )
+                glyphs = []
+                pen_x = 0.0
+                for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
+                    gname = order[info.codepoint]
+                    raw = SVGPathPen(glyph_set, ntos=ntos)
+                    # font units, y-up -> em units, y-down
+                    tpen = TransformPen(raw, (1.0 / upem, 0, 0, -1.0 / upem, 0, 0))
+                    glyph_set[gname].draw(tpen)
+                    d = raw.getCommands()
+                    x = (pen_x + pos.x_offset) / upem
+                    adv = pos.x_advance / upem
+                    glyphs.append(
+                        {
+                            "d": d,
+                            "x": round(x, 4),
+                            "adv": round(adv, 4),
+                            "c": info.cluster,
+                        }
+                    )
+                    pen_x += pos.x_advance
+                width = round(pen_x / upem, 4)
+                n = len(text)
+                char_x = [None] * (n + 1)
+                char_x[n] = width
+                for g in glyphs:
+                    c = g["c"]
+                    if 0 <= c < n and char_x[c] is None:
+                        char_x[c] = g["x"]
+                # fill any gaps (combining marks etc.)
+                last = 0.0
+                for i in range(n + 1):
+                    if char_x[i] is None:
+                        char_x[i] = last
+                    else:
+                        last = char_x[i]
+                shapes[text] = {"glyphs": glyphs, "width": width, "charX": char_x}
+            out[key] = {
+                "upem": upem,
+                "ascent": round(hhea.ascent / upem, 4),
+                "descent": round(hhea.descent / upem, 4),
+                "capHeight": round(getattr(os2, "sCapHeight", 0) / upem, 4),
+                "xHeight": round(getattr(os2, "sxHeight", 0) / upem, 4),
+                "shapes": shapes,
+            }
+        finally:
+            os.unlink(tmp)
+
+    dest = os.path.join(ROOT, "data/text-shapes.json")
+    with open(dest, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
+    print("wrote", dest, os.path.getsize(dest), "bytes")
+
+
+if __name__ == "__main__":
+    main()

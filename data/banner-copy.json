@@ -1,0 +1,10 @@
+{
+  "name": { "font": "cormorant", "text": "Qbert" },
+  "role": { "font": "golos", "text": "FULL-STACK DEVELOPER" },
+  "titles": { "font": "mono", "text": "SENIOR C# · RUST · C++ · PYTHON" },
+  "line1": { "font": "cormorant", "text": "Websites, bots" },
+  "line2": { "font": "cormorant", "text": "and automations." },
+  "nixos": { "font": "mono", "text": "I use NixOS · CachyOS for speed" },
+  "btnProjects": { "font": "golos", "text": "VIEW PROJECTS" },
+  "btnContact": { "font": "golos", "text": "CONTACT" }
+}

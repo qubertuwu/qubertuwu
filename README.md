@@ -13,4 +13,4 @@
 ---
 
 Work in progress. Design docs: [`docs/DESIGN.md`](docs/DESIGN.md) · [`docs/MOTION.md`](docs/MOTION.md) · [`docs/CONTENT.md`](docs/CONTENT.md).
-Built with the custom 5×7 pixel font and sprite/SVG engine in [`tools/`](tools/).
+Banner built from shaped outlines of **Cormorant Garamond** (OFL), **Golos Text** (OFL) and **JetBrains Mono** (OFL) — see [`assets/fonts/`](assets/fonts/) and [`tools/shape-texts.py`](tools/shape-texts.py); sprites and animation helpers live in [`tools/`](tools/).

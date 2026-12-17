@@ -1,75 +1,126 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { textSvg, textWidth } from './pixelfont.mjs';
-import { spriteSvg } from './pixel.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
-const TOKENS = JSON.parse(readFileSync(`${ROOT}data/tokens.json`, 'utf8'));
+const readJson = (p) => JSON.parse(readFileSync(`${ROOT}${p}`, 'utf8'));
+const TOKENS = readJson('data/tokens.json');
+const SHAPES = readJson('data/text-shapes.json');
+const COPY = readJson('data/banner-copy.json');
 const C = TOKENS.colors;
 const M = TOKENS.motion;
 const EASE = M.easeOut;
 const POP = 'cubic-bezier(.34,1.56,.64,1)';
 const AVATAR = `data:image/webp;base64,${readFileSync(`${ROOT}assets/avatar.webp`).toString('base64')}`;
-const NIXOS_PATH = 'M7.352 1.592l-1.364.002L5.32 2.75l1.557 2.713-3.137-.008-1.32 2.34H14.11l-1.353-2.332-3.192-.006-2.214-3.865zm6.175 0l-2.687.025 5.846 10.127 1.341-2.34-1.59-2.765 2.24-3.85-.683-1.182h-1.336l-1.57 2.705-1.56-2.72zm6.887 4.195l-5.846 10.125 2.696-.008 1.601-2.76 4.453.016.682-1.183-.666-1.157-3.13-.008L21.778 8.1l-1.365-2.313zM9.432 8.086l-2.696.008-1.601 2.76-4.453-.016L0 12.02l.666 1.157 3.13.008-1.575 2.71 1.365 2.315L9.432 8.086zM7.33 12.25l-.006.01-.002-.004-1.342 2.34 1.59 2.765-2.24 3.85.684 1.182H7.35l.004-.006h.001l1.567-2.698 1.558 2.72 2.688-.026-.004-.006h.01L7.33 12.25zm2.55 3.93l1.354 2.332 3.192.006 2.215 3.865 1.363-.002.668-1.156-1.557-2.713 3.137.008 1.32-2.34H9.881Z';
+const NIXOS_PATH =
+  'M7.352 1.592l-1.364.002L5.32 2.75l1.557 2.713-3.137-.008-1.32 2.34H14.11l-1.353-2.332-3.192-.006-2.214-3.865zm6.175 0l-2.687.025 5.846 10.127 1.341-2.34-1.59-2.765 2.24-3.85-.683-1.182h-1.336l-1.57 2.705-1.56-2.72zm6.887 4.195l-5.846 10.125 2.696-.008 1.601-2.76 4.453.016.682-1.183-.666-1.157-3.13-.008L21.778 8.1l-1.365-2.313zM9.432 8.086l-2.696.008-1.601 2.76-4.453-.016L0 12.02l.666 1.157 3.13.008-1.575 2.71 1.365 2.315L9.432 8.086zM7.33 12.25l-.006.01-.002-.004-1.342 2.34 1.59 2.765-2.24 3.85.684 1.182H7.35l.004-.006h.001l1.567-2.698 1.558 2.72 2.688-.026-.004-.006h.01L7.33 12.25zm2.55 3.93l1.354 2.332 3.192.006 2.215 3.865 1.363-.002.668-1.156-1.557-2.713 3.137.008 1.32-2.34H9.881Z';
 
 const W = 840;
 const H = 420;
-const TITLEBAR = 28;
+const RX = 28;
 
 // ---- copy & layout ----
-const NAME = 'QUBERT';
-const ROLE = 'FULL-STACK DEVELOPER';
-const TITLES = 'SENIOR C# / RUST / C++ / PYTHON';
-const LINE1 = 'WEBSITES, BOTS';
-const LINE2 = 'AND AUTOMATIONS.';
-const NIX = 'I USE NIXOS / CACHYOS FOR SPEED';
-
-const X = 56;
-const NAME_SCALE = 8;
-const ROLE_SCALE = 3;
-const TYPED_SCALE = 3;
-const SMALL_SCALE = 2;
-const NAME_Y = 68;
-const ROLE_Y = 152;
-const TITLES_Y = 181;
-const TYPED_Y1 = 219;
-const TYPED_Y2 = 247;
-const NIX_Y = 284;
-const BTN_Y = 322;
+const X = 64;
+const NAME_SIZE = 112;
+const ROLE_SIZE = 21;
+const ROLE_TRACK = 1.1;
+const TITLES_SIZE = 12;
+const TITLES_TRACK = 0.8;
+const TYPED_SIZE = 38;
+const TYPED_TRACK = 0.2;
+const NIX_SIZE = 12;
+const NIX_TRACK = 0.8;
+const BTN_SIZE = 13;
+const BTN_TRACK = 1.2;
 const BTN_H = 44;
-const BTN1_W = 196;
-const BTN2_W = 128;
-const BTN2_X = X + BTN1_W + 16;
+const BTN_PAD = 24;
+const BTN_GAP = 14;
 
-const W1 = textWidth(LINE1, TYPED_SCALE, 1);
-const W2 = textWidth(LINE2, TYPED_SCALE, 1);
-const CURSOR_W = TYPED_SCALE * 2;
-const CURSOR_H = 7 * TYPED_SCALE;
-const CURSOR_GAP = 6;
+const NAME_BASE = 122;
+const ROLE_BASE = 178;
+const TITLES_BASE = 204;
+const TYPED_BASE1 = 256;
+const TYPED_BASE2 = 296;
+const NIX_BASE = 330;
+const BTN_Y = 348;
+
+// left side bearings (em) measured from the fonts for optical left alignment
+const BEARING = { name: 0.056, role: 0.081, titles: 0.065, line1: 0.07, line2: 0.017, nixos: 0.098 };
+const ASC = { name: 0.726, typed: 0.726 };
+
+const shape = (key) => { const c = COPY[key]; return { ...SHAPES[c.font].shapes[c.text], text: c.text, font: c.font }; };
+const textW = (key, size, tracking = 0) => {
+  const s = shape(key);
+  return s.width * size + (s.text.length - 1) * tracking;
+};
+
+const LINE1 = COPY.line1.text;
+const LINE2 = COPY.line2.text;
+const NAME_PLATE_W = Math.round((2.108 - 0.056) * NAME_SIZE + 48);
+const NAME_PLATE_X = X - 24;
+const NAME_PLATE_Y = 24;
+const NAME_PLATE_H = 112;
+
+const BTN1_W = Math.round(textW('btnProjects', BTN_SIZE, BTN_TRACK) + BTN_PAD * 2);
+const BTN2_W = Math.round(textW('btnContact', BTN_SIZE, BTN_TRACK) + BTN_PAD * 2);
+const BTN2_X = X + BTN1_W + BTN_GAP;
+
+const CURSOR_W = 2;
+const CURSOR_H = 28;
+const CURSOR_GAP = 4;
+const TYPED_X = (key) => X - BEARING[key] * TYPED_SIZE;
+
+// ---- glyph defs from shaped outlines ----
+const GLYPHS = new Map();
+const GLYPH_LIST = [];
+function glyphId(font, d) {
+  const key = `${font}:${d}`;
+  let id = GLYPHS.get(key);
+  if (!id) {
+    id = `g${GLYPH_LIST.length}`;
+    GLYPHS.set(key, id);
+    GLYPH_LIST.push({ id, d });
+  }
+  return id;
+}
+for (const key of Object.keys(COPY)) {
+  const c = COPY[key];
+  for (const g of SHAPES[c.font].shapes[c.text].glyphs) {
+    if (g.d) glyphId(c.font, g.d);
+  }
+}
+function fnum(n, p = 3) {
+  const s = Number(n).toFixed(p).replace(/0+$/, '').replace(/\.$/, '');
+  return s === '-0' ? '0' : s;
+}
+function textNode(key, { x, y, size, tracking = 0, fill, opacity = '' }) {
+  const c = COPY[key];
+  const s = SHAPES[c.font].shapes[c.text];
+  let uses = '';
+  for (const g of s.glyphs) {
+    if (!g.d) continue;
+    const xe = g.x + (g.c * tracking) / size;
+    uses += `<use href="#${glyphId(c.font, g.d)}" transform="translate(${fnum(xe, 4)} 0)"/>`;
+  }
+  return `<g transform="translate(${fnum(x)} ${fnum(y)}) scale(${fnum(size, 2)})" fill="${fill}"${opacity ? ` opacity="${opacity}"` : ''}>${uses}</g>`;
+}
 
 // ---- timeline ----
 const CYCLE = 12000;
 const PRE = 600;
 const TYPE = 4850;
-const T1 = PRE + TYPE * (LINE1.length / (LINE1.length + LINE2.length));
+const TOTAL_CHARS = LINE1.length + LINE2.length;
+const T1 = PRE + TYPE * (LINE1.length / TOTAL_CHARS);
 const TEND = PRE + TYPE;
 const REST_END = TEND + 6000;
 const HOLD_END = REST_END + 130;
 const pct = (ms) => `${Math.round((ms / CYCLE) * 100 * 10000) / 10000}%`;
-const P_PRE = pct(PRE);
-const P_T1 = pct(T1);
-const P_END = pct(TEND);
 const P_HOLD = pct(HOLD_END);
 
 function blinkKeyframes(sel) {
   const stops = [];
   stops.push([0, 1]);
   stops.push([TEND, 1]);
-  const half = 500;
-  for (let k = 1; k <= 12; k++) {
-    stops.push([TEND + k * half, k % 2 === 1 ? 0 : 1]);
-  }
+  for (let k = 1; k <= 12; k++) stops.push([TEND + k * 500, k % 2 === 1 ? 0 : 1]);
   stops.push([HOLD_END, 0]);
   stops.push([CYCLE, 0]);
   const map = new Map();
@@ -94,8 +145,8 @@ function css() {
 
 .q-fall{transform-box:fill-box;transform-origin:0 0;animation:q-snow-fall var(--fd,13s) linear infinite;animation-delay:var(--dl,0s)}
 @keyframes q-snow-fall{from{transform:translateY(-16px)}to{transform:translateY(440px)}}
-.q-sway{transform-box:fill-box;animation:q-snoval-sway var(--sd,2.5s) ${M.easeSway} infinite alternate}
-@keyframes q-snoval-sway{from{transform:translateX(calc(var(--sw,12px) * -1))}to{transform:translateX(var(--sw,12px))}}
+.q-sway{transform-box:fill-box;animation:q-snow-sway var(--sd,2.5s) ${M.easeSway} infinite alternate}
+@keyframes q-snow-sway{from{transform:translateX(calc(var(--sw,12px) * -1))}to{transform:translateX(var(--sw,12px))}}
 .q-flake-spin{transform-box:fill-box;transform-origin:center;animation:q-snow-spin 9s linear infinite;animation-delay:var(--dl,0s)}
 @keyframes q-snow-spin{from{transform:rotate(0deg)}to{transform:rotate(60deg)}}
 
@@ -109,19 +160,12 @@ function css() {
 @keyframes q-aurora{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
 .q-twinkle{animation:q-twinkle var(--td,5s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
 @keyframes q-twinkle{from{opacity:.15}to{opacity:.9}}
-.q-ember{animation:q-ember 3s linear infinite;animation-delay:var(--dl,0s)}
-@keyframes q-ember{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-26px);opacity:0}}
-.q-fireglow{animation:q-fireglow 4s ease-in-out infinite alternate}
-@keyframes q-fireglow{from{opacity:.55}to{opacity:1}}
-.q-flame{animation:q-flame-a .6s step-end infinite}
-.q-flame-2{animation-name:q-flame-b}
-.q-flame-3{animation-name:q-flame-c}
-@keyframes q-flame-a{0%,32%{opacity:1}33%,100%{opacity:0}}
-@keyframes q-flame-b{0%,32%{opacity:0}33%,65%{opacity:1}66%,100%{opacity:0}}
-@keyframes q-flame-c{0%,65%{opacity:0}66%,100%{opacity:1}}
+
+.q-plate-sweep{animation:q-plate-sweep 9s ${EASE} infinite}
+@keyframes q-plate-sweep{0%,70%{transform:translateX(-140px)}100%{transform:translateX(360px)}}
 
 .q-spec{animation:q-spec-x 7s linear infinite}
-@keyframes q-spec-x{0%{transform:translateX(-160px);animation-timing-function:${EASE}}20%{transform:translateX(952px)}100%{transform:translateX(952px)}}
+@keyframes q-spec-x{0%{transform:translateX(-160px);animation-timing-function:${EASE}}20%{transform:translateX(940px)}100%{transform:translateX(940px)}}
 .q-spec-op{animation:q-spec-op 7s linear infinite}
 @keyframes q-spec-op{0%{opacity:0}3%{opacity:1}17%{opacity:1}20%{opacity:0}100%{opacity:0}}
 
@@ -141,7 +185,7 @@ ${blinkKeyframes('q-blink')}
 }`;
 }
 
-// ---- custom snowflake symbol (6-fold crystal) ----
+// ---- small snowflake symbol (6-fold crystal, stroke) ----
 function miniFlake() {
   const f = (n) => String(Math.round(n * 100) / 100);
   const polar = (r, deg) => {
@@ -168,413 +212,387 @@ function miniFlake() {
   return `<symbol id="q-flake" viewBox="-8 -8 16 16"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/><polygon points="${hub.join(' ')}"/></g></symbol>`;
 }
 
-// ---- frost corner ----
-function frostCorner(id, stroke) {
-  const f = (n) => String(Math.round(n * 10) / 10);
-  const polar = (r, deg) => {
-    const a = (deg * Math.PI) / 180;
-    return [r * Math.cos(a), r * Math.sin(a)];
-  };
-  let d = '';
-  const rays = [8, 18, 30, 42, 54, 66, 76];
-  for (const deg of rays) {
-    const len = 58 + ((deg * 37) % 63);
-    const [x, y] = polar(len, deg);
-    d += `M0 0L${f(x)} ${f(y)}`;
-    for (const fr of [0.34, 0.56, 0.78]) {
-      const [bx, by] = polar(len * fr, deg);
-      const bl = len * 0.16;
-      const [lx, ly] = polar(bl, deg + 32);
-      const [rx, ry] = polar(bl, deg - 32);
-      d += `M${f(bx)} ${f(by)}L${f(bx + lx)} ${f(by + ly)}M${f(bx)} ${f(by)}L${f(bx + rx)} ${f(by + ry)}`;
-    }
-  }
-  return `<g id="${id}" fill="none" stroke="${stroke}" stroke-width="1" stroke-linecap="round">${`<path d="${d}"/>`}</g>`;
-}
-
 // ---- snow ----
 const FLAKES = [
-  { l: 'far', x: 64, y: 92, d: 0, sw: 8, sx: 3, dl: 0 },
+  { l: 'far', x: 40, y: 92, d: 0, sw: 8, sx: 3, dl: 0 },
   { l: 'far', x: 214, y: 318, d: 18, sw: 8, sx: 3, dl: -2.25 },
   { l: 'far', x: 432, y: 176, d: 18, sw: 8, sx: 3, dl: -4.5 },
   { l: 'far', x: 712, y: 74, d: 18, sw: 8, sx: 3, dl: -6.75 },
   { l: 'mid', x: 148, y: 248, d: 13, sw: 12, sx: 2.5, dl: 0 },
   { l: 'mid', x: 372, y: 122, d: 13, sw: 12, sx: 2.5, dl: -2.17 },
-  { l: 'mid', x: 590, y: 336, d: 13, sw: 12, sx: 2.5, dl: -4.33 },
+  { l: 'mid', x: 520, y: 336, d: 13, sw: 12, sx: 2.5, dl: -4.33 },
   { l: 'near', x: 268, y: 164, d: 9, sw: 16, sx: 2, dl: 0 },
   { l: 'near', x: 486, y: 302, d: 9, sw: 16, sx: 2, dl: -2.25 },
-  { l: 'near', x: 664, y: 44, d: 9, sw: 16, sx: 2, dl: -4.5 }
+  { l: 'near', x: 800, y: 44, d: 9, sw: 16, sx: 2, dl: -4.5 }
 ];
 const LAYER = {
   far: { size: 8, opacity: 0.35 },
   mid: { size: 12, opacity: 0.6 },
   near: { size: 18, opacity: 0.9 }
 };
-
 function snowNodes(theme) {
   const colors = { far: theme.flakeFar, mid: theme.flakeMid, near: theme.flakeNear };
-  const out = [];
-  for (const fl of FLAKES) {
+  return FLAKES.map((fl) => {
     const p = LAYER[fl.l];
     const use = `<use href="#q-flake" x="${-p.size / 2}" y="${-p.size / 2}" width="${p.size}" height="${p.size}" color="${colors[fl.l]}" opacity="${p.opacity}"/>`;
     const inner = fl.l === 'near' ? `<g class="q-anim q-flake-spin" style="--dl:${fl.dl}s">${use}</g>` : use;
-    out.push(`<g transform="translate(${fl.x} 0)"><g class="q-anim q-fall" style="--fd:${fl.d}s;--dl:${fl.dl}s" transform="translate(0 ${fl.y})"><g class="q-anim q-sway" style="--sd:${fl.sx}s;--sw:${fl.sw}px;--dl:${(fl.dl % 2).toFixed(2)}s">${inner}</g></g></g>`);
-  }
-  return out.join('');
+    return `<g transform="translate(${fl.x} 0)"><g class="q-anim q-fall" style="--fd:${fl.d}s;--dl:${fl.dl}s" transform="translate(0 ${fl.y})"><g class="q-anim q-sway" style="--sd:${fl.sx}s;--sw:${fl.sw}px;--dl:${(fl.dl % 2).toFixed(2)}s">${inner}</g></g></g>`;
+  }).join('');
 }
 
-// ---- pixel fireplace ----
-const FIRE_BASE = [
-  '1111111111111111',
-  '1555555555555551',
-  '1333333333333331',
-  '1222222222222221',
-  '1221111111111221',
-  '1221111111111221',
-  '1221111111111221',
-  '1221111111111221',
-  '1221111111111221',
-  '1221111111111221',
-  '1221111111111221',
-  '1221111111111221',
-  '1221111111111221',
-  '1221111111111221',
-  '1221111111111221',
-  '1111111111111111'
+// ---- fine ice dust (static) ----
+const SPECKS = [
+  [28, 58, 1.2], [52, 14, 1], [118, 6, 1.4], [206, 30, 0.9], [312, 12, 1.3],
+  [402, 34, 0.9], [470, 8, 1.2], [806, 78, 1.1], [826, 168, 1.4], [812, 288, 1],
+  [790, 388, 1.3], [742, 408, 0.9], [650, 414, 1.1], [520, 402, 1.2], [420, 384, 0.8],
+  [336, 408, 1.1], [220, 400, 0.9], [86, 398, 1.3], [24, 312, 1.1], [12, 206, 0.9],
+  [18, 128, 1.3], [340, 182, 0.8], [452, 70, 0.8], [500, 372, 0.9]
 ];
+function iceDust(color, opacity) {
+  return `<g fill="${color}" opacity="${opacity}">${SPECKS.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+}
 
-const FLAME_A = [
-  '....8.....',
-  '...88.....',
-  '..888..8..',
-  '..888.88..',
-  '.8888888..',
-  '.88668888.',
-  '..886688..',
-  '...8888...'
-];
-const FLAME_B = [
-  '.....8....',
-  '....88....',
-  '..8.888...',
-  '..88.88...',
-  '.8888888..',
-  '.88668888.',
-  '.8866888..',
-  '..88888...'
-];
-const FLAME_C = [
-  '....8.....',
-  '...888....',
-  '...888.8..',
-  '..888888..',
-  '..888888..',
-  '.88668888.',
-  '..886688..',
-  '...8888...'
-];
-
-// ---- theme ----
+// ---- themes ----
 const THEMES = {
   dark: {
     id: 'dark',
     bg: C['night-900'],
-    bgHint: C['night-800'],
+    bg2: C['night-800'],
+    baseFill: C['night-900'],
     text: C.snow,
+    name: C.snow,
     role: C['ice-300'],
     secondary: C.frost,
     accent: C['ice-500'],
     accent2: C['cyan-400'],
-    frameTop: `rgba(242,251,255,.38)`,
-    frameBottom: `rgba(76,195,242,.22)`,
-    frameStroke: 'url(#q-frame)',
-    titlebarFill: 'rgba(242,251,255,.035)',
-    titlebarLine: 'rgba(242,251,255,.12)',
-    glassFill: 'rgba(165,228,255,.08)',
-    glassFill2: 'rgba(34,211,238,.04)',
-    glassEdge: 'rgba(242,251,255,.40)',
-    glassEdgeBottom: 'rgba(76,195,242,.22)',
-    glassGlow: 'rgba(34,211,238,.12)',
-    plateSheen: 'rgba(242,251,255,.10)',
-    frost: C['ice-300'],
-    frostOpacity: 0.34,
+    edgeTop: 'rgba(242,251,255,.42)',
+    edgeBottom: 'rgba(76,195,242,.26)',
+    innerEdge: 'rgba(242,251,255,.10)',
+    glassFill: 'rgba(165,228,255,.10)',
+    glassFill2: 'rgba(34,211,238,.05)',
+    glassDeep: 'rgba(6,11,24,.30)',
+    glassStrokeTop: 'rgba(242,251,255,.55)',
+    glassStrokeBottom: 'rgba(76,195,242,.30)',
+    glassGlow: 'rgba(34,211,238,.14)',
+    sheen: 'rgba(242,251,255,.20)',
+    sheenSoft: 'rgba(242,251,255,.10)',
+    frostWhite: 'rgba(242,251,255,1)',
+    frostIce: C['ice-300'],
+    dust: C.snow,
     flakeFar: C.frost,
     flakeMid: C['ice-300'],
     flakeNear: C.snow,
     bigFlakeA: C['ice-300'],
     bigFlakeB: C['ice-500'],
-    avatarRingTop: 'rgba(242,251,255,.65)',
-    avatarRingBottom: 'rgba(76,195,242,.35)',
-    avatarFrameFill: 'rgba(165,228,255,.10)',
-    halo: 'rgba(76,195,242,.30)',
+    halo: 'rgba(76,195,242,.34)',
     haloMid: 'rgba(34,211,238,.10)',
-    aurora: 'rgba(34,211,238,.14)',
-    btn1Fill: 'rgba(165,228,255,.20)',
-    btn1Edge: 'rgba(242,251,255,.48)',
-    btn1EdgeBottom: 'rgba(76,195,242,.30)',
+    aurora: 'rgba(34,211,238,.16)',
+    aurora2: 'rgba(76,195,242,.12)',
+    avatarShadow: 'rgba(0,0,0,.55)',
+    avatarFrame: 'rgba(165,228,255,.12)',
+    avatarRingA: 'rgba(242,251,255,.85)',
+    avatarRingB: 'rgba(76,195,242,.35)',
+    avatarInner: 'rgba(242,251,255,.18)',
+    btn1FillTop: 'rgba(165,228,255,.30)',
+    btn1FillBot: 'rgba(76,195,242,.14)',
+    btn1EdgeTop: 'rgba(242,251,255,.75)',
+    btn1EdgeBot: 'rgba(76,195,242,.40)',
     btn1Text: C.snow,
-    btn2Fill: 'rgba(124,156,196,.12)',
-    btn2Edge: 'rgba(242,251,255,.30)',
+    btn2FillTop: 'rgba(124,156,196,.18)',
+    btn2FillBot: 'rgba(124,156,196,.06)',
+    btn2EdgeTop: 'rgba(242,251,255,.40)',
+    btn2EdgeBot: 'rgba(76,195,242,.22)',
     btn2Text: C.snow,
-    shadow: 'rgba(0,0,0,.45)',
-    fireGlow: 'rgba(228,87,46,.20)',
-    fireGlowMid: 'rgba(228,87,46,.08)',
+    btnSheen: 'rgba(242,251,255,.55)',
+    btnShadow: 'rgba(0,0,0,.40)',
+    noise: C.snow,
+    noiseOp: 0.16,
     twinkle: C['cyan-400'],
-    btnGlassOpacity: 1
+    specG: C.snow
   },
   light: {
     id: 'light',
     bg: C.snow,
-    bgHint: C['ice-300'],
+    bg2: 'rgba(165,228,255,.55)',
+    baseFill: C.snow,
     text: C['night-900'],
-    role: C['night-900'],
+    name: C['night-900'],
+    role: C['night-700'],
     secondary: C['night-700'],
-    accent: C['ice-500'],
-    accent2: C['cyan-400'],
-    frameTop: 'rgba(6,11,24,.25)',
-    frameBottom: 'rgba(76,195,242,.55)',
-    frameStroke: 'url(#q-frame)',
-    titlebarFill: 'rgba(6,11,24,.035)',
-    titlebarLine: 'rgba(6,11,24,.12)',
-    glassFill: 'rgba(255,255,255,.60)',
-    glassFill2: 'rgba(165,228,255,.20)',
-    glassEdge: 'rgba(255,255,255,.95)',
-    glassEdgeBottom: 'rgba(76,195,242,.45)',
-    glassGlow: 'rgba(34,211,238,.10)',
-    plateSheen: 'rgba(255,255,255,.55)',
-    frost: C['ice-500'],
-    frostOpacity: 0.28,
+    accent: C['night-700'],
+    accent2: C['ice-500'],
+    edgeTop: 'rgba(255,255,255,.95)',
+    edgeBottom: 'rgba(6,11,24,.22)',
+    innerEdge: 'rgba(6,11,24,.06)',
+    glassFill: 'rgba(255,255,255,.72)',
+    glassFill2: 'rgba(165,228,255,.28)',
+    glassDeep: 'rgba(6,11,24,.06)',
+    glassStrokeTop: 'rgba(255,255,255,.98)',
+    glassStrokeBottom: 'rgba(6,11,24,.18)',
+    glassGlow: 'rgba(76,195,242,.14)',
+    sheen: 'rgba(255,255,255,.75)',
+    sheenSoft: 'rgba(255,255,255,.35)',
+    frostWhite: 'rgba(255,255,255,1)',
+    frostIce: C['ice-300'],
+    dust: C['night-700'],
     flakeFar: C['ice-500'],
     flakeMid: C['ice-500'],
     flakeNear: C['night-700'],
     bigFlakeA: C['night-700'],
     bigFlakeB: C['ice-500'],
-    avatarRingTop: 'rgba(255,255,255,.95)',
-    avatarRingBottom: 'rgba(76,195,242,.65)',
-    avatarFrameFill: 'rgba(255,255,255,.55)',
-    halo: 'rgba(76,195,242,.28)',
+    halo: 'rgba(76,195,242,.30)',
     haloMid: 'rgba(34,211,238,.12)',
-    aurora: 'rgba(76,195,242,.14)',
-    btn1Fill: C['night-900'],
-    btn1Edge: 'rgba(6,11,24,.35)',
-    btn1EdgeBottom: 'rgba(6,11,24,.2)',
+    aurora: 'rgba(76,195,242,.18)',
+    aurora2: 'rgba(165,228,255,.35)',
+    avatarShadow: 'rgba(6,11,24,.20)',
+    avatarFrame: 'rgba(255,255,255,.75)',
+    avatarRingA: 'rgba(255,255,255,1)',
+    avatarRingB: 'rgba(6,11,24,.22)',
+    avatarInner: 'rgba(6,11,24,.10)',
+    btn1FillTop: 'rgba(6,11,24,.94)',
+    btn1FillBot: 'rgba(6,11,24,.86)',
+    btn1EdgeTop: 'rgba(6,11,24,.55)',
+    btn1EdgeBot: 'rgba(76,195,242,.35)',
     btn1Text: C.snow,
-    btn2Fill: 'rgba(255,255,255,.62)',
-    btn2Edge: 'rgba(6,11,24,.35)',
+    btn2FillTop: 'rgba(255,255,255,.85)',
+    btn2FillBot: 'rgba(255,255,255,.55)',
+    btn2EdgeTop: 'rgba(6,11,24,.32)',
+    btn2EdgeBot: 'rgba(6,11,24,.14)',
     btn2Text: C['night-900'],
-    shadow: 'rgba(6,11,24,.16)',
-    fireGlow: 'rgba(228,87,46,.16)',
-    fireGlowMid: 'rgba(228,87,46,.06)',
-    twinkle: C['cyan-400'],
-    btnGlassOpacity: 1
+    btnSheen: 'rgba(255,255,255,.85)',
+    btnShadow: 'rgba(6,11,24,.14)',
+    noise: C['night-900'],
+    noiseOp: 0.07,
+    twinkle: C['ice-500'],
+    specG: C.snow
   }
 };
 
-function button(w, h, label, theme, x, y, primary) {
-  const s = 2;
-  const tw = textWidth(label, s, 1);
-  const tx = Math.round((w - tw) / 2);
-  const ty = Math.round((h - 7 * s) / 2);
-  const fill = primary ? theme.btn1Fill : theme.btn2Fill;
-  const edgeTop = primary ? theme.btn1Edge : theme.btn2Edge;
-  const edgeBottom = primary ? theme.btn1EdgeBottom : theme.btn2EdgeBottom;
-  const text = primary ? theme.btn1Text : theme.btn2Text;
-  const id = `q-btn-${primary ? 'p' : 's'}-${theme.id}`;
-  return `<g transform="translate(${x} ${y})">
-<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${edgeTop}"/><stop offset="1" stop-color="${edgeBottom}"/></linearGradient></defs>
-<rect x="0" y="0" width="${w}" height="${h}" rx="10" fill="${fill}"/>
-<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="9.5" fill="none" stroke="url(#${id})" stroke-width="1"/>
-<rect x="4" y="3" width="${w - 8}" height="1" rx="0.5" fill="${theme.plateSheen}" opacity=".8"/>
-${textSvg(label, { x: tx, y: ty, scale: s, tracking: 1, fill: text })}
-</g>`;
+// ---- glass button ----
+function buttonSvg(labelKey, w, theme, primary, idSuffix = '') {
+  const id = `q-b${primary ? 'p' : 's'}${idSuffix}`;
+  const fillTop = primary ? theme.btn1FillTop : theme.btn2FillTop;
+  const fillBot = primary ? theme.btn1FillBot : theme.btn2FillBot;
+  const edgeTop = primary ? theme.btn1EdgeTop : theme.btn2EdgeTop;
+  const edgeBot = primary ? theme.btn1EdgeBot : theme.btn2EdgeBot;
+  const textFill = primary ? theme.btn1Text : theme.btn2Text;
+  const tw = textW(labelKey, BTN_SIZE, BTN_TRACK);
+  const tx = (w - tw) / 2;
+  const cap = 0.712 * BTN_SIZE;
+  const ty = (BTN_H + cap) / 2;
+  return `<defs>
+<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fillTop}"/><stop offset="1" stop-color="${fillBot}"/></linearGradient>
+<linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${edgeTop}"/><stop offset="1" stop-color="${edgeBot}"/></linearGradient>
+<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${theme.btnSheen}" stop-opacity="0"/><stop offset=".5" stop-color="${theme.btnSheen}"/><stop offset="1" stop-color="${theme.btnSheen}" stop-opacity="0"/></linearGradient>
+</defs>
+<rect x="0" y="2" width="${w}" height="${BTN_H}" rx="14" fill="${theme.btnShadow}" opacity=".55"/>
+<rect class="q-glass" x="0" y="0" width="${w}" height="${BTN_H}" rx="14" fill="url(#${id}f)"/>
+<rect x=".75" y=".75" width="${w - 1.5}" height="${BTN_H - 1.5}" rx="13.25" fill="none" stroke="url(#${id}e)" stroke-width="1.5"/>
+<rect x="2.5" y="2.5" width="${w - 5}" height="${BTN_H - 5}" rx="11.5" fill="none" stroke="${theme.innerEdge}" stroke-width="1"/>
+<path d="M10 1.6 H${w - 10}" stroke="url(#${id}s)" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
+<path d="M5 5.5 Q5 3.5 7 3.5 H${w - 7} Q${w - 5} 3.5 ${w - 5} 5.5" fill="none" stroke="${theme.btnSheen}" stroke-width=".8" opacity=".35"/>
+${textNode(labelKey, { x: tx, y: ty, size: BTN_SIZE, tracking: BTN_TRACK, fill: textFill })}
+<circle cx="5.5" cy="${BTN_H - 9}" r="1.2" fill="${theme.accent2}" opacity=".55"/>`;
 }
 
-function flameSvg(matrix, x, y, scale, cls) {
-  const grid = matrix.map((r) => r.replace(/\./g, '0'));
-  return `<g class="q-anim ${cls}" opacity="0">${spriteSvg(grid, { x, y, scale })}</g>`;
-}
-
-
-// ---- SMIL typing timeline ----
+// ---- SMIL typing timeline (proportional shaping) ----
 function buildTyping() {
-  const step = TYPE / (LINE1.length + LINE2.length);
-  const charW = 6 * TYPED_SCALE;
+  const s1 = shape('line1');
+  const s2 = shape('line2');
+  const step = TYPE / TOTAL_CHARS;
+  const x1px = (k) => s1.charX[k] * TYPED_SIZE + k * TYPED_TRACK;
+  const x2px = (k) => s2.charX[k] * TYPED_SIZE + k * TYPED_TRACK;
+  const end1 = x1px(LINE1.length) + 3;
+  const end2 = x2px(LINE2.length) + 3;
+  const top1 = TYPED_BASE1 - ASC.typed * TYPED_SIZE;
+  const top2 = TYPED_BASE2 - ASC.typed * TYPED_SIZE;
   const events = [];
-  events.push({ t: 0, w1: 0, w2: 0, cx: X, cy: TYPED_Y1 });
-  events.push({ t: PRE, w1: 0, w2: 0, cx: X, cy: TYPED_Y1 });
+  const pad = 4;
+  events.push({ t: 0, w1: 0, w2: 0, cx: TYPED_X('line1'), cy: top1 });
+  events.push({ t: PRE, w1: 0, w2: 0, cx: TYPED_X('line1'), cy: top1 });
   for (let k = 1; k <= LINE1.length; k++) {
-    events.push({ t: PRE + k * step, w1: k * charW, w2: 0, cx: X + k * 6 * TYPED_SCALE + 2, cy: TYPED_Y1 });
+    const w = k === LINE1.length ? end1 : x1px(k) + pad;
+    events.push({ t: PRE + k * step, w1: w, w2: 0, cx: TYPED_X('line1') + x1px(k) + CURSOR_GAP, cy: top1 });
   }
   for (let j = 1; j <= LINE2.length; j++) {
+    const w = j === LINE2.length ? end2 : x2px(j) + pad;
     events.push({
       t: PRE + (LINE1.length + j) * step,
-      w1: LINE1.length * charW,
-      w2: j * charW,
-      cx: X + j * 6 * TYPED_SCALE + 2,
-      cy: TYPED_Y2
+      w1: end1,
+      w2: w,
+      cx: TYPED_X('line2') + x2px(j) + CURSOR_GAP,
+      cy: top2
     });
   }
-  events.push({ t: TEND + 400, w1: LINE1.length * charW, w2: LINE2.length * charW, cx: X + LINE2.length * 6 * TYPED_SCALE + 2, cy: TYPED_Y2 });
+  events.push({ t: TEND + 400, w1: end1, w2: end2, cx: TYPED_X('line2') + x2px(LINE2.length) + CURSOR_GAP, cy: top2 });
   const keyTimes = events.map((e) => (e.t / CYCLE).toFixed(5)).join(';');
-  const v1 = events.map((e) => e.w1).join(';');
-  const v2 = events.map((e) => e.w2).join(';');
-  const cv = events.map((e) => `${e.cx} ${e.cy}`).join(';');
+  const v1 = events.map((e) => fnum(e.w1, 2)).join(';');
+  const v2 = events.map((e) => fnum(e.w2, 2)).join(';');
+  const cv = events.map((e) => `${fnum(e.cx, 2)} ${fnum(e.cy, 2)}`).join(';');
   const anim = (attr, values) => `<animate attributeName="${attr}" calcMode="discrete" dur="${CYCLE}ms" repeatCount="indefinite" keyTimes="${keyTimes}" values="${values}"/>`;
-  return { keyTimes, v1, v2, cv, anim };
+  return { keyTimes, v1, v2, cv, anim, top1, top2, end1, end2, endCursorX: TYPED_X('line2') + x2px(LINE2.length) + CURSOR_GAP };
 }
 const TYPING = buildTyping();
-const fullW2 = LINE2.length * 6 * TYPED_SCALE;
-const endCursorX = X + fullW2 + 2;
 
 function buildHero(theme) {
   const T = theme;
-  const bigFlake = `translate(668 190) scale(${(280 / 24).toFixed(4)}) translate(-12 -12)`;
+  const AV = { x: 664, y: 210 };
+  const bigFlakeScale = 276 / 24;
+  const bigFlakeT = `translate(${-bigFlakeScale * 12} ${-bigFlakeScale * 12}) scale(${bigFlakeScale.toFixed(4)})`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="q-title q-desc">
-<title id="q-title">Qubert — Full-stack developer. Websites, bots and automations.</title>
-<desc id="q-desc">Frozen-glass OS window: QUBERT on a glass plate, Full-stack developer, senior C#, Rust, C++, Python titles, typed tagline websites, bots and automations, NixOS user, glass buttons, GitHub avatar with rotating NixOS snowflake and a small animated fireplace.</desc>
+<title id="q-title">Qbert — Full-stack developer. Websites, bots and automations.</title>
+<desc id="q-desc">Frozen-glass portfolio banner: Qbert in italic serif on a liquid-glass nameplate, Full-stack developer, Senior C#, Rust, C++, Python titles, typed line websites, bots and automations, NixOS and CachyOS line, glass buttons, round GitHub avatar with a rotating NixOS snowflake behind it.</desc>
 <defs>
-<clipPath id="q-card"><rect x="0" y="0" width="${W}" height="${H}" rx="20"/></clipPath>
-<clipPath id="q-avatar-clip"><rect x="0" y="0" width="168" height="168" rx="32"/></clipPath>
+<clipPath id="q-card"><rect x="0" y="0" width="${W}" height="${H}" rx="${RX}"/></clipPath>
+<clipPath id="q-avatar-clip"><circle cx="0" cy="0" r="100"/></clipPath>
+<clipPath id="q-plate-clip"><rect x="0" y="0" width="${NAME_PLATE_W}" height="${NAME_PLATE_H}" rx="32"/></clipPath>
 <clipPath id="q-spec-clip"><rect x="0" y="0" width="${W}" height="2"/></clipPath>
-<linearGradient id="q-frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.frameTop}"/><stop offset="1" stop-color="${T.frameBottom}"/></linearGradient>
-<linearGradient id="q-tint" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="${T.glassFill}"/><stop offset="0.6" stop-color="${T.glassFill2}"/><stop offset="1" stop-color="${T.glassGlow}"/></linearGradient>
-<linearGradient id="q-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.glassEdge}" stop-opacity=".55"/><stop offset="1" stop-color="${T.glassEdgeBottom}"/></linearGradient>
-<linearGradient id="q-avatar-ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.avatarRingTop}"/><stop offset="1" stop-color="${T.avatarRingBottom}"/></linearGradient>
+<linearGradient id="q-bg" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${T.bg}"/><stop offset="0.55" stop-color="${T.bg}"/><stop offset="1" stop-color="${T.bg2}"/></linearGradient>
+<linearGradient id="q-tint" x1="0" y1="0" x2="0.65" y2="1"><stop offset="0" stop-color="${T.glassFill}"/><stop offset="0.55" stop-color="${T.glassFill2}"/><stop offset="1" stop-color="${T.glassGlow}"/></linearGradient>
+<linearGradient id="q-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.edgeTop}"/><stop offset="0.5" stop-color="${T.innerEdge}"/><stop offset="1" stop-color="${T.edgeBottom}"/></linearGradient>
+<linearGradient id="q-plate" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="${T.sheenSoft}"/><stop offset="0.45" stop-color="${T.glassFill}"/><stop offset="1" stop-color="${T.glassFill2}"/></linearGradient>
+<linearGradient id="q-plate-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.glassStrokeTop}"/><stop offset="1" stop-color="${T.glassStrokeBottom}"/></linearGradient>
+<linearGradient id="q-sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.sheen}" stop-opacity="0"/><stop offset="0.5" stop-color="${T.sheen}"/><stop offset="1" stop-color="${T.sheen}" stop-opacity="0"/></linearGradient>
+<linearGradient id="q-avatar-ring" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="${T.avatarRingA}"/><stop offset="1" stop-color="${T.avatarRingB}"/></linearGradient>
+<linearGradient id="q-avatar-frame" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${T.avatarFrame}"/><stop offset="0.6" stop-color="${T.glassFill2}"/><stop offset="1" stop-color="${T.glassDeep}"/></linearGradient>
+<linearGradient id="q-avatar-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.snow}" stop-opacity=".26"/><stop offset="0.42" stop-color="${C.snow}" stop-opacity="0"/></linearGradient>
 <linearGradient id="q-bigflake" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.bigFlakeA}"/><stop offset="1" stop-color="${T.bigFlakeB}"/></linearGradient>
 <radialGradient id="q-halo-g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.halo}"/><stop offset="0.55" stop-color="${T.haloMid}"/><stop offset="1" stop-color="${T.halo}" stop-opacity="0"/></radialGradient>
 <radialGradient id="q-aurora-g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.aurora}"/><stop offset="1" stop-color="${T.aurora}" stop-opacity="0"/></radialGradient>
-<radialGradient id="q-fire-g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.fireGlow}"/><stop offset="0.5" stop-color="${T.fireGlowMid}"/><stop offset="1" stop-color="${T.fireGlow}" stop-opacity="0"/></radialGradient>
-<linearGradient id="q-spec-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.snow}" stop-opacity="0"/><stop offset="0.5" stop-color="${C.snow}" stop-opacity=".85"/><stop offset="1" stop-color="${C.snow}" stop-opacity="0"/></linearGradient>
-<linearGradient id="q-avatar-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.snow}" stop-opacity=".30"/><stop offset="0.45" stop-color="${C.snow}" stop-opacity="0"/></linearGradient>
+<radialGradient id="q-aurora2-g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.aurora2}"/><stop offset="1" stop-color="${T.aurora2}" stop-opacity="0"/></radialGradient>
+<radialGradient id="q-frost-corner" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.frostWhite}" stop-opacity=".26"/><stop offset="0.55" stop-color="${T.frostIce}" stop-opacity=".10"/><stop offset="1" stop-color="${T.frostIce}" stop-opacity="0"/></radialGradient>
+<linearGradient id="q-frost-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.frostWhite}" stop-opacity=".16"/><stop offset="1" stop-color="${T.frostWhite}" stop-opacity="0"/></linearGradient>
+<linearGradient id="q-frost-bottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.frostIce}" stop-opacity="0"/><stop offset="1" stop-color="${T.frostIce}" stop-opacity=".16"/></linearGradient>
+<linearGradient id="q-sheen-diag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.frostWhite}" stop-opacity=".10"/><stop offset="0.35" stop-color="${T.frostWhite}" stop-opacity="0"/></linearGradient>
+<linearGradient id="q-spec-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.specG}" stop-opacity="0"/><stop offset="0.5" stop-color="${T.specG}" stop-opacity=".85"/><stop offset="1" stop-color="${T.specG}" stop-opacity="0"/></linearGradient>
+<radialGradient id="q-avatar-shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.avatarShadow}"/><stop offset="1" stop-color="${T.avatarShadow}" stop-opacity="0"/></radialGradient>
+<pattern id="q-noise" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r=".7" fill="${T.noise}"/><circle cx="15" cy="16" r=".5" fill="${T.noise}"/></pattern>
 ${miniFlake()}
-${frostCorner('q-frost', T.frost)}
+${GLYPH_LIST.map((g) => `<path id="${g.id}" d="${g.d}"/>`).join('\n')}
 <style><![CDATA[${css()}]]></style>
 </defs>
-<rect x="0" y="0" width="${W}" height="${H}" rx="20" fill="${C['night-900']}" opacity="${T.id === 'dark' ? 0.0 : 0.0}"/>
+
 <g clip-path="url(#q-card)">
-<rect x="0" y="0" width="${W}" height="${H}" fill="${T.bg}"/>
-<rect x="0" y="0" width="${W}" height="${H}" fill="url(#q-tint)"/>
-<g class="q-anim q-aurora"><ellipse cx="500" cy="150" rx="330" ry="150" fill="url(#q-aurora-g)"/></g>
-<g class="q-anim q-twinkle" style="--td:5s;--dl:0s"><path d="M512 58l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="${T.twinkle}"/></g>
-<g class="q-anim q-twinkle" style="--td:6s;--dl:-2s"><path d="M790 300l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${T.twinkle}"/></g>
-<g class="q-anim q-twinkle" style="--td:5.5s;--dl:-3.5s"><path d="M496 340l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" fill="${T.twinkle}"/></g>
-<g class="q-anim q-twinkle" style="--td:4.5s;--dl:-1s"><path d="M790 56l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" fill="${T.twinkle}"/></g>
+<rect x="0" y="0" width="${W}" height="${H}" fill="url(#q-bg)"/>
+<g class="q-anim q-aurora"><ellipse cx="520" cy="170" rx="340" ry="170" fill="url(#q-aurora-g)"/></g>
+<ellipse cx="740" cy="330" rx="220" ry="140" fill="url(#q-aurora2-g)"/>
+<rect x="0" y="0" width="${W}" height="${H}" fill="url(#q-sheen-diag)"/>
+<rect x="0" y="0" width="${W}" height="${H}" fill="url(#q-tint)" opacity=".65"/>
+<rect x="0" y="0" width="${W}" height="${H}" fill="url(#q-noise)" opacity="${T.noiseOp}"/>
+
+<g class="q-anim q-twinkle" style="--td:5s;--dl:0s"><path d="M470 56l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="${T.twinkle}"/></g>
+<g class="q-anim q-twinkle" style="--td:6s;--dl:-2s"><path d="M812 236l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z" fill="${T.twinkle}"/></g>
+<g class="q-anim q-twinkle" style="--td:5.5s;--dl:-3.5s"><path d="M506 358l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" fill="${T.twinkle}"/></g>
+<g class="q-anim q-twinkle" style="--td:4.5s;--dl:-1s"><path d="M770 48l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" fill="${T.twinkle}"/></g>
 ${snowNodes(T)}
 
+<!-- frosted glass: soft edge mist + ice dust -->
 <g class="q-anim q-fadein" style="--d:0ms">
-<g opacity="${T.frostOpacity}"><use href="#q-frost" transform="translate(0 28)"/><use href="#q-frost" transform="translate(${W} 28) scale(-1 1)"/><use href="#q-frost" transform="translate(0 ${H}) scale(1 -1)"/><use href="#q-frost" transform="translate(${W} ${H}) scale(-1 -1)"/></g>
-</g>
-<rect x="0" y="0" width="${W}" height="${TITLEBAR}" fill="${T.titlebarFill}"/>
-<rect x="0" y="${TITLEBAR - 0.5}" width="${W}" height="1" fill="${T.titlebarLine}"/>
-<g>
-<circle cx="22" cy="14" r="4.5" fill="${C.moroz}"/><circle cx="21" cy="13" r="1.2" fill="${C.snow}" opacity=".45"/>
-<circle cx="38" cy="14" r="4.5" fill="${C['ice-500']}"/><circle cx="37" cy="13" r="1.2" fill="${C.snow}" opacity=".55"/>
-<circle cx="54" cy="14" r="4.5" fill="${C['cyan-400']}"/><circle cx="53" cy="13" r="1.2" fill="${C.snow}" opacity=".55"/>
+<rect x="0" y="0" width="${W}" height="96" fill="url(#q-frost-top)"/>
+<rect x="0" y="${H - 110}" width="${W}" height="110" fill="url(#q-frost-bottom)"/>
+<circle cx="0" cy="0" r="180" fill="url(#q-frost-corner)"/>
+<circle cx="${W}" cy="0" r="170" fill="url(#q-frost-corner)"/>
+<circle cx="0" cy="${H}" r="170" fill="url(#q-frost-corner)"/>
+<circle cx="${W}" cy="${H}" r="180" fill="url(#q-frost-corner)"/>
+${iceDust(T.dust, 0.28)}
 </g>
 
-<g transform="translate(44 56)">
+<!-- liquid-glass nameplate -->
+<g transform="translate(${NAME_PLATE_X} ${NAME_PLATE_Y})">
 <g class="q-anim q-enter" style="--d:40ms">
-<rect class="q-glass" x="0" y="0" width="312" height="80" rx="12" fill="${T.btnGlassOpacity ? 'url(#q-plate)' : T.glassFill}" opacity=".22"/>
-<rect x="0" y="0" width="312" height="80" rx="12" fill="${T.glassFill}"/>
-<path d="M12 0H300A12 12 0 0 1 312 12" fill="none" stroke="${T.glassEdge}" stroke-width="1"/>
-<path d="M0 68A12 12 0 0 0 12 80H300A12 12 0 0 0 312 68" fill="none" stroke="${T.glassEdgeBottom}" stroke-width="1"/>
-<path d="M4 12A8 8 0 0 1 12 4H120L96 76H12A8 8 0 0 1 4 68Z" fill="${T.plateSheen}" opacity=".55"/>
-<rect x="4" y="3" width="304" height="1" rx=".5" fill="${T.glassEdge}" opacity=".9"/>
-${textSvg(NAME, { x: 12, y: 12, scale: NAME_SCALE, tracking: 1, fill: T.text })}
+<rect x="0" y="4" width="${NAME_PLATE_W}" height="${NAME_PLATE_H}" rx="32" fill="${T.avatarShadow}" opacity=".35"/>
+<rect class="q-glass" x="0" y="0" width="${NAME_PLATE_W}" height="${NAME_PLATE_H}" rx="32" fill="url(#q-plate)"/>
+<rect x="0.75" y="0.75" width="${NAME_PLATE_W - 1.5}" height="${NAME_PLATE_H - 1.5}" rx="31.25" fill="none" stroke="url(#q-plate-edge)" stroke-width="1.5"/>
+<rect x="3" y="3" width="${NAME_PLATE_W - 6}" height="${NAME_PLATE_H - 6}" rx="29" fill="none" stroke="${T.innerEdge}" stroke-width="1"/>
+<path d="M34 2 H${NAME_PLATE_W - 34}" stroke="${T.glassStrokeTop}" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+<path d="M38 6 Q30 6 28 14" fill="none" stroke="${T.sheen}" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+<ellipse cx="70" cy="20" rx="46" ry="18" fill="${T.sheenSoft}" opacity=".55"/>
+<circle cx="${NAME_PLATE_W - 24}" cy="${NAME_PLATE_H - 18}" r="2" fill="${T.accent2}" opacity=".5"/>
+${textNode('name', { x: (X - NAME_PLATE_X) - BEARING.name * NAME_SIZE, y: NAME_BASE - NAME_PLATE_Y, size: NAME_SIZE, fill: T.name })}
 </g>
-</g>
-
-<g class="q-anim q-enter" style="--d:120ms">
-${textSvg(ROLE, { x: X, y: ROLE_Y, scale: ROLE_SCALE, tracking: 1, fill: T.role })}
-</g>
-<g class="q-anim q-enter" style="--d:160ms">
-${textSvg(TITLES, { x: X, y: TITLES_Y, scale: SMALL_SCALE, tracking: 1, fill: T.secondary })}
+<g clip-path="url(#q-plate-clip)"><g class="q-anim q-plate-sweep"><rect x="0" y="0" width="88" height="${NAME_PLATE_H}" fill="url(#q-sweep)" transform="skewX(-20)"/></g></g>
 </g>
 
-<g class="q-anim q-enter" style="--d:200ms">
-${textSvg(NIX, { x: X, y: NIX_Y, scale: SMALL_SCALE, tracking: 1, fill: T.accent })}
+<!-- text stack -->
+<g class="q-anim q-enter" style="--d:100ms">
+${textNode('role', { x: X - BEARING.role * ROLE_SIZE, y: ROLE_BASE, size: ROLE_SIZE, tracking: ROLE_TRACK, fill: T.role })}
+</g>
+<g class="q-anim q-enter" style="--d:140ms">
+${textNode('titles', { x: X - BEARING.titles * TITLES_SIZE, y: TITLES_BASE, size: TITLES_SIZE, tracking: TITLES_TRACK, fill: T.secondary })}
 </g>
 
-<defs>
-<clipPath id="q-clip1"><rect x="${X}" y="${TYPED_Y1}" width="${W1}" height="${CURSOR_H}">${TYPING.anim('width', TYPING.v1)}</rect></clipPath>
-<clipPath id="q-clip2"><rect x="${X}" y="${TYPED_Y2}" width="${W2}" height="${CURSOR_H}">${TYPING.anim('width', TYPING.v2)}</rect></clipPath>
-</defs>
-<g class="q-anim q-typed-fade">
+<!-- typed tagline -->
+<g class="q-anim q-enter" style="--d:180ms">
+<g class="q-typed-fade">
 <g class="q-type-anim">
-<g clip-path="url(#q-clip1)">${textSvg(LINE1, { x: X, y: TYPED_Y1, scale: TYPED_SCALE, tracking: 1, fill: T.text })}</g>
-<g clip-path="url(#q-clip2)">${textSvg(LINE2, { x: X, y: TYPED_Y2, scale: TYPED_SCALE, tracking: 1, fill: T.text })}</g>
+<defs>
+<clipPath id="q-clip1"><rect x="${fnum(TYPED_X('line1'), 2)}" y="${fnum(TYPING.top1 - 2, 2)}" width="0" height="${CURSOR_H + 6}">${TYPING.anim('width', TYPING.v1)}</rect></clipPath>
+<clipPath id="q-clip2"><rect x="${fnum(TYPED_X('line2'), 2)}" y="${fnum(TYPING.top2 - 2, 2)}" width="0" height="${CURSOR_H + 6}">${TYPING.anim('width', TYPING.v2)}</rect></clipPath>
+</defs>
+<g clip-path="url(#q-clip1)">${textNode('line1', { x: TYPED_X('line1'), y: TYPED_BASE1, size: TYPED_SIZE, tracking: TYPED_TRACK, fill: T.text })}</g>
+<g clip-path="url(#q-clip2)">${textNode('line2', { x: TYPED_X('line2'), y: TYPED_BASE2, size: TYPED_SIZE, tracking: TYPED_TRACK, fill: T.text })}</g>
 <g><animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="${CYCLE}ms" repeatCount="indefinite" keyTimes="${TYPING.keyTimes}" values="${TYPING.cv}"/>
-<g class="q-anim q-blink"><rect x="0" y="0" width="${CURSOR_W}" height="${CURSOR_H}" fill="${T.role}"/></g></g>
+<g class="q-anim q-blink"><rect x="0" y="0" width="${CURSOR_W}" height="${CURSOR_H}" rx="1" fill="${T.role}"/></g></g>
 </g>
 <g class="q-type-static">
-${textSvg(LINE1, { x: X, y: TYPED_Y1, scale: TYPED_SCALE, tracking: 1, fill: T.text })}
-${textSvg(LINE2, { x: X, y: TYPED_Y2, scale: TYPED_SCALE, tracking: 1, fill: T.text })}
-<rect x="${endCursorX}" y="${TYPED_Y2}" width="${CURSOR_W}" height="${CURSOR_H}" fill="${T.role}"/>
+${textNode('line1', { x: TYPED_X('line1'), y: TYPED_BASE1, size: TYPED_SIZE, tracking: TYPED_TRACK, fill: T.text })}
+${textNode('line2', { x: TYPED_X('line2'), y: TYPED_BASE2, size: TYPED_SIZE, tracking: TYPED_TRACK, fill: T.text })}
+<rect x="${fnum(TYPING.endCursorX, 2)}" y="${fnum(TYPING.top2, 2)}" width="${CURSOR_W}" height="${CURSOR_H}" rx="1" fill="${T.role}"/>
+</g>
 </g>
 </g>
 
+<g class="q-anim q-enter" style="--d:220ms">
+${textNode('nixos', { x: X - BEARING.nixos * NIX_SIZE, y: NIX_BASE, size: NIX_SIZE, tracking: NIX_TRACK, fill: T.accent })}
+</g>
+
+<!-- clickable liquid-glass buttons -->
 <a href="https://github.com/qubertuwu?tab=repositories" target="_blank" rel="noopener" aria-label="View projects">
-<g class="q-anim q-pop" style="--d:240ms">${button(BTN1_W, BTN_H, 'VIEW PROJECTS', T, X, BTN_Y, true)}</g>
+<g transform="translate(${X} ${BTN_Y})"><g class="q-anim q-pop" style="--d:260ms">${buttonSvg('btnProjects', BTN1_W, T, true)}</g></g>
 </a>
-<a href="https://github.com/qubertuwu" target="_blank" rel="noopener" aria-label="Contact Qubert">
-<g class="q-anim q-pop" style="--d:280ms">${button(BTN2_W, BTN_H, 'CONTACT', T, BTN2_X, BTN_Y, false)}</g>
+<a href="https://github.com/qubertuwu" target="_blank" rel="noopener" aria-label="Contact Qbert">
+<g transform="translate(${BTN2_X} ${BTN_Y})"><g class="q-anim q-pop" style="--d:300ms">${buttonSvg('btnContact', BTN2_W, T, false)}</g></g>
 </a>
 
-<!-- right illustration -->
-<g transform="translate(668 190)">
-<circle class="q-anim q-halo" r="134" fill="url(#q-halo-g)"/>
-<g class="q-anim q-spinin" style="--d:320ms"><g class="q-anim q-bigflake-spin"><path d="${NIXOS_PATH}" transform="${bigFlake.replace('translate(668 190) ', '')}" fill="url(#q-bigflake)" opacity=".82"/></g></g>
-</g>
-
-<g transform="translate(584 106)">
+<!-- right: rotating NixOS snowflake behind a round avatar -->
+<g transform="translate(${AV.x} ${AV.y})">
+<circle class="q-anim q-halo" r="156" fill="url(#q-halo-g)"/>
+<g class="q-anim q-spinin" style="--d:320ms"><g class="q-anim q-bigflake-spin"><path d="${NIXOS_PATH}" transform="${bigFlakeT}" fill="url(#q-bigflake)" opacity=".78"/></g></g>
+<ellipse cx="0" cy="122" rx="84" ry="14" fill="url(#q-avatar-shadow)" opacity=".8"/>
 <g class="q-anim q-pop" style="--d:280ms"><g class="q-anim q-float">
-<rect x="0" y="6" width="168" height="168" rx="32" fill="${T.shadow}" opacity=".55"/>
-<rect class="q-glass" x="-4" y="-4" width="176" height="176" rx="36" fill="${T.avatarFrameFill}"/>
-<rect x="-4" y="-4" width="176" height="176" rx="36" fill="none" stroke="url(#q-avatar-ring)" stroke-width="2"/>
-<g clip-path="url(#q-avatar-clip)"><image href="${AVATAR}" x="0" y="0" width="168" height="168" preserveAspectRatio="xMidYMid slice"/><rect x="0" y="0" width="168" height="168" fill="url(#q-avatar-sheen)" opacity=".35"/><path d="M0 30A30 30 0 0 1 30 0H140" fill="none" stroke="${T.avatarRingTop}" stroke-width="2" opacity=".7"/></g>
-<g opacity="${T.frostOpacity + 0.08}" transform="translate(168 0) scale(-1 0.75)"><use href="#q-frost"/></g>
-<g opacity="${(T.frostOpacity + 0.08) * 0.8}" transform="translate(168 168) scale(-1 -1)"><use href="#q-frost"/></g>
+<circle class="q-glass" r="109" fill="url(#q-avatar-frame)"/>
+<circle r="109" fill="none" stroke="url(#q-avatar-ring)" stroke-width="1.6"/>
+<circle r="103.5" fill="none" stroke="${T.innerEdge}" stroke-width="1"/>
+<g clip-path="url(#q-avatar-clip)">
+<image href="${AVATAR}" x="-100" y="-100" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>
+<rect x="-100" y="-100" width="200" height="200" fill="url(#q-avatar-sheen)" opacity=".3"/>
+<circle cx="0" cy="0" r="99.2" fill="none" stroke="${T.avatarInner}" stroke-width="1.6"/>
+</g>
+<path d="M-79 -73 A108 108 0 0 1 34 -102" fill="none" stroke="${T.avatarRingA}" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+<path d="M82 70 A108 108 0 0 0 96 49" fill="none" stroke="${T.accent2}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+<circle cx="-74" cy="-79" r="2.4" fill="${T.frostWhite}" opacity=".9"/>
+<circle cx="-63" cy="-86" r="1.3" fill="${T.frostWhite}" opacity=".65"/>
 </g></g>
 </g>
 
-<ellipse class="q-anim q-fireglow" cx="736" cy="360" rx="92" ry="70" fill="url(#q-fire-g)"/>
-<g transform="translate(704 320)">
-<g class="q-anim q-enter" style="--d:400ms">
-${spriteSvg(FIRE_BASE, { x: 0, y: 0, scale: 4, label: 'Pixel fireplace' })}
-${flameSvg(FLAME_A, 12, 22, 4, 'q-flame q-flame-1')}
-${flameSvg(FLAME_B, 12, 22, 4, 'q-flame q-flame-2')}
-${flameSvg(FLAME_C, 12, 22, 4, 'q-flame q-flame-3')}
-<rect x="14" y="52" width="14" height="4" fill="${C.frost}" opacity=".8"/>
-<rect x="36" y="52" width="14" height="4" fill="${C.frost}" opacity=".8"/>
-</g>
-<g class="q-anim q-ember" style="--dl:0s"><rect x="26" y="44" width="4" height="4" fill="${C.moroz}"/></g>
-<g class="q-anim q-ember" style="--dl:-1.5s"><rect x="36" y="40" width="4" height="4" fill="${C.moroz}"/></g>
-</g>
-
+<!-- top-edge specular sweep -->
 <g class="q-anim q-spec-op" clip-path="url(#q-spec-clip)"><g class="q-anim q-spec"><rect x="0" y="0" width="160" height="2" fill="url(#q-spec-g)"/></g></g>
 </g>
-<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="19.5" fill="none" stroke="${T.frameStroke}" stroke-width="1"/>
+<rect x="0.75" y="0.75" width="${W - 1.5}" height="${H - 1.5}" rx="${RX - 0.75}" fill="none" stroke="url(#q-edge)" stroke-width="1.5"/>
 </svg>
 `;
 }
 
-function buildButtonFile(label, theme, primary, w) {
-  const h = 44;
-  const s = 2;
-  const tw = textWidth(label, s, 1);
-  const tx = Math.round((w - tw) / 2);
-  const ty = Math.round((h - 7 * s) / 2);
-  const fill = primary ? theme.btn1Fill : theme.btn2Fill;
-  const edgeTop = primary ? theme.btn1Edge : theme.btn2Edge;
-  const edgeBottom = primary ? theme.btn1EdgeBottom : theme.btn2EdgeBottom;
-  const text = primary ? theme.btn1Text : theme.btn2Text;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">
-<defs><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${edgeTop}"/><stop offset="1" stop-color="${edgeBottom}"/></linearGradient></defs>
-<rect x="0" y="0" width="${w}" height="${h}" rx="10" fill="${fill}"/>
-<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="9.5" fill="none" stroke="url(#e)"/>
-<rect x="4" y="3" width="${w - 8}" height="1" fill="${theme.plateSheen}" opacity=".8"/>
-${textSvg(label, { x: tx, y: ty, scale: s, tracking: 1, fill: text })}
+// ---- standalone clickable buttons for README (linked via <a><img>) ----
+function buildButtonFile(labelKey, w, theme, primary) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${BTN_H}" viewBox="0 0 ${w} ${BTN_H}" role="img" aria-label="${COPY[labelKey].text}">
+<defs>
+<clipPath id="q-card"><rect x="0" y="0" width="${w}" height="${BTN_H}" rx="14"/></clipPath>
+${buttonSvg(labelKey, w, theme, primary, '-file').match(/<defs>([\s\S]*?)<\/defs>/)[1]}
+${(() => { const c = COPY[labelKey]; const m = new Map(); for (const g of SHAPES[c.font].shapes[c.text].glyphs) if (g.d) m.set(glyphId(c.font, g.d), g.d); return [...m].map(([id, d]) => `<path id="${id}" d="${d}"/>`).join('\n'); })()}
+</defs>
+${buttonSvg(labelKey, w, theme, primary, '-file').replace(/^<defs>[\s\S]*?<\/defs>\n?/, '')}
 </svg>
 `;
 }
@@ -583,7 +601,7 @@ for (const key of ['dark', 'light']) {
   const theme = THEMES[key];
   const svg = buildHero(theme);
   writeFileSync(`${ROOT}assets/hero-${key}.svg`, svg);
-  writeFileSync(`${ROOT}assets/btn-projects-${key}.svg`, buildButtonFile('VIEW PROJECTS', theme, true, BTN1_W));
-  writeFileSync(`${ROOT}assets/btn-contact-${key}.svg`, buildButtonFile('CONTACT', theme, false, BTN2_W));
-  console.log(`hero-${key}.svg`, Buffer.byteLength(svg), 'bytes');
+  writeFileSync(`${ROOT}assets/btn-projects-${key}.svg`, buildButtonFile('btnProjects', BTN1_W, theme, true));
+  writeFileSync(`${ROOT}assets/btn-contact-${key}.svg`, buildButtonFile('btnContact', BTN2_W, theme, false));
+  console.log(`hero-${key}.svg`, Buffer.byteLength(svg), 'bytes', '| buttons', BTN1_W, BTN2_W);
 }
