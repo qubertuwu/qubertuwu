@@ -268,3 +268,22 @@ Cycle 12 000 ms; typing starts at 600 ms and lasts 4 850 ms across 30 characters
 - **Snow:** 16 flakes — far 8 px fall 26 s / sway 8, mid 12 px fall 20 s / sway 12, near 18 px fall 14 s / sway 16 + 60° spin; shared `q-snow-fall`, `q-snow-sway`, `q-snow-spin` keyframes with negative delays so they are decorrelated on load.
 - **Typing:** unchanged 12 s SMIL cycle, start 600 ms, 4.85 s for 26 characters (`Any whim —` 11, `for the right price.` 15) with 34 px Golos advances; static fallback shows both lines with trailing cursor.
 - **README:** `hero-card` and pills are still SVG stills of the same design; card animates its entrance/typing/snow when loaded (within the `<img>`), pills are static (no motion). No CSS animations are required for layout correctness, so reduced-motion users see the complete tagline and all controls.
+
+
+---
+
+## Appendix — Banner v6 motion
+
+- **Cycle unchanged:** 12 000 ms loop. Typing starts at 600 ms, lasts 4 850 ms across **30 characters** (`Any whim —` 10 + `for the right price.` 20, 161.67 ms/char; the earlier appendices said 26 — corrected here); rest 600 ms blink dwell to 11 450 ms, hold 130 ms, `.q-typed-fade` fades the typed block out ease-out to 12 000 ms.
+- **SMIL timeline (3 nodes, shared table):** `<animate attributeName="width" calcMode="discrete">` on two `<clipPath>` rects (`q-clip1`, `q-clip2`) and `<animateTransform type="translate">` on the cursor group; positions come from the shaped advances in `data/text-shapes.json`; cursor is a 2×28 px bar 4 px after the last advance. `.q-type-static` holds both complete lines and the end cursor.
+- **Reduced motion:** `@media (prefers-reduced-motion: reduce)` disables every CSS animation (`animation:none !important` on all `q-*` classes), hides `.q-type-anim` (so the SMIL timeline is never shown) and shows `.q-type-static` with the whole tagline and the cursor at the end. Verified in Chromium: 0 active CSS animations, static text/cursor visible in dark and light.
+- **Entrance (load once; ease-out `cubic-bezier(.22,1,.36,1)`, pop `cubic-bezier(.34,1.56,.64,1)`):** name rise 440 ms @ 40 ms, role 440 ms @ 110 ms, typed block 440 ms @ 170 ms, NixOS line 440 ms @ 230 ms; avatar pop 440 ms @ 280 ms (with nested float); dock controls pop 440 ms @ 260 / 300 ms (CTAs) and 330–450 ms in 30 ms steps (chips). Tray is static.
+- **Ambient:**
+  - snow 13 flakes, shared `q-snow-fall` / `q-snow-sway` / `q-flake-spin`: far 6 × 8 px fall only (22–27 s), mid 4 × 12 px fall 17–20 s + sway 10 px 2–3 s alternate, near 3 × 16 px fall 12–14 s + sway 14 px 2.4 s + 60° spin 9 s; negative delays decorrelate them.
+  - 4 twinkles opacity .15→.9 (4.7–6.1 s alternate, staggered).
+  - aurora glow translates ±24 px / 40 s alternate; halo opacity .55→1 / 8 s alternate; avatar float ±4 px / 7 s alternate.
+  - main NixOS snowflake rotates 360° / 48 s linear; secondary snowflake −360° / 36 s linear.
+  - top-edge specular sweep (`q-spec-op` + `q-spec`): 160 px band crosses the 2 px top clip every 7 s cycle (0 → 20%, opacity 0→1→0).
+- **README strip tiles:** static stills cropped from the same artwork coordinates — no CSS animations inside `strip-*.svg`. The `hero-card` tile still animates its own entrance/typing/snow inside its `<img>`; reduced-motion users see the complete card and all dock controls in both.
+- **Node count (full hero):** 48 CSS-animated elements (1 aurora + 23 snow + 4 twinkles + 6 text [4 rise, typed fade, cursor blink] + 5 avatar [halo, 2 snowflake spins, pop, float] + 7 dock pops + 2 sweep) + 3 SMIL = 51 ≤ 60. Card crop: 41 CSS (the same minus the 7 dock pops) + 3 SMIL. No layout or filter animations; only transform, opacity and clip-rect width (SMIL) are animated.
+- **Verified:** `prefers-reduced-motion: reduce` via context emulation for direct SVG and `--force-prefers-reduced-motion` for SVG-as-`<img>` (README mock); live Chromium computed-style probe confirms 0 running animations and `.q-type-static` visible.
