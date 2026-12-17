@@ -248,3 +248,12 @@ Cycle 12 000 ms; typing starts at 600 ms and lasts 4 850 ms across 30 characters
 - **Ambient:** snow 10 flakes (4 far 8 px / 3 mid 12 px / 3 near 18 px; fall 18/13/9 s, sway 8/12/16 px, near spin 60°); 4 twinkles 4.5–6 s; aurora ellipse ±24 px / 40 s; halo opacity .55–1 / 8 s; avatar float ±5 px / 7 s; snowflake 360° / 48 s; name-plate glint sweep 9 s; top-edge specular sweep 7 s; 45 CSS-animated nodes (limit 60).
 - **Reduced motion:** all CSS animations off; `.q-type-anim` hidden, `.q-type-static` shows both complete lines + cursor at the end; static snow, static snowflake, no glint. Verified with Chromium `--force-prefers-reduced-motion`.
 - **No fireplace, no flames, no embers, no ember/fireglow keyframes.**
+
+
+---
+
+## Appendix — Banner v4 motion
+
+- Entrance/ambient choreography is unchanged from v3 (45 → 50 animated nodes after adding the second snowflake, ornaments are static, 8 chip/button pops in full figure). Timing: plate+name 40 ms, role 100, typed 160, NixOS 200, buttons 250/290, avatar 280, snowflake 320, second snowflake 380 (spin-in), chips 330–450 ms in 30 ms steps.
+- SMIL typing: 26 characters total across `Any whim —` (11) and `for the right price.` (15), 4.85 s from 600 ms; proportional `charX` cursor positions; static fallback shows both lines + trailing cursor.
+- README strip tiles are static stills (no CSS animation) and visually match the animated top at rest; the top starts animating shortly after the strip is already visible (acceptable trade-off for GitHub `<img>` isolation).

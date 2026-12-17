@@ -18,14 +18,17 @@ from fontTools.varLib.instancer import instantiateVariableFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FONTS = {
-    "cormorant": {"file": "assets/fonts/CormorantGaramond-Italic[wght].ttf", "wght": 600},
-    "golos": {"file": "assets/fonts/GolosText[wght].ttf", "wght": 600},
-    "mono": {"file": "assets/fonts/JetBrainsMono[wght].ttf", "wght": 500},
+    "cormorant": {"file": "assets/fonts/CormorantGaramond-Italic[wght].ttf", "wght": 600, "precision": 2},
+    "golos": {"file": "assets/fonts/GolosText[wght].ttf", "wght": 600, "precision": 2},
+    "mono": {"file": "assets/fonts/JetBrainsMono[wght].ttf", "wght": 500, "precision": 2},
 }
 
 
+PRECISION = 3
+
+
 def ntos(v):
-    s = f"{v:.4f}".rstrip("0").rstrip(".")
+    s = f"{v:.{PRECISION}f}".rstrip("0").rstrip(".")
     return "0" if s in ("-0", "") else s
 
 
@@ -45,9 +48,11 @@ def main():
         specs.setdefault(item["font"], []).append(item["text"])
 
     out = {}
+    global PRECISION
     for key, conf in FONTS.items():
         if key not in specs:
             continue
+        PRECISION = conf["precision"]
         font, tmp = load_static(os.path.join(ROOT, conf["file"]), conf["wght"])
         try:
             upem = font["head"].unitsPerEm

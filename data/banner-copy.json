@@ -1,10 +1,14 @@
 {
   "name": { "font": "cormorant", "text": "Qbert" },
-  "role": { "font": "golos", "text": "FULL-STACK DEVELOPER" },
-  "titles": { "font": "mono", "text": "SENIOR C# · RUST · C++ · PYTHON" },
-  "line1": { "font": "cormorant", "text": "Websites, bots" },
-  "line2": { "font": "cormorant", "text": "and automations." },
+  "role": { "font": "cormorant", "text": "FULL-STACK DEVELOPER" },
+  "line1": { "font": "cormorant", "text": "Any whim —" },
+  "line2": { "font": "cormorant", "text": "for the right price." },
   "nixos": { "font": "mono", "text": "I use NixOS · CachyOS for speed" },
   "btnProjects": { "font": "golos", "text": "VIEW PROJECTS" },
-  "btnContact": { "font": "golos", "text": "CONTACT" }
+  "btnContact": { "font": "golos", "text": "CONTACT" },
+  "chipCsharp": { "font": "golos", "text": "C#" },
+  "chipRust": { "font": "golos", "text": "Rust" },
+  "chipCpp": { "font": "golos", "text": "C++" },
+  "chipPython": { "font": "golos", "text": "Python" },
+  "chipJava": { "font": "golos", "text": "Java" }
 }
