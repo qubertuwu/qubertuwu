@@ -244,8 +244,8 @@ const THEMES = {
     pillTop: 'rgba(255,255,255,.98)',
     pillText: C['night-900'],
     iconFill: C['snow'],
-    iconShadow: 'rgba(18,28,51,.30)',
-    iconStroke: 'rgba(18,28,51,.45)',
+    iconShadow: 'rgba(18,28,51,.42)',
+    iconStroke: 'rgba(18,28,51,.72)',
     snowShade: 'rgba(76,195,242,.95)',
     snowShadow: 'rgba(76,195,242,.50)',
     glint: 'rgba(255,255,255,.82)',
@@ -317,13 +317,25 @@ const ICON_DEFS = `<path id="sg-tg" d="${TG_PATH}"/><path id="sg-discord" d="${D
 function iconMarkup(T, name) {
   const tg = name === 'telegram' || name === 'channel';
   if (tg) {
-    const cap = '<path d="M9.6 10.6C11.2 8.3 13.4 7.6 15.6 8.1C16.9 6.5 19.5 6.3 21.7 7.5C22.6 8.3 22.1 9.4 20.7 9.2C19.3 9 18.6 9.9 17.6 10.5C16.3 11.3 15 11.3 13.8 10.8C12.5 10.3 11.2 10.8 10 11.4C9.2 11.4 9.1 11.1 9.6 10.6Z"/><circle cx="10.1" cy="12.7" r=".78"/><circle cx="18.4" cy="11.9" r=".62"/><circle cx="20.6" cy="10.7" r=".5"/>';
-    return `<g transform="translate(-0.8 -1.9) scale(1.42)" opacity=".78"><use href="#sg-tg" fill="${T.iconShadow}"/></g><g transform="translate(-1.7 -3.9) scale(1.42)"><use href="#sg-tg" fill="${T.iconFill}" stroke="${T.iconStroke}" stroke-width=".5" paint-order="stroke fill"/></g>
-<g transform="translate(0 .8)" fill="${T.snowShadow}">${cap}</g><g fill="${T.snowTop}" stroke="${T.snowShade}" stroke-width=".5" stroke-linejoin="round">${cap}</g>`;
+    return `<g transform="translate(-0.8 -1.9) scale(1.42)" opacity=".78"><use href="#sg-tg" fill="${T.iconShadow}"/></g><g transform="translate(-1.7 -3.9) scale(1.42)"><use href="#sg-tg" fill="${T.iconFill}" stroke="${T.iconStroke}" stroke-width=".5" paint-order="stroke fill"/></g>`;
   }
-  const cap = '<path d="M9.5 6.8C10.5 4.5 12.6 3.9 14.2 4.4C15.7 3.5 17.9 3.9 18.9 5.7C19.5 6.8 18.5 7.4 17.4 6.9C16.4 6.4 15.7 6.8 14.8 7.1C13.7 7.4 12.9 7 12 7.3C11.2 7.7 10 7.6 9.5 6.8Z"/><circle cx="7.1" cy="7.6" r=".78"/><circle cx="21.1" cy="7.9" r=".7"/><circle cx="20.7" cy="15.5" r=".55"/>';
-  return `<g transform="translate(2.76 3.66) scale(1.02)" opacity=".78"><use href="#sg-discord" fill="${T.iconShadow}"/></g><g transform="translate(1.76 1.76) scale(1.02)"><use href="#sg-discord" fill="${T.iconFill}" stroke="${T.iconStroke}" stroke-width=".5" paint-order="stroke fill"/></g>
-<g transform="translate(0 .8)" fill="${T.snowShadow}">${cap}</g><g fill="${T.snowTop}" stroke="${T.snowShade}" stroke-width=".5" stroke-linejoin="round">${cap}</g>`;
+  return `<g transform="translate(2.76 3.66) scale(1.02)" opacity=".78"><use href="#sg-discord" fill="${T.iconShadow}"/></g><g transform="translate(1.76 1.76) scale(1.02)"><use href="#sg-discord" fill="${T.iconFill}" stroke="${T.iconStroke}" stroke-width=".5" paint-order="stroke fill"/></g>`;
+}
+function snowCapMarkup(T, x, w) {
+  const y = PILL_Y;
+  const p = (t) => x + w * t;
+  const cap = `M${fnum(x + 24, 2)} ${fnum(y + 2.6, 2)}`
+    + `C${fnum(p(.17), 2)} ${fnum(y - 1.6, 2)} ${fnum(p(.22), 2)} ${fnum(y - 3.8, 2)} ${fnum(p(.30), 2)} ${fnum(y - 3.6, 2)}`
+    + `C${fnum(p(.36), 2)} ${fnum(y - 3.5, 2)} ${fnum(p(.39), 2)} ${fnum(y - 1.2, 2)} ${fnum(p(.43), 2)} ${fnum(y - 1.4, 2)}`
+    + `C${fnum(p(.48), 2)} ${fnum(y - 5.4, 2)} ${fnum(p(.55), 2)} ${fnum(y - 5.8, 2)} ${fnum(p(.60), 2)} ${fnum(y - 3.6, 2)}`
+    + `C${fnum(p(.64), 2)} ${fnum(y - 1.5, 2)} ${fnum(p(.69), 2)} ${fnum(y - 1.2, 2)} ${fnum(p(.73), 2)} ${fnum(y - 2.4, 2)}`
+    + `C${fnum(p(.78), 2)} ${fnum(y - 4.4, 2)} ${fnum(p(.84), 2)} ${fnum(y - 3.6, 2)} ${fnum(p(.88), 2)} ${fnum(y - 1.4, 2)}`
+    + `C${fnum(p(.92), 2)} ${fnum(y - 0.2, 2)} ${fnum(p(.96), 2)} ${fnum(y + 1.4, 2)} ${fnum(x + w - 24, 2)} ${fnum(y + 2.6, 2)}`
+    + `C${fnum(x + w - 34, 2)} ${fnum(y + 5.4, 2)} ${fnum(p(.78), 2)} ${fnum(y + 4.8, 2)} ${fnum(p(.70), 2)} ${fnum(y + 3.6, 2)}`
+    + `C${fnum(p(.64), 2)} ${fnum(y + 4.6, 2)} ${fnum(p(.58), 2)} ${fnum(y + 5, 2)} ${fnum(p(.52), 2)} ${fnum(y + 3.4, 2)}`
+    + `C${fnum(p(.46), 2)} ${fnum(y + 4.6, 2)} ${fnum(p(.38), 2)} ${fnum(y + 4.6, 2)} ${fnum(p(.32), 2)} ${fnum(y + 3.4, 2)}`
+    + `C${fnum(p(.26), 2)} ${fnum(y + 4.8, 2)} ${fnum(p(.19), 2)} ${fnum(y + 4.4, 2)} ${fnum(x + 24, 2)} ${fnum(y + 2.6, 2)}Z`;
+  return `<g><path d="${cap}" transform="translate(0 0.9)" fill="${T.snowShadow}" opacity=".68"/><path d="${cap}" fill="url(#s-snow)" stroke="${T.snowShade}" stroke-width=".7" stroke-linejoin="round" opacity=".97"/></g>`;
 }
 function defs(T, keys, social = null, withPills = false) {
   const pillDefs = (withPills || social)
@@ -451,6 +463,7 @@ function pillSvg(T, s, i) {
 <rect x="${x + 0.75}" y="${PILL_Y + 0.75}" width="${w - 1.5}" height="${PH - 1.5}" rx="${PR - 0.75}" fill="none" stroke="url(#s-prim)" stroke-width="1.3"/>
 <rect x="${x + 2.8}" y="${PILL_Y + 2.8}" width="${w - 5.6}" height="${PH - 5.6}" rx="${PR - 2.8}" fill="none" stroke="${T.pillInner}" stroke-width=".9"/>
 <path d="M${x + 18} ${PILL_Y + 2.6}H${x + w - 18}" fill="none" stroke="url(#s-ptop)" stroke-width="1.4" opacity=".9"/>
+${snowCapMarkup(T, x, w)}
 <g class="q-anim q-medin" style="--d:${260 + i * 110}ms">
 <g transform="translate(${cx} ${cy})"><g class="q-anim q-iconbob" style="--wd:${(2.6 + i * 0.45).toFixed(2)}s;--wl:${(-i * 0.6).toFixed(2)}s"><g transform="translate(-14 -14)">${iconMarkup(T, s.icon)}</g></g></g>
 </g>
@@ -538,7 +551,7 @@ ${rimMarkup(T)}
 </svg>`;
 }
 
-const README_V = '4';
+const README_V = '5';
 
 function readmeImg(name, pct, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light.svg?v=${README_V}"><img src="assets/${name}-dark.svg?v=${README_V}" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;
