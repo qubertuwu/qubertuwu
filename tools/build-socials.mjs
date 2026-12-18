@@ -25,9 +25,9 @@ const FH = H + PAD_TOP + PAD_BOT;
 const RX = 28;
 const PH = 44; // pill height
 const PR = PH / 2;
-const PAD_L = 9;
-const MED = 30;
-const MED_GAP = 10;
+const PAD_L = 13;
+const ICON = 28;
+const MED_GAP = 8;
 const PAD_R = 20;
 const ROW_GAP = 10;
 const LABEL_SIZE = 15;
@@ -198,19 +198,10 @@ const THEMES = {
     pillGloss2: 'rgba(242,251,255,.08)',
     pillTop: 'rgba(242,251,255,.55)',
     pillText: C['snow'],
-    medTelegramA: C.tgLight,
-    medTelegramB: C.tg,
-    medTelegramC: C.tg,
-    medChannelA: C.tgLight,
-    medChannelB: C.tg,
-    medChannelC: C.tg,
-    medDiscordA: 'rgba(124,156,196,.50)',
-    medDiscordB: 'rgba(11,18,38,.42)',
-    medC: 'rgba(6,11,24,.30)',
-    medRim: 'rgba(242,251,255,.64)',
-    medInner: 'rgba(242,251,255,.24)',
-    medGlyph: C['snow'],
-    medShine: 'rgba(242,251,255,.70)',
+    iconTelegram: C.tgLight,
+    iconDiscord: C.discordLight,
+    iconShadow: 'rgba(6,11,24,.40)',
+    snowShade: 'rgba(165,228,255,.55)',
     glint: 'rgba(242,251,255,.55)',
     rib1: 'rgba(34,211,238,.24)',
     rib2: 'rgba(165,228,255,.22)',
@@ -251,19 +242,10 @@ const THEMES = {
     pillGloss2: 'rgba(255,255,255,.32)',
     pillTop: 'rgba(255,255,255,.98)',
     pillText: C['night-900'],
-    medTelegramA: C.tgLight,
-    medTelegramB: C.tg,
-    medTelegramC: C.tg,
-    medChannelA: C.tgLight,
-    medChannelB: C.tg,
-    medChannelC: C.tg,
-    medDiscordA: C['night-800'],
-    medDiscordB: C['night-700'],
-    medC: C['night-900'],
-    medRim: 'rgba(255,255,255,.72)',
-    medInner: 'rgba(255,255,255,.18)',
-    medGlyph: C['snow'],
-    medShine: 'rgba(255,255,255,.60)',
+    iconTelegram: C.tg,
+    iconDiscord: C.discord,
+    iconShadow: 'rgba(18,28,51,.18)',
+    snowShade: 'rgba(76,195,242,.55)',
     glint: 'rgba(255,255,255,.82)',
     rib1: 'rgba(76,195,242,.22)',
     rib2: 'rgba(255,255,255,.85)',
@@ -279,7 +261,7 @@ const THEMES = {
 // ---- socials config ----
 const SOCIALS = PROFILE.socials.map((s) => {
   const labelW = textW(s.label, LABEL_SIZE, LABEL_TRACK);
-  return { ...s, labelW, w: Math.round(PAD_L + MED + MED_GAP + labelW + PAD_R) };
+  return { ...s, labelW, w: Math.round(PAD_L + ICON + MED_GAP + labelW + PAD_R) };
 });
 const ROW_W = SOCIALS.reduce((a, s) => a + s.w, 0) + ROW_GAP * (SOCIALS.length - 1);
 const ROW_X = Math.round((W - ROW_W) / 2);
@@ -331,22 +313,25 @@ const DISCORD_PATH =
 const ICON_DEFS = `<path id="sg-tg" d="${TG_PATH}"/><path id="sg-discord" d="${DISCORD_PATH}"/>`;
 
 function iconMarkup(T, name) {
-  if (name === 'telegram' || name === 'channel')
-    return `<g transform="translate(1.4 1.9) scale(.88)"><use href="#sg-tg" fill="${T.medGlyph}"/></g>`;
-  return `<g transform="translate(1.68 1.68) scale(.86)"><use href="#sg-discord" fill="${T.medGlyph}"/></g>`;
+  const tg = name === 'telegram' || name === 'channel';
+  if (tg) {
+    return `<g transform="translate(-1.7 -3.55) scale(1.42)" opacity=".8"><use href="#sg-tg" fill="${T.iconShadow}"/></g><g transform="translate(-1.7 -3.9) scale(1.42)"><use href="#sg-tg" fill="${T.iconTelegram}"/></g>
+<g fill="${T.snowTop}" stroke="${T.snowShade}" stroke-width=".4" stroke-linejoin="round">
+<path d="M9.6 10.6C11.2 8.3 13.4 7.6 15.6 8.1C16.9 6.5 19.5 6.3 21.7 7.5C22.6 8.3 22.1 9.4 20.7 9.2C19.3 9 18.6 9.9 17.6 10.5C16.3 11.3 15 11.3 13.8 10.8C12.5 10.3 11.2 10.8 10 11.4C9.2 11.4 9.1 11.1 9.6 10.6Z"/>
+<circle cx="10.1" cy="12.7" r=".72"/><circle cx="18.4" cy="11.9" r=".58"/><circle cx="20.6" cy="10.7" r=".45"/>
+</g>`;
+  }
+  return `<g transform="translate(1.76 2.12) scale(1.02)" opacity=".8"><use href="#sg-discord" fill="${T.iconShadow}"/></g><g transform="translate(1.76 1.76) scale(1.02)"><use href="#sg-discord" fill="${T.iconDiscord}"/></g>
+<g fill="${T.snowTop}" stroke="${T.snowShade}" stroke-width=".4" stroke-linejoin="round">
+<path d="M9.5 6.8C10.5 4.5 12.6 3.9 14.2 4.4C15.7 3.5 17.9 3.9 18.9 5.7C19.5 6.8 18.5 7.4 17.4 6.9C16.4 6.4 15.7 6.8 14.8 7.1C13.7 7.4 12.9 7 12 7.3C11.2 7.7 10 7.6 9.5 6.8Z"/>
+<circle cx="7.1" cy="7.6" r=".72"/><circle cx="21.1" cy="7.9" r=".65"/><circle cx="20.7" cy="15.5" r=".5"/>
+</g>`;
 }
 
 // ---- defs ----
 function defs(T, keys, social = null, withPills = false) {
-  const meds = ['telegram', 'channel', 'discord'];
-  const medDefs = meds
-    .map((name, i) => {
-      const key = name[0].toUpperCase() + name.slice(1);
-      return `<linearGradient id="s-med-${name}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${T[`med${key}A`]}"/><stop offset=".55" stop-color="${T[`med${key}B`]}"/><stop offset="1" stop-color="${T[`med${key}C`] ?? T.medC}"/></linearGradient>`;
-    })
-    .join('');
   const pillDefs = (withPills || social)
-    ? `${medDefs}<radialGradient id="s-mshine" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.medShine}"/><stop offset="1" stop-color="${T.medShine}" stop-opacity="0"/></radialGradient><linearGradient id="s-pill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.pillFillA}"/><stop offset="1" stop-color="${T.pillFillB}"/></linearGradient><linearGradient id="s-prim" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="${T.pillRimA}"/><stop offset=".55" stop-color="${T.pillRimA}" stop-opacity=".32"/><stop offset="1" stop-color="${T.pillRimB}"/></linearGradient><linearGradient id="s-ptop" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.pillTop}" stop-opacity="0"/><stop offset=".5" stop-color="${T.pillTop}"/><stop offset="1" stop-color="${T.pillTop}" stop-opacity="0"/></linearGradient>${ICON_DEFS}`
+    ? `<linearGradient id="s-pill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.pillFillA}"/><stop offset="1" stop-color="${T.pillFillB}"/></linearGradient><linearGradient id="s-prim" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="${T.pillRimA}"/><stop offset=".55" stop-color="${T.pillRimA}" stop-opacity=".32"/><stop offset="1" stop-color="${T.pillRimB}"/></linearGradient><linearGradient id="s-ptop" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.pillTop}" stop-opacity="0"/><stop offset=".5" stop-color="${T.pillTop}"/><stop offset="1" stop-color="${T.pillTop}" stop-opacity="0"/></linearGradient>${ICON_DEFS}`
     : '';
   return `<linearGradient id="s-bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}"><stop offset="0" stop-color="${T.bg0}"/><stop offset=".58" stop-color="${T.bg1}"/><stop offset="1" stop-color="${T.bg2}"/></linearGradient>
 <radialGradient id="s-glow" gradientUnits="userSpaceOnUse" cx="420" cy="48" r="330"><stop offset="0" stop-color="${T.glowA}"/><stop offset=".62" stop-color="${T.glowB}"/><stop offset="1" stop-color="${T.glowB}" stop-opacity="0"/></radialGradient>
@@ -373,8 +358,8 @@ ${glyphDefsFor(keys)}`;
 // ---- snow ----
 function snowFallMarkup(T) {
   const layers = [
-    ['a', [[64, 8, 1.3, .8], [138, 43, 1.6, .9], [228, 72, 1.1, .65], [312, 18, 1.4, .8], [404, 55, 1.7, .9], [486, 28, 1.2, .7], [568, 76, 1.5, .85], [642, 12, 1.3, .8], [724, 48, 1.6, .9], [806, 66, 1.1, .65]]],
-    ['b', [[98, 62, 2.2, .55], [182, 20, 1.8, .5], [268, 40, 2.1, .55], [352, 82, 1.7, .45], [444, 14, 2.2, .55], [530, 64, 1.8, .5], [608, 32, 2.1, .55], [690, 86, 1.7, .45], [772, 24, 2.2, .55], [820, 52, 1.8, .5]]],
+    ['a', [[158, 18, 1.7, .78], [430, 62, 2.0, .85], [712, 30, 1.6, .75]]],
+    ['b', [[292, 48, 2.1, .7], [566, 16, 1.8, .75], [790, 66, 2.0, .7]]],
   ];
   return layers
     .map(([name, flakes]) => {
@@ -386,21 +371,12 @@ function snowFallMarkup(T) {
     .join('');
 }
 
-function snowFrontMarkup(T) {
-  const yb = PILL_Y + PH;
-  const drift = `M0 ${H}V84C36 80 62 86 94 86.5C130 87 156 81 194 80.5C232 80 258 85.5 292 86C330 86.5 352 80 390 79.5C430 79 454 85 492 85.5C530 86 554 80.5 592 80.5C630 80.5 650 86 688 86C724 86 750 80.5 786 81C808 81.3 824 83 840 85V${H}Z`;
-  const puffs = SOCIALS.map((s) => {
-    const cx = s.x + s.w / 2;
-    const half = Math.min(s.w * 0.34, 72);
-    const mc = s.x + PAD_L + MED / 2;
-    const wave = `M${fnum(cx - half, 1)} ${H}C${fnum(cx - half, 1)} ${yb + 5} ${fnum(cx - half * 0.58, 1)} ${fnum(yb - 3.2, 1)} ${fnum(cx, 1)} ${fnum(yb - 3.4, 1)}C${fnum(cx + half * 0.58, 1)} ${fnum(yb - 3.2, 1)} ${fnum(cx + half, 1)} ${yb + 5} ${fnum(cx + half, 1)} ${H}Z`;
-    const puff = `M${fnum(mc - 25, 1)} ${H}C${fnum(mc - 25, 1)} 76 ${fnum(mc - 12, 1)} 64 ${fnum(mc, 1)} 63.4C${fnum(mc + 12, 1)} 64 ${fnum(mc + 25, 1)} 76 ${fnum(mc + 25, 1)} ${H}Z`;
-    return `<path d="${wave}" fill="url(#s-snow)"/><path d="${puff}" fill="url(#s-snow)"/>`;
-  }).join('');
-  const dots = [[58, 88, 1.1], [150, 89, .9], [246, 90, 1.2], [452, 89, 1], [636, 90, 1.1], [780, 88, .9]]
-    .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${T.snowTop}" opacity=".75"/>`)
+function snowLipMarkup(T) {
+  const d = 'M0 93.2C28 91.6 54 94.4 84 93.4C108 92.6 130 91.2 156 92.8C214 95 252 91.4 300 92.6C351 93.8 390 91.8 432 92.4C486 93.2 520 95.2 566 93.2C612 91.2 650 91.6 704 93.4C746 94.8 790 92.2 840 93.8V96H0Z';
+  const dots = [[92, 92.4, 1.0], [238, 91.6, .85], [470, 92.2, 1.05], [664, 92.1, .8], [748, 93.2, .9]]
+    .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${T.snowTop}" opacity=".8"/>`)
     .join('');
-  return `<g><path d="${drift}" fill="url(#s-snow)"/>${puffs}<path d="M20 86.4C90 82.8 160 84 230 83.4C330 82.6 420 83.8 520 83.2C620 82.6 730 84.2 820 86.2" fill="none" stroke="${T.snowEdge}" stroke-width=".8" opacity=".7"/>${dots}</g>`;
+  return `<g><path d="${d}" fill="url(#s-snow)" opacity=".92"/><path d="${d.replace(/V96H0Z$/, '')}" fill="none" stroke="${T.snowEdge}" stroke-width=".7" opacity=".6"/>${dots}</g>`;
 }
 
 // ---- background ----
@@ -463,9 +439,9 @@ function glintMarkup() {
 
 function pillSvg(T, s, i) {
   const { x, w } = s;
-  const cx = x + PAD_L + MED / 2;
+  const cx = x + PAD_L + ICON / 2;
   const cy = PILL_Y + PH / 2;
-  const lx = x + PAD_L + MED + MED_GAP;
+  const lx = x + PAD_L + ICON + MED_GAP;
   return `<g>
 <rect x="${x + 1}" y="${PILL_Y + 3.5}" width="${w - 2}" height="${PH}" rx="${PR}" fill="${T.pillShadow}" opacity=".52"/>
 <rect x="${x + 4}" y="${PILL_Y + 5.5}" width="${w - 8}" height="${PH - 3}" rx="${PR - 4}" fill="${T.pillShadow}" opacity=".18"/>
@@ -480,18 +456,14 @@ function pillSvg(T, s, i) {
 <rect x="${x + 2.8}" y="${PILL_Y + 2.8}" width="${w - 5.6}" height="${PH - 5.6}" rx="${PR - 2.8}" fill="none" stroke="${T.pillInner}" stroke-width=".9"/>
 <path d="M${x + 18} ${PILL_Y + 2.6}H${x + w - 18}" fill="none" stroke="url(#s-ptop)" stroke-width="1.4" opacity=".9"/>
 <g class="q-anim q-medin" style="--d:${260 + i * 110}ms">
-<circle cx="${cx}" cy="${cy}" r="${MED / 2}" fill="url(#s-med-${s.icon})"/>
-<circle cx="${cx}" cy="${cy}" r="${MED / 2 - 0.65}" fill="none" stroke="${T.medRim}" stroke-width="1.2"/>
-<circle cx="${cx}" cy="${cy}" r="${MED / 2 - 3.2}" fill="none" stroke="${T.medInner}" stroke-width=".8"/>
-<ellipse cx="${cx - 5}" cy="${cy - 6.5}" rx="7.5" ry="4" transform="rotate(-24 ${cx - 5} ${cy - 6.5})" fill="url(#s-mshine)" opacity=".5"/>
-<g transform="translate(${cx} ${cy})"><g class="q-anim q-iconbob" style="--wd:${(3.6 + i * 0.5).toFixed(1)}s;--wl:${(-i * 0.7).toFixed(1)}s"><g transform="translate(-12 -12)">${iconMarkup(T, s.icon)}</g></g></g>
+<g transform="translate(${cx} ${cy})"><g class="q-anim q-iconbob" style="--wd:${(2.6 + i * 0.45).toFixed(2)}s;--wl:${(-i * 0.6).toFixed(2)}s"><g transform="translate(-14 -14)">${iconMarkup(T, s.icon)}</g></g></g>
 </g>
 <g class="q-anim q-labelin" style="--d:${340 + i * 110}ms"><g transform="translate(${fnum(lx, 2)} ${fnum(PILL_Y + BASE, 2)}) scale(${LABEL_SIZE})" fill="${T.pillText}">${textUses(s.label, LABEL_SIZE, LABEL_TRACK)}</g></g>
 </g>`;
 }
 
 function animatedPill(T, s, i) {
-  const inner = `<g class="q-anim q-float" style="--fd:${(5.4 + i * 0.7).toFixed(1)}s;--fl:${(-i * 0.9).toFixed(1)}s">${pillSvg(T, s, i)}</g>`;
+  const inner = `<g class="q-anim q-float" style="--fd:${(4.6 + i * 0.6).toFixed(1)}s;--fl:${(-i * 0.9).toFixed(1)}s">${pillSvg(T, s, i)}</g>`;
   const pop = `<g class="q-anim q-pop" style="--d:${80 + i * 110}ms">${inner}</g>`;
   return { pop, inner };
 }
@@ -502,33 +474,34 @@ const css = () => `
 .q-pop{animation:q-pop 760ms cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
 .q-medin{animation:q-medin 640ms cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
 .q-labelin{animation:q-labelin 560ms cubic-bezier(.05,.7,.1,1) both;animation-delay:var(--d,0ms)}
-.q-float{animation:q-float var(--fd,5.6s) ease-in-out var(--fl,0s) infinite alternate}
-.q-drift{animation:q-drift var(--bd,24s) ease-in-out infinite alternate}
-.q-twinkle{animation:q-twinkle var(--td,5s) ease-in-out var(--dl,0s) infinite alternate}
-.q-pglint{animation:q-pglint 13s linear infinite}
+.q-float{animation:q-float var(--fd,5s) ease-in-out var(--fl,0s) infinite alternate}
+.q-drift{animation:q-drift var(--bd,18s) ease-in-out infinite alternate}
+.q-twinkle{animation:q-twinkle var(--td,4.8s) ease-in-out var(--dl,0s) infinite alternate}
+.q-pglint{animation:q-pglint 11s linear infinite}
 .q-bg{animation:q-bgin 760ms cubic-bezier(.05,.7,.1,1) both;transform-box:fill-box;transform-origin:center}
-.q-rib1{animation:q-rib1 17s ease-in-out infinite alternate}
-.q-rib2{animation:q-rib2 21s ease-in-out infinite alternate}
-.q-prism{animation:q-prism 24s ease-in-out infinite alternate}
-.q-beam{animation:q-beam 15s linear infinite}
-.q-snow-a{animation:q-snow 17s linear infinite}
-.q-snow-b{animation:q-snow 25s linear infinite}
-.q-iconbob{animation:q-iconbob var(--wd,3.8s) ease-in-out var(--wl,0s) infinite alternate;transform-box:fill-box;transform-origin:center}
+.q-rib1{animation:q-rib1 13s ease-in-out infinite alternate}
+.q-rib2{animation:q-rib2 17s ease-in-out infinite alternate}
+.q-prism{animation:q-prism 19s ease-in-out infinite alternate}
+.q-beam{animation:q-beam 9s linear infinite}
+.q-snow-a{animation:q-snow-a 9s linear infinite}
+.q-snow-b{animation:q-snow-b 14s linear infinite}
+.q-iconbob{animation:q-iconbob var(--wd,3.1s) ease-in-out var(--wl,0s) infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes q-scenein{from{opacity:0}to{opacity:1}}
 @keyframes q-bgin{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
-@keyframes q-rib1{from{transform:translate(-16px,2px)}to{transform:translate(22px,-5px)}}
-@keyframes q-rib2{from{transform:translate(18px,4px)}to{transform:translate(-20px,-4px)}}
+@keyframes q-rib1{from{transform:translate(-24px,3px)}to{transform:translate(28px,-6px)}}
+@keyframes q-rib2{from{transform:translate(26px,5px)}to{transform:translate(-26px,-5px)}}
 @keyframes q-prism{from{transform:translate(0,0)}to{transform:translate(1260px,0)}}
-@keyframes q-beam{0%{transform:translateX(-80px);opacity:0}10%{opacity:.9}55%{transform:translateX(980px);opacity:.9}70%,100%{transform:translateX(1050px);opacity:0}}
-@keyframes q-snow{from{transform:translateY(-96px)}to{transform:translateY(0)}}
-@keyframes q-iconbob{from{transform:translateY(-.8px) rotate(-4deg)}to{transform:translateY(.8px) rotate(4deg)}}
+@keyframes q-beam{0%{transform:translateX(-80px);opacity:0}10%{opacity:.95}55%{transform:translateX(980px);opacity:.95}70%,100%{transform:translateX(1050px);opacity:0}}
+@keyframes q-snow-a{0%{transform:translate(0,-96px)}50%{transform:translate(4px,-48px)}100%{transform:translate(0,0)}}
+@keyframes q-snow-b{0%{transform:translate(0,-96px)}50%{transform:translate(-4px,-48px)}100%{transform:translate(0,0)}}
+@keyframes q-iconbob{from{transform:translateY(-1.6px) rotate(-7deg)}to{transform:translateY(1.6px) rotate(7deg)}}
 @keyframes q-pop{from{opacity:0;transform:translateY(16px) scale(.72)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes q-medin{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:scale(1)}}
 @keyframes q-labelin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
-@keyframes q-float{from{transform:translateY(-2.2px)}to{transform:translateY(2.2px)}}
+@keyframes q-float{from{transform:translateY(-2.6px)}to{transform:translateY(2.6px)}}
 @keyframes q-drift{from{transform:translate(0,0)}to{transform:translate(12px,-7px)}}
 @keyframes q-twinkle{from{opacity:.15}to{opacity:.9}}
-@keyframes q-pglint{0%{transform:translateX(0);opacity:0}4%{opacity:1}18%{transform:translateX(1080px);opacity:1}24%,100%{transform:translateX(1080px);opacity:0}}
+@keyframes q-pglint{0%{transform:translateX(0);opacity:0}4%{opacity:1}16%{transform:translateX(1080px);opacity:1}22%,100%{transform:translateX(1080px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}
 @media (prefers-reduced-transparency:reduce){.q-glass{fill-opacity:1}}
 `;
@@ -545,7 +518,7 @@ function buildFull(T, key) {
 <g transform="translate(0 ${PAD_TOP})"><g clip-path="url(#s-card)"><g class="q-anim q-scene">
 <g class="q-anim q-bg">${bgMarkup(T)}</g>
 ${links}
-${snowFrontMarkup(T)}
+${snowLipMarkup(T)}
 ${glintMarkup()}
 ${rimMarkup(T)}
 </g></g></g>
@@ -558,19 +531,21 @@ function buildTile(T, tile) {
   const w = tile.x1 - tile.x0;
   const idx = social ? SOCIALS.indexOf(social) : 0;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${FH}" viewBox="${tile.x0} 0 ${w} ${FH}"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'}>
-<defs><clipPath id="s-tile">${tileClip(tile)}</clipPath>${defs(T, social ? [social.label] : [], social)}</defs>
+<defs><clipPath id="s-tile">${tileClip(tile)}</clipPath>${defs(T, social ? [social.label] : [], social)}<style><![CDATA[${css()}]]></style></defs>
 <g transform="translate(0 ${PAD_TOP})"><g clip-path="url(#s-tile)">
 <g class="q-anim q-bg">${bgMarkup(T)}</g>
-${social ? `<g class="q-anim q-pop" style="--d:${80 + idx * 110}ms"><g class="q-anim q-float" style="--fd:${(5.4 + idx * 0.7).toFixed(1)}s;--fl:${(-idx * 0.9).toFixed(1)}s">${pillSvg(T, social, idx)}</g></g>` : ''}
-${snowFrontMarkup(T)}
+${social ? `<g class="q-anim q-pop" style="--d:${80 + idx * 110}ms"><g class="q-anim q-float" style="--fd:${(4.6 + idx * 0.6).toFixed(1)}s;--fl:${(-idx * 0.9).toFixed(1)}s">${pillSvg(T, social, idx)}</g></g>` : ''}
+${snowLipMarkup(T)}
 ${glintMarkup()}
 ${rimMarkup(T)}
 </g></g>
 </svg>`;
 }
 
+const README_V = '3';
+
 function readmeImg(name, pct, alt) {
-  return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light.svg"><img src="assets/${name}-dark.svg" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;
+  return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light.svg?v=${README_V}"><img src="assets/${name}-dark.svg?v=${README_V}" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;
 }
 
 function buildReadme() {
