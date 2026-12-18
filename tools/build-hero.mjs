@@ -37,8 +37,8 @@ const NIX_ICON = 14;
 const NIX_ICON_GAP = 7;
 const NAME_BASE = 148;
 const ROLE_BASE = 190;
-const TYPED_BASE1 = 250;
-const TYPED_BASE2 = 291;
+const TYPED_BASE1 = 244;
+const TYPED_BASE2 = 285;
 const NIX_BASE = 320;
 
 // frozen glass dock inside the window (bottom bar; split seam sits above it)
