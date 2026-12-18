@@ -20,17 +20,31 @@ URL = f"https://github.com/{USER}.png?size=460"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "avatar.webp")
 SIZE = 176
-QUALITY = 58
+SIZES = (176, 168, 160, 152)
+QUALITIES = tuple(range(58, 19, -1))
+# hero-*.svg must stay <= 100,000 bytes including the base64 avatar; the rest
+# of the banner is ~94.7 KB, so the WebP itself must stay under this cap.
+MAX_AVATAR_BYTES = 3950
 
 
 def render(raw: bytes) -> bytes:
-    im = Image.open(io.BytesIO(raw))
-    im = ImageOps.exif_transpose(im).convert("RGB")
-    # GitHub avatars are square; fit handles any unexpected aspect ratio.
-    im = ImageOps.fit(im, (SIZE, SIZE), method=Image.Resampling.LANCZOS)
-    buf = io.BytesIO()
-    im.save(buf, "WEBP", quality=QUALITY, method=6)
-    return buf.getvalue()
+    src = Image.open(io.BytesIO(raw))
+    src = ImageOps.exif_transpose(src).convert("RGB")
+    best = None
+    limit = MAX_AVATAR_BYTES
+    for size in SIZES:
+        # GitHub avatars are square; fit handles any unexpected aspect ratio.
+        im = ImageOps.fit(src, (size, size), method=Image.Resampling.LANCZOS)
+        for quality in QUALITIES:
+            buf = io.BytesIO()
+            im.save(buf, "WEBP", quality=quality, method=6)
+            webp = buf.getvalue()
+            best = webp
+            if len(webp) <= limit:
+                print(f"avatar fit: {size}px q{quality} -> {len(webp)} bytes")
+                return webp
+    print(f"warning: avatar still {len(best)} bytes (budget {limit})")
+    return best
 
 
 def main() -> int:
