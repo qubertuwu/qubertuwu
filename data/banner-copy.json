@@ -49,11 +49,11 @@
   },
   "socialTelegram": {
     "font": "golos",
-    "text": "ЛС"
+    "text": "Telegram DM"
   },
   "socialChannel": {
     "font": "golos",
-    "text": "ТГК канал"
+    "text": "Telegram Channel"
   },
   "socialDiscord": {
     "font": "golos",
