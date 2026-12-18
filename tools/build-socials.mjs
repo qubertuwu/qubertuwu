@@ -325,26 +325,26 @@ function snowCapMarkup(T, x, w) {
   const y = PILL_Y;
   const p = (t) => x + w * t;
   const n = (v) => fnum(v, 2);
-  // Snow blanket wrapping over the pill's top edge and shoulders.
-  const crest = `M${n(x + 4)} ${n(y + 11)}`
-    + `C${n(x + 2.6)} ${n(y + 6)} ${n(x + 7.4)} ${n(y + 2.6)} ${n(x + 14)} ${n(y + 1.6)}`
-    + `C${n(x + 19)} ${n(y - 1.4)} ${n(x + 26)} ${n(y - 2.2)} ${n(x + 31)} ${n(y - 0.8)}`
-    + `C${n(p(.24))} ${n(y - 4.8)} ${n(p(.31))} ${n(y - 5.6)} ${n(p(.36))} ${n(y - 2.8)}`
-    + `C${n(p(.39))} ${n(y - 1.4)} ${n(p(.42))} ${n(y - 1.0)} ${n(p(.45))} ${n(y - 1.4)}`
-    + `C${n(p(.48))} ${n(y - 4.6)} ${n(p(.55))} ${n(y - 5.8)} ${n(p(.60))} ${n(y - 3.0)}`
-    + `C${n(p(.63))} ${n(y - 1.2)} ${n(p(.66))} ${n(y - 1.0)} ${n(p(.69))} ${n(y - 1.6)}`
-    + `C${n(p(.72))} ${n(y - 4.2)} ${n(p(.79))} ${n(y - 4.4)} ${n(p(.84))} ${n(y - 2.2)}`
-    + `C${n(x + w - 14)} ${n(y - 0.8)} ${n(x + w - 7.2)} ${n(y + 2.4)} ${n(x + w - 4)} ${n(y + 11)}`;
-  const base = `C${n(x + w - 16)} ${n(y + 10.4)} ${n(p(.84))} ${n(y + 7.0)} ${n(p(.71))} ${n(y + 6.4)}`
-    + `C${n(p(.60))} ${n(y + 7.4)} ${n(p(.50))} ${n(y + 6.2)} ${n(p(.39))} ${n(y + 6.8)}`
-    + `C${n(p(.27))} ${n(y + 7.4)} ${n(x + 16)} ${n(y + 9.6)} ${n(x + 4)} ${n(y + 11)}`;
+  // Slim snow blanket wrapping over the pill's top edge and shoulders.
+  const crest = `M${n(x + 5)} ${n(y + 8)}`
+    + `C${n(x + 3.6)} ${n(y + 4.6)} ${n(x + 7.6)} ${n(y + 1.8)} ${n(x + 14)} ${n(y + 1.0)}`
+    + `C${n(x + 19)} ${n(y - 0.8)} ${n(x + 25)} ${n(y - 1.2)} ${n(x + 30)} ${n(y - 0.4)}`
+    + `C${n(p(.24))} ${n(y - 2.8)} ${n(p(.31))} ${n(y - 3.2)} ${n(p(.36))} ${n(y - 1.4)}`
+    + `C${n(p(.39))} ${n(y - 0.2)} ${n(p(.42))} ${n(y + 0.2)} ${n(p(.45))} ${n(y - 0.2)}`
+    + `C${n(p(.48))} ${n(y - 2.6)} ${n(p(.55))} ${n(y - 3.4)} ${n(p(.60))} ${n(y - 1.6)}`
+    + `C${n(p(.63))} ${n(y - 0.2)} ${n(p(.66))} ${n(y + 0.2)} ${n(p(.69))} ${n(y - 0.4)}`
+    + `C${n(p(.72))} ${n(y - 2.2)} ${n(p(.79))} ${n(y - 2.4)} ${n(p(.84))} ${n(y - 0.8)}`
+    + `C${n(x + w - 14)} ${n(y + 0.2)} ${n(x + w - 7.4)} ${n(y + 2.6)} ${n(x + w - 5)} ${n(y + 8)}`;
+  const base = `C${n(x + w - 16)} ${n(y + 7.4)} ${n(p(.84))} ${n(y + 4.8)} ${n(p(.71))} ${n(y + 4.2)}`
+    + `C${n(p(.60))} ${n(y + 5.0)} ${n(p(.50))} ${n(y + 4.0)} ${n(p(.39))} ${n(y + 4.4)}`
+    + `C${n(p(.27))} ${n(y + 5.0)} ${n(x + 15)} ${n(y + 7.2)} ${n(x + 5)} ${n(y + 8)}`;
   const cap = `${crest}${base}Z`;
-  const crumbs = [[x + 22, y + 8.4, .9], [x + w * .55, y + 8.8, .75], [x + w - 20, y + 8.2, .85]]
-    .map(([cx, cy, r]) => `<circle cx="${n(cx)}" cy="${n(cy)}" r="${r}" fill="${T.snowTop}" opacity=".85"/>`)
+  const crumbs = [[x + 24, y + 5.6, .65], [x + w - 22, y + 5.5, .6]]
+    .map(([cx, cy, r]) => `<circle cx="${n(cx)}" cy="${n(cy)}" r="${r}" fill="${T.snowTop}" opacity=".8"/>`)
     .join('');
-  return `<g><path d="${cap}" transform="translate(0 1.3)" fill="${T.snowShadow}" opacity=".55"/>`
+  return `<g><path d="${cap}" transform="translate(0 1.1)" fill="${T.snowShadow}" opacity=".45"/>`
     + `<path d="${cap}" fill="url(#s-snow)"/>`
-    + `<path d="${crest}" fill="none" stroke="${T.snowEdge}" stroke-width=".8" opacity=".75" stroke-linecap="round"/>`
+    + `<path d="${crest}" fill="none" stroke="${T.snowEdge}" stroke-width=".7" opacity=".75" stroke-linecap="round"/>`
     + crumbs + `</g>`;
 }
 function defs(T, keys, social = null, withPills = false) {
@@ -561,7 +561,7 @@ ${rimMarkup(T)}
 </svg>`;
 }
 
-const README_V = '5';
+const README_V = '6';
 
 function readmeImg(name, pct, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light.svg?v=${README_V}"><img src="assets/${name}-dark.svg?v=${README_V}" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;
