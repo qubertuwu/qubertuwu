@@ -19,6 +19,9 @@ const C = TOKENS.colors;
 // ---- geometry ----
 const W = 840;
 const H = 96;
+const PAD_TOP = 12; // transparent top padding inside the art: breathes below the hero banner
+const PAD_BOT = 10; // keeps the bottom rim and rounded corners inside the canvas
+const FH = H + PAD_TOP + PAD_BOT;
 const RX = 28;
 const PH = 44; // pill height
 const PR = PH / 2;
@@ -462,16 +465,16 @@ function buildFull(T, key) {
     const { pop } = animatedPill(T, s, i);
     return `<a href="${esc(s.href)}" target="_blank" rel="noopener" aria-label="${esc(s.alt)}">${pop}</a>`;
   }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="s-title s-desc">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${FH}" viewBox="0 0 ${W} ${FH}" role="img" aria-labelledby="s-title s-desc">
 <title id="s-title">Qbert — social links</title>
 <desc id="s-desc">Frozen glass social bar with Telegram, Telegram news channel and Discord.</desc>
 <defs>${defs(T, SOCIALS.map((s) => s.label), null, true)}<style><![CDATA[${css()}]]></style></defs>
-<g clip-path="url(#s-card)"><g class="q-anim q-scene">
+<g transform="translate(0 ${PAD_TOP})"><g clip-path="url(#s-card)"><g class="q-anim q-scene">
 ${bgMarkup(T)}
 ${links}
 ${glintMarkup()}
 ${rimMarkup(T)}
-</g></g>
+</g></g></g>
 </svg>`;
 }
 
@@ -480,14 +483,14 @@ function buildTile(T, tile) {
   const label = social ? social.alt : '';
   const w = tile.x1 - tile.x0;
   const idx = social ? SOCIALS.indexOf(social) : 0;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}" viewBox="${tile.x0} 0 ${w} ${H}"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'}>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${FH}" viewBox="${tile.x0} 0 ${w} ${FH}"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'}>
 <defs><clipPath id="s-tile">${tileClip(tile)}</clipPath>${defs(T, social ? [social.label] : [], social)}</defs>
-<g clip-path="url(#s-tile)">
+<g transform="translate(0 ${PAD_TOP})"><g clip-path="url(#s-tile)">
 ${bgMarkup(T)}
 ${social ? `<g class="q-anim q-pop" style="--d:${80 + idx * 110}ms"><g class="q-anim q-float" style="--fd:${(5.4 + idx * 0.7).toFixed(1)}s;--fl:${(-idx * 0.9).toFixed(1)}s">${pillSvg(T, social, idx)}</g></g>` : ''}
 ${glintMarkup()}
 ${rimMarkup(T)}
-</g>
+</g></g>
 </svg>`;
 }
 

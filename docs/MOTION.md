@@ -320,7 +320,7 @@ v7 typing cycle (12 s SMIL, 600 ms start, 4 850 ms / 30 chars) is unchanged; v8 
 
 ## Appendix — Socials strip v9 motion
 
-The socials bar has a three-layer entrance choreographed per pill, then stays quiet: a gentle float and two slow ambient passes. All motion is CSS transform/opacity only; no SMIL.
+The socials bar has a three-layer entrance choreographed per pill, then stays quiet: a gentle float and two slow ambient passes. All motion is CSS transform/opacity only; no SMIL. The SVG canvas is 840×118 (12 px transparent padding above + 840×96 art + 10 px below); the padding is static and only provides the gap under the hero and room for the bottom rim, so all timings below are unchanged.
 
 - **Scene fade:** `.q-scene` opacity 0 → 1 over 620 ms ease as the panel loads.
 - **Pill entrance:** outer `.q-pop` per pill, 760 ms `cubic-bezier(.34,1.56,.64,1)` both, delays 80 / 190 / 300 ms; keyframes rise from `opacity:0; translateY(16px) scale(.72)` to `opacity:1; translateY(0) scale(1)` (transform-box fill-box, origin center).
