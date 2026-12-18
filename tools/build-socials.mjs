@@ -198,10 +198,11 @@ const THEMES = {
     pillGloss2: 'rgba(242,251,255,.08)',
     pillTop: 'rgba(242,251,255,.55)',
     pillText: C['snow'],
-    iconTelegram: C.tgLight,
-    iconDiscord: C.discordLight,
-    iconShadow: 'rgba(6,11,24,.40)',
-    snowShade: 'rgba(165,228,255,.55)',
+    iconFill: C['snow'],
+    iconShadow: 'rgba(6,11,24,.55)',
+    iconStroke: 'rgba(6,11,24,.36)',
+    snowShade: 'rgba(165,228,255,.95)',
+    snowShadow: 'rgba(76,195,242,.42)',
     glint: 'rgba(242,251,255,.55)',
     rib1: 'rgba(34,211,238,.24)',
     rib2: 'rgba(165,228,255,.22)',
@@ -242,10 +243,11 @@ const THEMES = {
     pillGloss2: 'rgba(255,255,255,.32)',
     pillTop: 'rgba(255,255,255,.98)',
     pillText: C['night-900'],
-    iconTelegram: C.tg,
-    iconDiscord: C.discord,
-    iconShadow: 'rgba(18,28,51,.18)',
-    snowShade: 'rgba(76,195,242,.55)',
+    iconFill: C['snow'],
+    iconShadow: 'rgba(18,28,51,.30)',
+    iconStroke: 'rgba(18,28,51,.45)',
+    snowShade: 'rgba(76,195,242,.95)',
+    snowShadow: 'rgba(76,195,242,.50)',
     glint: 'rgba(255,255,255,.82)',
     rib1: 'rgba(76,195,242,.22)',
     rib2: 'rgba(255,255,255,.85)',
@@ -315,20 +317,14 @@ const ICON_DEFS = `<path id="sg-tg" d="${TG_PATH}"/><path id="sg-discord" d="${D
 function iconMarkup(T, name) {
   const tg = name === 'telegram' || name === 'channel';
   if (tg) {
-    return `<g transform="translate(-1.7 -3.55) scale(1.42)" opacity=".8"><use href="#sg-tg" fill="${T.iconShadow}"/></g><g transform="translate(-1.7 -3.9) scale(1.42)"><use href="#sg-tg" fill="${T.iconTelegram}"/></g>
-<g fill="${T.snowTop}" stroke="${T.snowShade}" stroke-width=".4" stroke-linejoin="round">
-<path d="M9.6 10.6C11.2 8.3 13.4 7.6 15.6 8.1C16.9 6.5 19.5 6.3 21.7 7.5C22.6 8.3 22.1 9.4 20.7 9.2C19.3 9 18.6 9.9 17.6 10.5C16.3 11.3 15 11.3 13.8 10.8C12.5 10.3 11.2 10.8 10 11.4C9.2 11.4 9.1 11.1 9.6 10.6Z"/>
-<circle cx="10.1" cy="12.7" r=".72"/><circle cx="18.4" cy="11.9" r=".58"/><circle cx="20.6" cy="10.7" r=".45"/>
-</g>`;
+    const cap = '<path d="M9.6 10.6C11.2 8.3 13.4 7.6 15.6 8.1C16.9 6.5 19.5 6.3 21.7 7.5C22.6 8.3 22.1 9.4 20.7 9.2C19.3 9 18.6 9.9 17.6 10.5C16.3 11.3 15 11.3 13.8 10.8C12.5 10.3 11.2 10.8 10 11.4C9.2 11.4 9.1 11.1 9.6 10.6Z"/><circle cx="10.1" cy="12.7" r=".78"/><circle cx="18.4" cy="11.9" r=".62"/><circle cx="20.6" cy="10.7" r=".5"/>';
+    return `<g transform="translate(-0.8 -1.9) scale(1.42)" opacity=".78"><use href="#sg-tg" fill="${T.iconShadow}"/></g><g transform="translate(-1.7 -3.9) scale(1.42)"><use href="#sg-tg" fill="${T.iconFill}" stroke="${T.iconStroke}" stroke-width=".5" paint-order="stroke fill"/></g>
+<g transform="translate(0 .8)" fill="${T.snowShadow}">${cap}</g><g fill="${T.snowTop}" stroke="${T.snowShade}" stroke-width=".5" stroke-linejoin="round">${cap}</g>`;
   }
-  return `<g transform="translate(1.76 2.12) scale(1.02)" opacity=".8"><use href="#sg-discord" fill="${T.iconShadow}"/></g><g transform="translate(1.76 1.76) scale(1.02)"><use href="#sg-discord" fill="${T.iconDiscord}"/></g>
-<g fill="${T.snowTop}" stroke="${T.snowShade}" stroke-width=".4" stroke-linejoin="round">
-<path d="M9.5 6.8C10.5 4.5 12.6 3.9 14.2 4.4C15.7 3.5 17.9 3.9 18.9 5.7C19.5 6.8 18.5 7.4 17.4 6.9C16.4 6.4 15.7 6.8 14.8 7.1C13.7 7.4 12.9 7 12 7.3C11.2 7.7 10 7.6 9.5 6.8Z"/>
-<circle cx="7.1" cy="7.6" r=".72"/><circle cx="21.1" cy="7.9" r=".65"/><circle cx="20.7" cy="15.5" r=".5"/>
-</g>`;
+  const cap = '<path d="M9.5 6.8C10.5 4.5 12.6 3.9 14.2 4.4C15.7 3.5 17.9 3.9 18.9 5.7C19.5 6.8 18.5 7.4 17.4 6.9C16.4 6.4 15.7 6.8 14.8 7.1C13.7 7.4 12.9 7 12 7.3C11.2 7.7 10 7.6 9.5 6.8Z"/><circle cx="7.1" cy="7.6" r=".78"/><circle cx="21.1" cy="7.9" r=".7"/><circle cx="20.7" cy="15.5" r=".55"/>';
+  return `<g transform="translate(2.76 3.66) scale(1.02)" opacity=".78"><use href="#sg-discord" fill="${T.iconShadow}"/></g><g transform="translate(1.76 1.76) scale(1.02)"><use href="#sg-discord" fill="${T.iconFill}" stroke="${T.iconStroke}" stroke-width=".5" paint-order="stroke fill"/></g>
+<g transform="translate(0 .8)" fill="${T.snowShadow}">${cap}</g><g fill="${T.snowTop}" stroke="${T.snowShade}" stroke-width=".5" stroke-linejoin="round">${cap}</g>`;
 }
-
-// ---- defs ----
 function defs(T, keys, social = null, withPills = false) {
   const pillDefs = (withPills || social)
     ? `<linearGradient id="s-pill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.pillFillA}"/><stop offset="1" stop-color="${T.pillFillB}"/></linearGradient><linearGradient id="s-prim" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="${T.pillRimA}"/><stop offset=".55" stop-color="${T.pillRimA}" stop-opacity=".32"/><stop offset="1" stop-color="${T.pillRimB}"/></linearGradient><linearGradient id="s-ptop" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.pillTop}" stop-opacity="0"/><stop offset=".5" stop-color="${T.pillTop}"/><stop offset="1" stop-color="${T.pillTop}" stop-opacity="0"/></linearGradient>${ICON_DEFS}`
@@ -372,14 +368,14 @@ function snowFallMarkup(T) {
 }
 
 function snowLipMarkup(T) {
-  const d = 'M0 93.2C28 91.6 54 94.4 84 93.4C108 92.6 130 91.2 156 92.8C214 95 252 91.4 300 92.6C351 93.8 390 91.8 432 92.4C486 93.2 520 95.2 566 93.2C612 91.2 650 91.6 704 93.4C746 94.8 790 92.2 840 93.8V96H0Z';
-  const dots = [[92, 92.4, 1.0], [238, 91.6, .85], [470, 92.2, 1.05], [664, 92.1, .8], [748, 93.2, .9]]
-    .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${T.snowTop}" opacity=".8"/>`)
+  const edge = 'M0 90.4C26 89.4 44 91 70 90.5C98 89.9 118 88.6 146 89.4C170 90.1 190 85.2 245 85.2C296 85.2 310 90.6 344 89.9C372 89.3 392 89.8 414 88C424 87 430 84.6 446 84.8C464 85 474 88.6 496 89.6C516 90.5 536 89.6 558 88.4C572 87.6 594 85.6 618 85.6C642 85.6 654 90 684 89.8C712 89.6 734 90.6 766 89.7C792 88.9 818 89.6 840 90';
+  const d = `${edge}V96H0Z`;
+  const dots = [[82, 89.4, 1.05], [168, 88.8, .95], [214, 87.1, .8], [292, 87, .85], [370, 89, .95], [462, 87.9, .8], [532, 88.8, .95], [584, 87.4, .8], [666, 89, .9], [744, 89.2, .95], [806, 89.2, .8]]
+    .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${T.snowTop}" opacity=".86"/>`)
     .join('');
-  return `<g><path d="${d}" fill="url(#s-snow)" opacity=".92"/><path d="${d.replace(/V96H0Z$/, '')}" fill="none" stroke="${T.snowEdge}" stroke-width=".7" opacity=".6"/>${dots}</g>`;
+  return `<g><path d="${d}" fill="url(#s-snow)" opacity=".96"/><path d="${edge}" fill="none" stroke="${T.snowEdge}" stroke-width=".85" opacity=".7"/>${dots}</g>`;
 }
 
-// ---- background ----
 function bgMarkup(T) {
   const ferns = [
     [1, 50, 4, 42, 11, 1.2],
@@ -542,7 +538,7 @@ ${rimMarkup(T)}
 </svg>`;
 }
 
-const README_V = '3';
+const README_V = '4';
 
 function readmeImg(name, pct, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light.svg?v=${README_V}"><img src="assets/${name}-dark.svg?v=${README_V}" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;
