@@ -4,5 +4,3 @@
 
 ---
 
-Work in progress. Design docs: [`docs/DESIGN.md`](docs/DESIGN.md) · [`docs/MOTION.md`](docs/MOTION.md) · [`docs/CONTENT.md`](docs/CONTENT.md).
-Banner text is shaped from **Golos Text** (OFL) outlines — see [`assets/fonts/`](assets/fonts/) and [`tools/shape-texts.py`](tools/shape-texts.py).
