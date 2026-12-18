@@ -299,3 +299,19 @@ v6 timeline (12 s SMIL cycle, 600 ms start, 4 850 ms over 30 chars) and all v6 a
 - **Name glint (`q-name-glint`):** 11 s linear infinite, clipped to the `Qbert` outlines: 0% x = 0 opacity 0 → 6% opacity .9 → 32% x = NAME_W + 180 px opacity .9 → 38–100% parked at NAME_W + 180 px, opacity 0. Same timing family as the v6 name-plate sweep, now sweeping the glass glyphs themselves.
 - **Node count (full hero):** 53 CSS + 3 SMIL = 56 (limit 60) — v6's 48 CSS + 3 SMIL plus 6 orbs and 1 glint. Card crop: 46 CSS + 3 SMIL = 49. Orbs and glint live in the card region, so the README card animates them; strip tiles stay static stills of the rest pose.
 - **Reduced motion:** `@media (prefers-reduced-motion: reduce)` still disables every CSS animation — orbs rest at their base coordinates (all six logos and the NixOS snowflake visible), glint stays at opacity 0, typing shows the full tagline with the end cursor. Verified in Chromium: 0 active CSS animations in dark and light, direct SVG and README mock; 8/8 README anchors hit, no wrapping at 846 / 823 / 640 / 390 / 358 px.
+
+---
+
+## Appendix — Banner v8 motion
+
+v7 typing cycle (12 s SMIL, 600 ms start, 4 850 ms / 30 chars) is unchanged; v8 re-choreographs the entrance, makes the orbs wander, and adds the New Year pulse.
+
+- **Entrance:** `.q-scene` wrapper fades/zooms 1.035 → 1 over 1000 ms `cubic-bezier(.05,.7,.1,1)`. Content `.q-enter` rises 18 px + fades over 800 ms with the same ease; `.q-pop` scales .6 → 1 over 600 ms `cubic-bezier(.34,1.56,.64,1)` (`transform-box: fill-box`, centre origin). Stagger: name plate 120 ms, role 220, typed block 280, NixOS 380, snowman 460, avatar 540, orbs 620, CTAs 660 / 720, chips 800 + 35 ms each. All `both`, so nothing flashes before its turn.
+- **Wandering orbs:** each `.q-orb` uses a closed 5-stop keyframe loop (0 / 20 / 40 / 60 / 80 / 100 %) over its own `--x1..4`, `--y1..4` waypoints, `ease-in-out`, infinite, negative delay. Durations 27 / 32 / 30 / 25 / 29 / 26 s for C# / Rust / NixOS / C++ / Python / Java; waypoint radii 18–34 px. One animated node per orb (6); the shadow moves with the group.
+- **Garland:** two `.q-garland` groups pulse opacity .45 → 1 over 1.9 s alternate; the second starts at −.95 s, so neighbouring bulbs breathe out of phase. Wire, sockets and beads are static.
+- **Plate glint:** `q-plate-glint` 12 s linear, clipped to the plate: 0 → 6 % opacity, 32 % at `NAME_W + 180 px`, then parked and transparent. The old glyph-level glint was retired — the plate now carries the highlight.
+- **Dock glint:** `q-tray-glint` 10 s linear, 2.4 s delay, clipped to the tray rounded rect, a 150 px slanted band at opacity .3.
+- **Snowman:** inner `.q-pop` at 460 ms; outer `.q-snowman` holds 1.2 s, then bobs ±3 px and sways −1.4° over 6.5 s ease-in-out alternate.
+- **Background:** `.q-ribbon` drifts ±18 px / 28 s alternate; `.q-bokeh-a` / `.q-bokeh-b` counter-drift (18,−22) / (−20,16) over 19 / 26 s; `.q-beam` crosses −150 → 900 px with a 3–17 % opacity window every 15 s; aurora, snow, twinkles, halo and avatar float keep v7 timings (snow reduced to 9 flakes: 4 far / 3 mid / 2 near).
+- **Typing:** `buildTyping()` now computes per-character clip widths from glyph ink bounds, so a character never leaks a sliver of the next; spaces move the cursor with no ink change. Same keyTimes, cursor path and 12 s loop. Static fallback unchanged.
+- **Node count:** full hero 56 CSS + 3 SMIL = **59** (limit 60): scene 1, aurora 1, ribbon 1, bokeh 2, beam 1, snow 16, twinkles 3, name/role/typed/NixOS 4, plate glint 1, garland 2, avatar 3, orb wrapper 1 + orbs 6, controls 7, tray glint 1, top sweep 2, snowman 2, typed fade + cursor blink 2. Card 51 (same minus 7 dock controls and the tray glint). Reduced motion: 0 CSS animations, static tagline + end cursor, all orbs/plate/hat/garland/snowman at rest.
