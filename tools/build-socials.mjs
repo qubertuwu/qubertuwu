@@ -376,15 +376,15 @@ ${glyphDefsFor(keys)}`;
 // ---- snow ----
 function snowFallMarkup(T) {
   const layers = [
-    ['a', [[158, 18, 1.7, .78], [430, 62, 2.0, .85], [712, 30, 1.6, .75]]],
-    ['b', [[292, 48, 2.1, .7], [566, 16, 1.8, .75], [790, 66, 2.0, .7]]],
+    ['a', .92, [[34, 12, 1.1], [118, 58, 1.4], [186, 31, .9], [264, 78, 1.3], [338, 17, 1.0], [412, 52, 1.5], [498, 24, .95], [586, 70, 1.2], [672, 38, 1.3], [748, 14, 1.0], [812, 62, 1.1]]],
+    ['b', .78, [[68, 44, 1.7], [152, 84, 1.5], [226, 22, 1.9], [306, 65, 1.4], [382, 88, 1.6], [456, 36, 1.8], [542, 76, 1.5], [624, 18, 1.7], [708, 56, 1.9], [778, 84, 1.5]]],
+    ['c', .55, [[52, 74, 2.4], [138, 20, 2.0], [248, 48, 2.6], [322, 8, 2.1], [438, 66, 2.3], [518, 40, 2.7], [604, 86, 2.0], [694, 30, 2.4], [764, 68, 2.2], [826, 22, 2.5]]],
   ];
   return layers
-    .map(([name, flakes]) => {
-      const circles = flakes
-        .flatMap(([x, y, r, o]) => [y, y + H].map((yy) => `<circle cx="${x}" cy="${fnum(yy, 1)}" r="${r}" fill="${T.flake}" opacity="${o}"/>`))
-        .join('');
-      return `<g class="q-anim q-snow q-snow-${name}">${circles}</g>`;
+    .map(([name, op, flakes]) => {
+      const id = `s-flake-${name}`;
+      const circles = flakes.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+      return `<g class="q-anim q-snow q-snow-${name}" fill="${T.flake}" opacity="${op}"><g id="${id}">${circles}</g><use href="#${id}" y="${H}"/></g>`;
     })
     .join('');
 }
@@ -395,7 +395,7 @@ function snowLipMarkup(T) {
   const dots = [[82, 89.4, 1.05], [168, 88.8, .95], [214, 87.1, .8], [292, 87, .85], [370, 89, .95], [462, 87.9, .8], [532, 88.8, .95], [584, 87.4, .8], [666, 89, .9], [744, 89.2, .95], [806, 89.2, .8]]
     .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${T.snowTop}" opacity=".86"/>`)
     .join('');
-  return `<g><path d="${d}" fill="url(#s-snow)" opacity=".96"/><path d="${edge}" fill="none" stroke="${T.snowEdge}" stroke-width=".85" opacity=".7"/>${dots}</g>`;
+  return `<g class="q-anim q-driftgrow"><path d="${d}" fill="url(#s-snow)" opacity=".96"/><path d="${edge}" fill="none" stroke="${T.snowEdge}" stroke-width=".85" opacity=".7"/><g class="q-driftdots">${dots}</g></g>`;
 }
 
 function bgMarkup(T) {
@@ -502,8 +502,11 @@ const css = () => `
 .q-rib2{animation:q-rib2 17s ease-in-out infinite alternate}
 .q-prism{animation:q-prism 19s ease-in-out infinite alternate}
 .q-beam{animation:q-beam 9s linear infinite}
-.q-snow-a{animation:q-snow-a 9s linear infinite}
-.q-snow-b{animation:q-snow-b 14s linear infinite}
+.q-snow-a{animation:q-snow-a 8.5s linear infinite}
+.q-snow-b{animation:q-snow-b 13s linear infinite}
+.q-snow-c{animation:q-snow-a 20s linear infinite}
+.q-driftgrow{animation:q-driftgrow 9s cubic-bezier(.22,.75,.28,1) .25s both;transform-box:fill-box;transform-origin:center bottom}
+.q-driftdots{animation:q-driftdots 9s ease both}
 .q-iconbob{animation:q-iconbob var(--wd,3.1s) ease-in-out var(--wl,0s) infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes q-scenein{from{opacity:0}to{opacity:1}}
 @keyframes q-bgin{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
@@ -513,6 +516,8 @@ const css = () => `
 @keyframes q-beam{0%{transform:translateX(-80px);opacity:0}10%{opacity:.95}55%{transform:translateX(980px);opacity:.95}70%,100%{transform:translateX(1050px);opacity:0}}
 @keyframes q-snow-a{0%{transform:translate(0,-96px)}50%{transform:translate(4px,-48px)}100%{transform:translate(0,0)}}
 @keyframes q-snow-b{0%{transform:translate(0,-96px)}50%{transform:translate(-4px,-48px)}100%{transform:translate(0,0)}}
+@keyframes q-driftgrow{0%{transform:scaleY(0);opacity:.5}10%{opacity:1}100%{transform:scaleY(1)}}
+@keyframes q-driftdots{0%,45%{opacity:0}85%,100%{opacity:1}}
 @keyframes q-iconbob{from{transform:translateY(-1.6px) rotate(-7deg)}to{transform:translateY(1.6px) rotate(7deg)}}
 @keyframes q-pop{from{opacity:0;transform:translateY(16px) scale(.72)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes q-medin{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:scale(1)}}
@@ -561,7 +566,7 @@ ${rimMarkup(T)}
 </svg>`;
 }
 
-const README_V = '6';
+const README_V = '7';
 
 function readmeImg(name, pct, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light.svg?v=${README_V}"><img src="assets/${name}-dark.svg?v=${README_V}" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;
