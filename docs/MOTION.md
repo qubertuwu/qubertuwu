@@ -315,3 +315,16 @@ v7 typing cycle (12 s SMIL, 600 ms start, 4 850 ms / 30 chars) is unchanged; v8 
 - **Background:** `.q-ribbon` drifts ±18 px / 28 s alternate; `.q-bokeh-a` / `.q-bokeh-b` counter-drift (18,−22) / (−20,16) over 19 / 26 s; `.q-beam` crosses −150 → 900 px with a 3–17 % opacity window every 15 s; aurora, snow, twinkles, halo and avatar float keep v7 timings (snow reduced to 9 flakes: 4 far / 3 mid / 2 near).
 - **Typing:** `buildTyping()` now computes per-character clip widths from glyph ink bounds, so a character never leaks a sliver of the next; spaces move the cursor with no ink change. Same keyTimes, cursor path and 12 s loop. Static fallback unchanged.
 - **Node count:** full hero 56 CSS + 3 SMIL = **59** (limit 60): scene 1, aurora 1, ribbon 1, bokeh 2, beam 1, snow 16, twinkles 3, name/role/typed/NixOS 4, plate glint 1, garland 2, avatar 3, orb wrapper 1 + orbs 6, controls 7, tray glint 1, top sweep 2, snowman 2, typed fade + cursor blink 2. Card 51 (same minus 7 dock controls and the tray glint). Reduced motion: 0 CSS animations, static tagline + end cursor, all orbs/plate/hat/garland/snowman at rest.
+
+---
+
+## Appendix — Socials strip v9 motion
+
+The socials bar stays quiet: one entrance, a gentle float and two slow ambient passes. All motion is CSS transform/opacity only; no SMIL.
+
+- **Scene fade:** `.q-scene` opacity 0 → 1 over 750 ms eases the whole panel in when the SVG loads.
+- **Pill entrance + float:** each pill has an outer `.q-pop` (scale .6 → 1 over 600 ms `cubic-bezier(.34,1.56,.64,1)`, delays 140 / 220 / 300 ms) and an inner `.q-float` (±2.2 px vertical bob, alternate infinite; durations 5.4 / 6.1 / 6.8 s, negative delays 0 / −.9 / −1.8 s so the three never bounce in sync). Transform-box fill-box keeps the spring centred on each pill.
+- **Panel glint:** `.q-pglint` is a slanted 122 px band filled with `s-glint`, swept 0 → 980 px across the panel every 13 s linear; opacity 0 until 7 %, full through 27 %, parked and transparent from 33 % to 100 %.
+- **Ambient:** `.q-drift` moves the bokeh field `(12, −7) px` over 24 s ease-in-out alternate; two `.q-twinkle` sparkles fade opacity .15 → .9 over 4.8 s and 5.6 s (second delayed −2 s). Ferns, stars, dust and rim highlights are static.
+- **Reduced motion:** the `prefers-reduced-motion: reduce` rule disables every `q-*` animation, leaving all three pills, labels and icons in their final layout; verified 0 running animations in both themes (direct SVG and README mock). `prefers-reduced-transparency` rule is kept for parity with the banner.
+- **Node count:** 11 animated nodes in `socials-{dark,light}.svg`: scene 1, three outer pop + three inner float = 6, glint 1, drift 1, twinkles 2 (≤ 20 per widget). Each pill tile carries only its own pop (1) + float (1), drift (1) and two twinkles = 6.

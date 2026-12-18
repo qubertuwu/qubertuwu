@@ -1,0 +1,25 @@
+{
+  "socials": [
+    {
+      "id": "telegram",
+      "label": "socialTelegram",
+      "icon": "telegram",
+      "href": "https://t.me/",
+      "alt": "Qbert on Telegram"
+    },
+    {
+      "id": "channel",
+      "label": "socialChannel",
+      "icon": "channel",
+      "href": "https://t.me/",
+      "alt": "Qbert news channel on Telegram"
+    },
+    {
+      "id": "discord",
+      "label": "socialDiscord",
+      "icon": "discord",
+      "href": "https://discord.com/",
+      "alt": "Qbert on Discord (placeholder)"
+    }
+  ]
+}

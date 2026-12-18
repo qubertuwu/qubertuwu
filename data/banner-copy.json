@@ -46,5 +46,17 @@
   "chipJava": {
     "font": "golos",
     "text": "Java"
+  },
+  "socialTelegram": {
+    "font": "golos",
+    "text": "Telegram"
+  },
+  "socialChannel": {
+    "font": "golos",
+    "text": "Channel"
+  },
+  "socialDiscord": {
+    "font": "golos",
+    "text": "Discord"
   }
 }
