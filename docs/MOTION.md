@@ -320,11 +320,14 @@ v7 typing cycle (12 s SMIL, 600 ms start, 4 850 ms / 30 chars) is unchanged; v8 
 
 ## Appendix — Socials strip v9 motion
 
-The socials bar stays quiet: one entrance, a gentle float and two slow ambient passes. All motion is CSS transform/opacity only; no SMIL.
+The socials bar has a three-layer entrance choreographed per pill, then stays quiet: a gentle float and two slow ambient passes. All motion is CSS transform/opacity only; no SMIL.
 
-- **Scene fade:** `.q-scene` opacity 0 → 1 over 750 ms eases the whole panel in when the SVG loads.
-- **Pill entrance + float:** each pill has an outer `.q-pop` (scale .6 → 1 over 600 ms `cubic-bezier(.34,1.56,.64,1)`, delays 140 / 220 / 300 ms) and an inner `.q-float` (±2.2 px vertical bob, alternate infinite; durations 5.4 / 6.1 / 6.8 s, negative delays 0 / −.9 / −1.8 s so the three never bounce in sync). Transform-box fill-box keeps the spring centred on each pill.
-- **Panel glint:** `.q-pglint` is a slanted 122 px band filled with `s-glint`, swept 0 → 980 px across the panel every 13 s linear; opacity 0 until 7 %, full through 27 %, parked and transparent from 33 % to 100 %.
-- **Ambient:** `.q-drift` moves the bokeh field `(12, −7) px` over 24 s ease-in-out alternate; two `.q-twinkle` sparkles fade opacity .15 → .9 over 4.8 s and 5.6 s (second delayed −2 s). Ferns, stars, dust and rim highlights are static.
-- **Reduced motion:** the `prefers-reduced-motion: reduce` rule disables every `q-*` animation, leaving all three pills, labels and icons in their final layout; verified 0 running animations in both themes (direct SVG and README mock). `prefers-reduced-transparency` rule is kept for parity with the banner.
-- **Node count:** 11 animated nodes in `socials-{dark,light}.svg`: scene 1, three outer pop + three inner float = 6, glint 1, drift 1, twinkles 2 (≤ 20 per widget). Each pill tile carries only its own pop (1) + float (1), drift (1) and two twinkles = 6.
+- **Scene fade:** `.q-scene` opacity 0 → 1 over 620 ms ease as the panel loads.
+- **Pill entrance:** outer `.q-pop` per pill, 760 ms `cubic-bezier(.34,1.56,.64,1)` both, delays 80 / 190 / 300 ms; keyframes rise from `opacity:0; translateY(16px) scale(.72)` to `opacity:1; translateY(0) scale(1)` (transform-box fill-box, origin center).
+- **Medallion entrance:** `.q-medin` inside each pill, 640 ms spring, delays 260 / 370 / 480 ms; from `opacity:0; scale(.25) rotate(-24deg)` to full size and 0°. Wraps the tinted circle, rims, glint and icon so the logo springs out of the glass bead.
+- **Label entrance:** `.q-labelin`, 560 ms `cubic-bezier(.05,.7,.1,1)` both, delays 340 / 450 / 560 ms; slides 8 px in from the left while fading up.
+- **Float:** inner `.q-float` (±2.2 px vertical bob, alternate infinite; durations 5.4 / 6.1 / 6.8 s, negative delays 0 / −.9 / −1.8 s so the pills never bounce in sync).
+- **Panel glint:** `.q-pglint` 122 px slanted band filled with `s-glint`, 13 s linear infinite; opacity 0 until 4 %, full through 18 % as it sweeps 0 → 1080 px (starts right after the pills arrive), parked and transparent from 24 % to 100 %.
+- **Ambient:** `.q-drift` moves the bokeh field `(12, −7) px` over 24 s ease-in-out alternate; two `.q-twinkle` sparkles fade opacity .15 → .9 over 4.8 s and 5.6 s (second delayed −2 s). Ferns, stars, dust and rim highlights are static; sheen ellipses are static.
+- **Reduced motion:** the `prefers-reduced-motion: reduce` rule disables every `q-*` animation, leaving all pills, medallions and labels in their final layout; verified 0 running animations in full SVGs and README mock. `prefers-reduced-transparency` rule kept for parity with the banner.
+- **Node count:** 17 animated nodes in `socials-{dark,light}.svg` — scene 1, per pill pop + medallion + label + float (4 × 3 = 12), glint 1, drift 1, twinkles 2 (≤ 20 per widget). Each pill tile carries its own pop + medallion + label + float (4) + drift 1 + two twinkles = 8.

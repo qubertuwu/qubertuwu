@@ -336,6 +336,7 @@ function defs(T, keys, social = null, withPills = false) {
 <linearGradient id="s-left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.side}"/><stop offset="1" stop-color="${T.side}" stop-opacity="0"/></linearGradient>
 <linearGradient id="s-right" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${T.side}"/><stop offset="1" stop-color="${T.side}" stop-opacity="0"/></linearGradient>
 <linearGradient id="s-gloss" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.gloss}"/><stop offset=".65" stop-color="${T.gloss}" stop-opacity="0"/></linearGradient>
+<linearGradient id="s-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.gloss}" stop-opacity="0"/><stop offset=".5" stop-color="${T.gloss}"/><stop offset="1" stop-color="${T.gloss}" stop-opacity="0"/></linearGradient>
 <linearGradient id="s-glint" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.glint}" stop-opacity="0"/><stop offset=".5" stop-color="${T.glint}"/><stop offset="1" stop-color="${T.glint}" stop-opacity="0"/></linearGradient>
 <radialGradient id="s-bokeh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.bokeh}"/><stop offset="1" stop-color="${T.bokeh}" stop-opacity="0"/></radialGradient>
 ${pillDefs}
@@ -377,9 +378,8 @@ function bgMarkup(T) {
 <rect width="${W}" height="18" fill="url(#s-top)"/>
 <rect x="0" y="0" width="86" height="${H}" fill="url(#s-left)"/>
 <rect x="${W - 86}" y="0" width="86" height="${H}" fill="url(#s-right)"/>
-<path d="M-40 ${H}L220 -16H310L50 ${H}Z" fill="${T.gloss}" opacity=".7"/>
-<path d="M${W - 330} ${H}L${W - 70} -16H${W + 20}L${W - 240} ${H}Z" fill="${T.gloss}" opacity=".5"/>
-<path d="M${W / 2 - 95} ${H}L${W / 2 + 165} -16H${W / 2 + 235}L${W / 2 - 25} ${H}Z" fill="${T.gloss}" opacity=".35"/>
+<ellipse cx="168" cy="22" rx="215" ry="33" fill="url(#s-sheen)" opacity=".55" transform="rotate(-5 168 22)"/>
+<ellipse cx="690" cy="76" rx="185" ry="29" fill="url(#s-sheen)" opacity=".4" transform="rotate(-5 690 76)"/>
 <g class="q-anim q-drift">${[[142, 62, 15], [92, 26, 9], [704, 28, 11], [762, 66, 16], [186, 84, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#s-bokeh)"/>`).join('')}</g>
 ${ferns.map(([x, y, a, len, seed, w]) => fernSvg(fern(x, y, a, len, seed), T.fern, w)).join('')}
 <path d="${speckPath}" fill="none" stroke="${T.speck}" stroke-width=".8" stroke-linecap="round" opacity=".38"/>
@@ -398,7 +398,7 @@ function glintMarkup() {
   return `<g class="q-anim q-pglint" opacity="0"><path d="M-206 -4H-84L-130 ${H + 4}H-252Z" fill="url(#s-glint)" opacity=".22"/></g>`;
 }
 
-function pillSvg(T, s) {
+function pillSvg(T, s, i) {
   const { x, w } = s;
   const cx = x + PAD_L + MED / 2;
   const cy = PILL_Y + PH / 2;
@@ -416,35 +416,41 @@ function pillSvg(T, s) {
 <rect x="${x + 0.75}" y="${PILL_Y + 0.75}" width="${w - 1.5}" height="${PH - 1.5}" rx="${PR - 0.75}" fill="none" stroke="url(#s-prim)" stroke-width="1.3"/>
 <rect x="${x + 2.8}" y="${PILL_Y + 2.8}" width="${w - 5.6}" height="${PH - 5.6}" rx="${PR - 2.8}" fill="none" stroke="${T.pillInner}" stroke-width=".9"/>
 <path d="M${x + 18} ${PILL_Y + 2.6}H${x + w - 18}" fill="none" stroke="url(#s-ptop)" stroke-width="1.4" opacity=".9"/>
+<g class="q-anim q-medin" style="--d:${260 + i * 110}ms">
 <circle cx="${cx}" cy="${cy}" r="${MED / 2}" fill="url(#s-med-${s.icon})"/>
 <circle cx="${cx}" cy="${cy}" r="${MED / 2 - 0.65}" fill="none" stroke="${T.medRim}" stroke-width="1.2"/>
 <circle cx="${cx}" cy="${cy}" r="${MED / 2 - 3.2}" fill="none" stroke="${T.medInner}" stroke-width=".8"/>
 <ellipse cx="${cx - 5}" cy="${cy - 6.5}" rx="7.5" ry="4" transform="rotate(-24 ${cx - 5} ${cy - 6.5})" fill="url(#s-mshine)" opacity=".5"/>
 <g transform="translate(${cx} ${cy}) translate(-12 -12)">${iconMarkup(T, s.icon)}</g>
-<g transform="translate(${fnum(lx, 2)} ${fnum(PILL_Y + BASE, 2)}) scale(${LABEL_SIZE})" fill="${T.pillText}">${textUses(s.label, LABEL_SIZE, LABEL_TRACK)}</g>
+</g>
+<g class="q-anim q-labelin" style="--d:${340 + i * 110}ms"><g transform="translate(${fnum(lx, 2)} ${fnum(PILL_Y + BASE, 2)}) scale(${LABEL_SIZE})" fill="${T.pillText}">${textUses(s.label, LABEL_SIZE, LABEL_TRACK)}</g></g>
 </g>`;
 }
 
 function animatedPill(T, s, i) {
-  const inner = `<g class="q-anim q-float" style="--fd:${(5.4 + i * 0.7).toFixed(1)}s;--fl:${(-i * 0.9).toFixed(1)}s">${pillSvg(T, s)}</g>`;
-  const pop = `<g class="q-anim q-pop" style="--d:${140 + i * 80}ms">${inner}</g>`;
+  const inner = `<g class="q-anim q-float" style="--fd:${(5.4 + i * 0.7).toFixed(1)}s;--fl:${(-i * 0.9).toFixed(1)}s">${pillSvg(T, s, i)}</g>`;
+  const pop = `<g class="q-anim q-pop" style="--d:${80 + i * 110}ms">${inner}</g>`;
   return { pop, inner };
 }
 
 // ---- SVG builders ----
 const css = () => `
-.q-scene{animation:q-scenein 750ms ease both}
-.q-pop{animation:q-pop 600ms cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
+.q-scene{animation:q-scenein 620ms ease both}
+.q-pop{animation:q-pop 760ms cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
+.q-medin{animation:q-medin 640ms cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
+.q-labelin{animation:q-labelin 560ms cubic-bezier(.05,.7,.1,1) both;animation-delay:var(--d,0ms)}
 .q-float{animation:q-float var(--fd,5.6s) ease-in-out var(--fl,0s) infinite alternate}
 .q-drift{animation:q-drift var(--bd,24s) ease-in-out infinite alternate}
 .q-twinkle{animation:q-twinkle var(--td,5s) ease-in-out var(--dl,0s) infinite alternate}
 .q-pglint{animation:q-pglint 13s linear infinite}
 @keyframes q-scenein{from{opacity:0}to{opacity:1}}
-@keyframes q-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes q-pop{from{opacity:0;transform:translateY(16px) scale(.72)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes q-medin{from{opacity:0;transform:scale(.25) rotate(-24deg)}to{opacity:1;transform:scale(1) rotate(0deg)}}
+@keyframes q-labelin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
 @keyframes q-float{from{transform:translateY(-2.2px)}to{transform:translateY(2.2px)}}
 @keyframes q-drift{from{transform:translate(0,0)}to{transform:translate(12px,-7px)}}
 @keyframes q-twinkle{from{opacity:.15}to{opacity:.9}}
-@keyframes q-pglint{0%{transform:translateX(0);opacity:0}7%{opacity:1}27%{transform:translateX(980px);opacity:1}33%,100%{transform:translateX(980px);opacity:0}}
+@keyframes q-pglint{0%{transform:translateX(0);opacity:0}4%{opacity:1}18%{transform:translateX(1080px);opacity:1}24%,100%{transform:translateX(1080px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}
 @media (prefers-reduced-transparency:reduce){.q-glass{fill-opacity:1}}
 `;
@@ -471,11 +477,12 @@ function buildTile(T, tile) {
   const social = tile.kind === 'social' ? tile.social : null;
   const label = social ? social.alt : '';
   const w = tile.x1 - tile.x0;
+  const idx = social ? SOCIALS.indexOf(social) : 0;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}" viewBox="${tile.x0} 0 ${w} ${H}"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'}>
 <defs><clipPath id="s-tile">${tileClip(tile)}</clipPath>${defs(T, social ? [social.label] : [], social)}</defs>
 <g clip-path="url(#s-tile)">
 ${bgMarkup(T)}
-${social ? `<g class="q-anim q-pop" style="--d:${140 + SOCIALS.indexOf(social) * 80}ms"><g class="q-anim q-float" style="--fd:${(5.4 + SOCIALS.indexOf(social) * 0.7).toFixed(1)}s;--fl:${(-SOCIALS.indexOf(social) * 0.9).toFixed(1)}s">${pillSvg(T, social)}</g></g>` : ''}
+${social ? `<g class="q-anim q-pop" style="--d:${80 + idx * 110}ms"><g class="q-anim q-float" style="--fd:${(5.4 + idx * 0.7).toFixed(1)}s;--fl:${(-idx * 0.9).toFixed(1)}s">${pillSvg(T, social, idx)}</g></g>` : ''}
 ${glintMarkup()}
 ${rimMarkup(T)}
 </g>
@@ -494,7 +501,7 @@ function buildReadme() {
       ? `<a href="${esc(tile.social.href)}" target="_blank" rel="noopener">${img}</a>`
       : img;
   }).join('');
-  return `<div align="center">\n<br>${tiles}\n</div>`;
+  return `<div align="center">\n${tiles}\n</div>`;
 }
 
 // ---- write assets ----
