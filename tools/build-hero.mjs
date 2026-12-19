@@ -299,6 +299,9 @@ const THEMES = {
     frostTopA: 'rgba(242,251,255,.18)',
     frostBotA: 'rgba(76,195,242,.20)',
     frostSideA: 'rgba(165,228,255,.10)',
+    freezeVeil: 'rgba(165,228,255,.12)',
+    freezeRim: 'rgba(215,243,255,.42)',
+    freezeEdge: 'rgba(165,228,255,.28)',
     snowCapA: 'rgba(242,251,255,.94)',
     snowCapB: 'rgba(242,251,255,.58)',
     snowCapEdge: 'rgba(165,228,255,.50)',
@@ -439,6 +442,9 @@ const THEMES = {
     frostTopA: 'rgba(255,255,255,.70)',
     frostBotA: 'rgba(76,195,242,.18)',
     frostSideA: 'rgba(255,255,255,.52)',
+    freezeVeil: 'rgba(255,255,255,.22)',
+    freezeRim: 'rgba(255,255,255,.72)',
+    freezeEdge: 'rgba(76,195,242,.22)',
     snowCapA: 'rgba(255,255,255,.98)',
     snowCapB: 'rgba(255,255,255,.72)',
     snowCapEdge: 'rgba(76,195,242,.45)',
@@ -833,8 +839,8 @@ ${blinkKeyframes('q-blink')}
 .q-type-static{display:none}
 ${controlCss()}
 
-.q-freeze{animation:q-freeze 9s ${EASE} 1100ms infinite alternate both;transform-box:fill-box;transform-origin:center}
-@keyframes q-freeze{0%{opacity:0;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+.q-freeze{animation:q-freeze 12s ease-in-out 300ms infinite both;transform-box:fill-box;transform-origin:center}
+@keyframes q-freeze{0%{opacity:.08;transform:scale(1.1)}22%{opacity:1;transform:scale(1)}74%{opacity:1;transform:scale(1)}100%{opacity:.08;transform:scale(1.03)}}
 
 @media (prefers-reduced-motion:reduce){
   .q-anim,[class^="q-"],[class*=" q-"]{animation:none !important}
@@ -904,30 +910,33 @@ function frostLayers(T) {
   const add = (x0, x1, y0, y1, svg) => layers.push({ x0, x1, y0, y1, svg });
   // corner + edge ferns growing inward from the pane corners
   const ferns = [
-    { x: 5, y: 5, a: 52, len: 92, seed: 11, w: 1.4 },
-    { x: 835, y: 5, a: 129, len: 138, seed: 23, w: 1.45 },
-    { x: 5, y: 415, a: 310, len: 122, seed: 37, w: 1.4 },
-    { x: 835, y: 415, a: 229, len: 132, seed: 53, w: 1.45 },
-    { x: 556, y: 2, a: 98, len: 46, seed: 61, w: 1.15 },
-    { x: 832, y: 332, a: 174, len: 54, seed: 67, w: 1.15 },
-    { x: 8, y: 96, a: 6, len: 44, seed: 71, w: 1.05 }
+    { x: 5, y: 5, a: 52, len: 102, seed: 11, w: 1.5 },
+    { x: 835, y: 5, a: 129, len: 142, seed: 23, w: 1.5 },
+    { x: 5, y: 415, a: 310, len: 126, seed: 37, w: 1.45 },
+    { x: 835, y: 415, a: 229, len: 134, seed: 53, w: 1.5 },
+    { x: 556, y: 2, a: 98, len: 50, seed: 61, w: 1.2 },
+    { x: 832, y: 332, a: 174, len: 58, seed: 67, w: 1.2 },
+    { x: 8, y: 96, a: 6, len: 50, seed: 71, w: 1.15 },
+    { x: 8, y: 236, a: 2, len: 50, seed: 73, w: 1.15 },
+    { x: 832, y: 248, a: 178, len: 62, seed: 79, w: 1.2 },
+    { x: 420, y: 3, a: 88, len: 38, seed: 83, w: 1.05 }
   ];
   for (const f of ferns) {
     const lv = fern(f.x, f.y, f.a, f.len, f.seed, 2);
     const r = f.len * 1.1;
-    add(f.x - r, f.x + r, f.y - r, f.y + r, fernSvg(lv, T.fern, f.w));
+    add(f.x - r, f.x + r, f.y - r, f.y + r, fernSvg(lv, T.fern, f.w, [0.84, 0.7, 0.56]));
   }
   // short frost tufts along the edges (иней от краёв)
   const tufts = [
-    [138, 3, 94, 20, 201], [232, 3, 84, 23, 202], [668, 3, 100, 24, 205],
-    [3, 118, 4, 18, 207], [3, 268, 6, 20, 209],
-    [837, 214, 182, 20, 211],
+    [138, 3, 94, 22, 201], [232, 3, 84, 24, 202], [668, 3, 100, 24, 205],
+    [3, 118, 4, 20, 207], [3, 196, 2, 20, 221], [3, 292, 6, 22, 209],
+    [837, 152, 186, 20, 223], [837, 214, 182, 20, 211], [837, 300, 178, 20, 225],
     [168, 417, 268, 20, 213], [300, 417, 272, 18, 214], [600, 417, 270, 20, 215], [714, 417, 264, 22, 216]
   ];
   for (const [x, y, a, len, seed] of tufts) {
     const lv = fern(x, y, a, len, seed, 1);
-    const r = len * 1.3;
-    add(x - r, x + r, y - r, y + r, fernSvg(lv, T.fern, 0.95, [0.6, 0.5, 0.4]));
+    const r = len * 1.4;
+    add(x - r, x + r, y - r, y + r, fernSvg(lv, T.fern, 1.0, [0.72, 0.6, 0.48]));
   }
   // six-armed crystal stars (static; twinkles are layered separately)
   const stars = [
@@ -937,10 +946,12 @@ function frostLayers(T) {
     { x: 438, y: 66, r: 9, rot: 14, seed: 29, w: 0.9 },
     { x: 40, y: 286, r: 8, rot: 18, seed: 47, w: 0.85 },
     { x: 812, y: 354, r: 7, rot: 4, seed: 59, w: 0.8 },
-    { x: 610, y: 12, r: 7, rot: 12, seed: 63, w: 0.8 }
+    { x: 610, y: 12, r: 7, rot: 12, seed: 63, w: 0.8 },
+    { x: 796, y: 208, r: 10, rot: 14, seed: 89, w: 1 },
+    { x: 544, y: 24, r: 8, rot: 6, seed: 91, w: .9 }
   ];
   for (const s of stars) {
-    add(s.x - s.r, s.x + s.r, s.y - s.r, s.y + s.r, `<g transform="translate(0 0)" stroke="${T.fern}" stroke-width="${s.w}" stroke-linecap="round" opacity=".62">${crystalStar(s.x, s.y, s.r, s.rot, s.seed)}</g>`);
+    add(s.x - s.r, s.x + s.r, s.y - s.r, s.y + s.r, `<g transform="translate(0 0)" stroke="${T.fern}" stroke-width="${s.w}" stroke-linecap="round" opacity=".76">${crystalStar(s.x, s.y, s.r, s.rot, s.seed)}</g>`);
   }
   return layers;
 }
@@ -989,6 +1000,11 @@ function bgDefs(T) {
 <radialGradient id="q-frost-corner" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.frostCornerA}"/><stop offset="0.5" stop-color="${T.frostCornerB}"/><stop offset="1" stop-color="${T.frostCornerB}" stop-opacity="0"/></radialGradient>
 <linearGradient id="q-frost-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.frostTopA}"/><stop offset="1" stop-color="${T.frostTopA}" stop-opacity="0"/></linearGradient>
 <linearGradient id="q-frost-bottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.frostBotA}" stop-opacity="0"/><stop offset="1" stop-color="${T.frostBotA}"/></linearGradient>
+<radialGradient id="q-ice-veil" cx="0.5" cy="0.46" r="0.74"><stop offset="0.46" stop-color="${T.freezeVeil}" stop-opacity="0"/><stop offset="0.82" stop-color="${T.freezeVeil}"/><stop offset="1" stop-color="${T.freezeRim}"/></radialGradient>
+<linearGradient id="q-ice-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.freezeRim}"/><stop offset="0.45" stop-color="${T.freezeVeil}" stop-opacity=".45"/><stop offset="1" stop-color="${T.freezeVeil}" stop-opacity="0"/></linearGradient>
+<linearGradient id="q-ice-bottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.freezeEdge}" stop-opacity="0"/><stop offset="1" stop-color="${T.freezeEdge}"/></linearGradient>
+<linearGradient id="q-ice-left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.freezeEdge}"/><stop offset="1" stop-color="${T.freezeEdge}" stop-opacity="0"/></linearGradient>
+<linearGradient id="q-ice-right" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${T.freezeEdge}"/><stop offset="1" stop-color="${T.freezeEdge}" stop-opacity="0"/></linearGradient>
 <linearGradient id="q-snowcap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.snowCapA}"/><stop offset="0.5" stop-color="${T.snowCapB}"/><stop offset="1" stop-color="${T.snowCapB}" stop-opacity="0"/></linearGradient>
 <linearGradient id="q-edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}"><stop offset="0" stop-color="${T.frameA}"/><stop offset="0.5" stop-color="${T.frameM}"/><stop offset="1" stop-color="${T.frameB}"/></linearGradient>
 <linearGradient id="q-frost-left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.frostSideA}"/><stop offset="1" stop-color="${T.frostSideA}" stop-opacity="0"/></linearGradient>
@@ -1040,6 +1056,12 @@ const edgeHaze = (T) => `<rect x="0" y="0" width="38" height="${H}" fill="url(#q
 const frostBottomBloom = (T) => `<rect x="0" y="${H - 110}" width="${W}" height="110" fill="url(#q-frost-bottom)"/>
 <circle cx="0" cy="${H}" r="180" fill="url(#q-frost-corner)"/>
 <circle cx="${W}" cy="${H}" r="190" fill="url(#q-frost-corner)"/>`;
+
+const freezeVeil = (T) => `<rect width="${W}" height="${H}" fill="url(#q-ice-veil)"/>
+<rect width="${W}" height="112" fill="url(#q-ice-top)"/>
+<rect y="${H - 108}" width="${W}" height="108" fill="url(#q-ice-bottom)"/>
+<rect width="74" height="${H}" fill="url(#q-ice-left)"/>
+<rect x="${W - 74}" width="74" height="${H}" fill="url(#q-ice-right)"/>`;
 
 function bgStrip(T, x0, x1) {
   const layers = frostLayerList(T)
@@ -1350,8 +1372,8 @@ function avatarMarkup(T) {
 
 // ---- New Year garland over the name plate ----
 function garlandMarkup(T) {
-  const xa = 122, xb = 304, xm = (xa + xb) / 2;
-  const y0 = 59, sag = 9, n = 6;
+  const xa = 112, xb = 306, xm = (xa + xb) / 2;
+  const y0 = 47, sag = 7, n = 6;
   const cols = [T.garland1, T.garland2, T.garland3, T.garland4];
   let odd = '', even = '';
   for (let i = 0; i < n; i++) {
@@ -1363,12 +1385,12 @@ function garlandMarkup(T) {
     if (i % 2) odd += bulb;
     else even += bulb;
   }
-  return `<path d="M${xa} ${y0}Q${xm} ${y0 + 2 * sag} ${xb} ${y0}" fill="none" stroke="${T.garlandWire}" stroke-width="1.2" stroke-linecap="round"/><g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g><circle cx="${xa}" cy="${y0}" r="2.4" fill="${T.garland2}"/><circle cx="${xb}" cy="${y0}" r="2.4" fill="${T.garland2}"/>`;
+  return `<path d="M${xa} ${y0 + 1}V61M${xb} ${y0 + 1}V61" fill="none" stroke="${T.garlandWire}" stroke-width="1.1" stroke-linecap="round" opacity=".8"/><path d="M${xa} ${y0}Q${xm} ${y0 + 2 * sag} ${xb} ${y0}" fill="none" stroke="${T.garlandWire}" stroke-width="1.2" stroke-linecap="round"/><g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g><circle cx="${xa}" cy="${y0}" r="2.4" fill="${T.garland2}"/><circle cx="${xb}" cy="${y0}" r="2.4" fill="${T.garland2}"/>`;
 }
 
 // ---- Santa hat on the Q, striped scarf wrapped around the t ----
 function hatMarkup(T) {
-  return santaHat(T, 58, 30, 66, 58);
+  return santaHat(T, 44, 5, 64, 53);
 }
 function scarfMarkup(T) {
   return letterScarf(T, 286, 118, 26, 11, { tailDir: 'right' });
@@ -1538,6 +1560,7 @@ ${frostBottomBloom(T)}
 ${snowNodes(T)}
 ${twinklesMarkup(T)}
 <g class="q-anim q-freeze">
+${freezeVeil(T)}
 ${frostDust(T)}
 ${frostLayerList(T).map((l) => l.svg).join('')}
 ${iceDust(T)}
@@ -1613,7 +1636,7 @@ ${FRAME_BORDER}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
-const README_VER = '-v91';
+const README_VER = '-v92';
 function readmeImg(name, widthAttr, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${README_VER}.svg"><img src="assets/${name}-dark${README_VER}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }
