@@ -787,7 +787,7 @@ function pruneDefs(svg) {
   return svg.replace(m[0], `<defs>${defs}</defs>`);
 }
 
-const VER = 'v2';
+const VER = 'v3';
 const ALT = 'About me: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control.';
 const outDir = `${ROOT}assets/`;
 for (const [name, T] of Object.entries(THEMES)) {
@@ -797,7 +797,8 @@ for (const [name, T] of Object.entries(THEMES)) {
 }
 try {
   for (const f of readdirSync(outDir)) {
-    if (/^about-(dark|light)-v1\.svg$/.test(f)) unlinkSync(`${outDir}${f}`);
+    const m = /^about-(dark|light)-(v\d+)\.svg$/.exec(f);
+    if (m && m[2] !== VER) unlinkSync(`${outDir}${f}`);
   }
 } catch {}
 const readme = `<div align="center">\n<picture><source media="(prefers-color-scheme: light)" srcset="assets/about-light-${VER}.svg"><img src="assets/about-dark-${VER}.svg" width="100%" align="top" alt="${esc(ALT)}"></picture>\n</div>`;
