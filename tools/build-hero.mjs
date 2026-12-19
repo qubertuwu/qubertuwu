@@ -1656,7 +1656,7 @@ ${FRAME_BORDER}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
-const README_VER = '-v96';
+const README_VER = '-v97';
 function readmeImg(name, widthAttr, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${README_VER}.svg"><img src="assets/${name}-dark${README_VER}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }

@@ -354,7 +354,7 @@ README-visible banner files carry the `-v82` suffix (`README_VER = '-v82'`) so G
 
 ## Appendix — Banner v9 motion
 
-The v8 typing cycle, freeze motion, entrance choreography, snow/aurora/ribbon/beam/snowman ambience and reduced-motion contract are kept. v9 adds the Fredoka nickname decor, 20 orb loops, a refactored dock control rhythm and embedded strip CSS.
+The v8 typing cycle, freeze motion, entrance choreography, snow/aurora/ribbon/beam/snowman ambience and reduced-motion contract are kept. v9 adds the Fredoka nickname decor (historical — nick switched to Golos Text in v9.7), 20 orb loops, a refactored dock control rhythm and embedded strip CSS.
 
 - **Typing & freeze:** unchanged 12 s SMIL loop (start 600 ms, 4 850 ms across 30 characters, 2×28 px cursor); clip widths are now computed from each line's full ink box, so the descender of `g` in `right` is not clipped. `q-freeze` remains 9 s ease-out with 1 100 ms delay, `infinite alternate both`; reduced motion shows the static full tagline (`q-type-static`) and full frost with 0 running animations.
 - **Orbs (20 nodes):** each `.q-orb` keeps a closed multi-waypoint drift loop (5 stops, 25–32 s, negative delays) around its v9 coordinates; shadows travel with the orb. The new orb logo layer adds no additional nodes. The big NixOS snowflake `.q-bigflake-spin` rotates 48 s linear (1 node).
@@ -409,3 +409,18 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Removed decor was static:** deleting the bottom shelf (tree, gifts, gingerbread, candy cane, bell, holly) and tagline holly added no animation in either direction. Top garland swag, hanging baubles, snowman, hat, scarf, name garland, orbs and freeze remain intact in dark and light.
 - **Counts unchanged:** hero 87 `getAnimations` = 80 CSS-animated nodes + 3 SMIL (limit 90); card 65 CSS nodes + 3 SMIL = 68 (limit 75); strip controls 3 animations on 2 nodes, bg strips 0; socials v12 31 full / 18 pill tile / 12 bg/gap tile. Typing/cursor SMIL, snow, aurora, freeze (`q-freeze 12s ease-in-out 300ms infinite both`), glints, glint sweeps and all hover/entrance pulses are untouched.
 - **Reduced motion:** verified 0 running animations in hero/card dark + light, strips and socials; `.q-type-anim` hides, `.q-type-static` shows the full tagline, freeze rests at opacity 1 / transform none. Chromium timing check on hero dark confirmed freeze ramps ~0.08 → 1 and returns, and cursor/typing cycle still advances.
+
+---
+
+## Appendix — Banner v9.7 motion (typography-only change; counts unchanged)
+
+- **Only glyph outlines changed:** `Qbert` switched from Fredoka to Golos Text 600 (same font as every other string). No timeline, keyframe or animated node changed; `README_VER='-v97'`.
+- **Counts unchanged:** hero 87 animations = 80 CSS-animated nodes + 3 SMIL (limit 90); card 65 CSS + 3 SMIL = 68 (limit 75); strip controls 3 animations on 2 nodes, bg tiles 0; socials v12 31 full / 18 pill tile / 12 bg tile. Reduced motion 0 running animations.
+
+---
+
+## Appendix — About v4 motion (richer background, lighter GitHub animation)
+
+- **GitHub smoothness:** the previous version relied on scaling a huge complex frost group (`q-freeze` scale 1.1→1.03), long clipped glints (`q-bglint` 0→700 px ×3, `q-pglint` 0→540 px), moving large gradient aurora ribbons (`q-rib1/2`), rotating snowflakes (`q-rot` ×4) and per-bulb glow scale loops (`q-bglow`). v4 removes all of those: `q-freeze` animates only opacity (.16 ↔ 1, 12 s ease-in-out, 300 ms delay) on the frost group; ice veil is static; aurora/gradient sheen and bulb glows are static; no glint sweeps; only 2 crystal flakes use opacity `q-blink` (rest static); 7 garland bulbs grouped into 2 parity `.q-anim q-blink` groups; embers 7 → 5 using translate/opacity. Remaining infinite loops are cheap opacity/translate on small elements (snow layers, bokeh drift, twinkles, twinkle stars, blink bulbs/live flakes, embers) plus localized `q-flick` (5 flames), `q-cflame` (2 candles), `q-fglow`; entrance eases stay one-shot (`q-bgin`, `q-scenein`, `q-pop` ×7, `q-medin`, `q-tin`, `q-capgrow` ×5, `q-ignite` ×5, `q-driftgrow`, `q-driftdots`).
+- **Counts:** 69 animated nodes both themes (was 78/79; limit 90). Breakdown: q-tw 11, q-blink 10, q-pop 7, q-capgrow 5, q-ignite 5, q-flick 5, q-ember 5, q-fall 4, q-twinkle 3, q-cflame 2; q-bgin/q-scenein/q-medin/q-tin/q-fglow/q-freeze/q-driftgrow/q-driftdots/q-drift/q-snow-a/q-snow-b/q-snow-c each 1. `prefers-reduced-motion: reduce` → 0 running animations, full static artwork.
+- **New background details are static** (except 2 live sky sparkles and 2 live twinkle charms + garland bulb blink groups): moon/halo/craters, constellations/starfield, crystal sky flakes, mountain ridges/snow caps, near hills, 29 pines, snow tufts, two cabins with smoke/icicles/warm windows, garland star/flake charms. Local Playwright timing: ~60.3 fps for both old and new (headless Chromium 2×, 1× and 6× CPU throttle), so validation is structural + visual, not an fps delta.

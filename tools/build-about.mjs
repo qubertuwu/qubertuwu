@@ -235,6 +235,35 @@ function palette(mode) {
     decoCord: d ? 'rgba(242,251,255,.34)' : 'rgba(18,28,51,.26)',
     decoRed: C.moroz,
     decoGlow: d ? 'rgba(255,209,102,.30)' : 'rgba(227,154,0,.20)',
+    // ---- v4: richer winter-night backdrop (moon, starfield, mountains, village, pines) ----
+    moonA: d ? 'rgb(255,248,232)' : 'rgb(255,255,255)',
+    moonB: d ? C.gold : 'rgb(242,251,255)',
+    moonC: d ? C.amber : C['ice-300'],
+    moonCrater: d ? 'rgba(227,154,0,.32)' : 'rgba(76,195,242,.22)',
+    moonHalo: [[0, C['ice-300'], d ? 0.30 : 0.55], [0.55, C['ice-300'], d ? 0.10 : 0.22], [1, C['ice-300'], 0]],
+    constel: d ? 'rgba(165,228,255,.26)' : 'rgba(76,195,242,.30)',
+    mtnFar: d ? [[0, 'rgb(31,54,92)'], [0.55, 'rgb(22,41,74)'], [1, 'rgb(12,23,45)']]
+              : [[0, 'rgb(124,180,220)'], [0.5, 'rgb(165,228,255)'], [1, 'rgb(222,244,255)']],
+    mtnNear: d ? [[0, 'rgb(18,34,62)'], [0.5, 'rgb(11,21,42)'], [1, C['night-900']]]
+               : [[0, C.snow], [0.48, 'rgb(232,246,255)'], [1, 'rgb(184,229,252)']],
+    mtnSnow: d ? 'rgba(242,251,255,.86)' : 'rgba(255,255,255,.95)',
+    mtnSnowShade: d ? 'rgba(165,228,255,.38)' : 'rgba(76,195,242,.28)',
+    mtnEdge: d ? 'rgba(165,228,255,.30)' : 'rgba(76,195,242,.34)',
+    pine: d ? [[0, 'rgb(48,112,126)'], [0.5, 'rgb(24,66,86)'], [1, 'rgb(10,30,48)']]
+            : [[0, 'rgb(86,168,186)'], [0.5, 'rgb(46,128,156)'], [1, 'rgb(20,74,104)']],
+    trunk: d ? 'rgb(74,48,38)' : 'rgb(107,72,34)',
+    pineSnow: d ? 'rgba(242,251,255,.86)' : 'rgba(255,255,255,.94)',
+    cabinWall: d ? [[0, 'rgb(120,78,54)'], [0.55, 'rgb(84,51,39)'], [1, 'rgb(48,28,28)']]
+                 : [[0, 'rgb(232,170,118)'], [0.55, 'rgb(206,134,88)'], [1, 'rgb(156,90,62)']],
+    cabinLog: d ? 'rgba(255,170,124,.22)' : 'rgba(255,232,200,.34)',
+    cabinRoof: d ? [[0, 'rgb(242,251,255)'], [0.55, 'rgb(200,236,255)'], [1, 'rgb(124,180,220)']]
+                 : [[0, 'rgb(255,255,255)'], [0.55, 'rgb(232,246,255)'], [1, 'rgb(165,228,255)']],
+    cabinWindow: d ? C.gold : 'rgb(255,214,110)',
+    cabinWindowEdge: d ? C.amber : 'rgb(186,120,24)',
+    cabinDoor: d ? 'rgb(38,24,26)' : 'rgb(104,62,38)',
+    cabinGlow: [[0, C.gold, d ? 0.55 : 0.5], [0.45, C.carrot, d ? 0.22 : 0.18], [1, C.carrot, 0]],
+    smoke: d ? 'rgba(242,251,255,.34)' : 'rgba(255,255,255,.72)',
+    starGold: C.gold,
   };
 }
 
@@ -258,8 +287,8 @@ function garland(T) {
   let bulbs = '';
   ts.forEach((t, i) => {
     const [x, y] = bez(P, t), k = i % 4;
-    const dl = f(i * 0.32, 1), dl2 = f(-i * 0.27, 1);
-    bulbs += `<g transform="translate(${f(x, 1)} ${f(y, 1)})"><g class="q-anim q-bglow" style="animation-delay:${dl}s"><circle cy="7" r="16" fill="url(#q-glow${k})"/></g><rect x="-2.8" y="-.9" width="5.6" height="3.8" rx="1.1" fill="${T.bulbCap}"/><g class="q-anim q-blink" style="animation-delay:${dl2}s"><ellipse cy="6.8" rx="3.6" ry="5.1" fill="url(#q-lamp${k})"/><ellipse x="-1.1" cy="5" rx="1.05" ry="1.6" fill="rgba(255,255,255,.9)"/></g></g>`;
+    const dl = f(-i * 0.36, 1);
+    bulbs += `<g transform="translate(${f(x, 1)} ${f(y, 1)})"><rect x="-2.8" y="-.9" width="5.6" height="3.8" rx="1.1" fill="${T.bulbCap}"/><g class="q-anim q-blink" style="--dl:${dl}s"><circle cy="7" r="16" fill="url(#q-glow${k})"/><ellipse cy="6.8" rx="3.6" ry="5.1" fill="url(#q-lamp${k})"/><ellipse cx="-1.1" cy="5" rx="1.05" ry="1.6" fill="rgba(255,255,255,.9)"/></g></g>`;
   });
   return { wire, bulbs };
 }
@@ -323,7 +352,7 @@ function fireplace(T) {
   flames.slice(1).forEach(([, fdelay, , idelay, shape], i) => {
     g += `<g class="q-anim q-ignite" style="animation-delay:${idelay}s"><g class="q-anim q-flick" style="animation-delay:${fdelay}s">${shape}</g></g>`;
   });
-  const embers = [[126, 171, 1.35], [163, 166, 1.5], [134, 154, 1.15], [155, 150, 1.3], [168, 181, 1.1], [121, 157, 1.05], [146, 138, 1]];
+  const embers = [[126, 171, 1.35], [163, 166, 1.5], [134, 154, 1.15], [155, 150, 1.3], [146, 138, 1]];
   embers.forEach(([ex, ey, er], i) => {
     g += `<circle class="q-anim q-ember" style="animation-delay:${f(-i * 0.4, 1)}s;animation-duration:${f(2.4 + (i % 3) * 0.35, 2)}s" cx="${ex}" cy="${ey}" r="${er}" fill="${i % 2 ? T.emberHi : T.gold}"/>`;
   });
@@ -444,7 +473,8 @@ function decorDefs(T) {
 <g id="q-cane" fill="none" stroke-linecap="round"><path d="M2.2 23V8.2a5 5 0 0 1 10 0v1.6" stroke="${T.snowTop}" stroke-width="3.4"/><path d="M2.2 23V8.2a5 5 0 0 1 10 0v1.6" stroke="${T.decoRed}" stroke-width="3.4" stroke-dasharray="1.6 3.2"/></g>
 <g id="q-bell"><path d="M-4.2 4.4C-4.2-.6-2.3-3.4 0-3.4S4.2-.6 4.2 4.4l1.3 1.7H-5.5Z" fill="${T.decoGold}" stroke="${T.decoBoxEdge}" stroke-width=".5"/><path d="M-4.9 5.4h9.8" stroke="${T.decoBoxEdge}" stroke-width=".5" opacity=".7"/><rect x="-1.5" y="-5" width="3" height="1.8" rx=".9" fill="${T.decoGold}"/><circle cx="0" cy="7" r="1.4" fill="${T.decoGold}" stroke="${T.decoBoxEdge}" stroke-width=".4"/><path d="M-3.1 2.6C-3.1-.6-1.7-2.4 0-2.4" stroke="${T.snowTop}" stroke-width=".75" opacity=".55" fill="none" stroke-linecap="round"/></g>
 <g id="q-holly"><g fill="${T.decoLeaf}" stroke="${T.snowTop}" stroke-width=".4" stroke-opacity=".45"><path d="M0 0C2-2.6 5-2.4 8.4 0 5 2.4 2 2.6 0 0Z" transform="translate(0 2.4) rotate(-152)"/><path d="M0 0C2-2.6 5-2.4 8.4 0 5 2.4 2 2.6 0 0Z" transform="translate(0 2.4) rotate(152)"/><path d="M0 0C2-2.6 5-2.4 8.4 0 5 2.4 2 2.6 0 0Z" transform="translate(0 2.4) rotate(-90)"/></g><circle cx="-1.5" cy="2.7" r="1.6" fill="${T.decoRed}"/><circle cx="1.5" cy="2.7" r="1.6" fill="${T.decoRed}"/><circle cx="0" cy="4.4" r="1.45" fill="${T.decoRed}"/></g>
-<g id="q-ball"><path d="M0-28v21" stroke="${T.decoCord}" stroke-width=".8"/><rect x="-1.5" y="-6.6" width="3" height="2.4" rx=".6" fill="${T.decoGold}"/><circle cy="1.6" r="5.6" fill="${T.twinkle}"/><path d="M0-3.9v11" stroke="${T.decoGold}" stroke-width=".9" opacity=".4"/><path d="M-5-.1a5.6 5.6 0 0 1 2.1-4.6" stroke="${T.snowTop}" stroke-width="1" opacity=".55" fill="none" stroke-linecap="round"/><circle cx="-2.4" cy="-1.2" r="1" fill="${T.snowTop}" opacity=".8"/></g>`;
+<g id="q-ball"><path d="M0-28v21" stroke="${T.decoCord}" stroke-width=".8"/><rect x="-1.5" y="-6.6" width="3" height="2.4" rx=".6" fill="${T.decoGold}"/><circle cy="1.6" r="5.6" fill="${T.twinkle}"/><path d="M0-3.9v11" stroke="${T.decoGold}" stroke-width=".9" opacity=".4"/><path d="M-5-.1a5.6 5.6 0 0 1 2.1-4.6" stroke="${T.snowTop}" stroke-width="1" opacity=".55" fill="none" stroke-linecap="round"/><circle cx="-2.4" cy="-1.2" r="1" fill="${T.snowTop}" opacity=".8"/></g>
+<g id="q-pine"><rect x="-1.4" y="-3" width="2.8" height="6" rx=".8" fill="${T.trunk}"/><path d="M0-26L-7.2-14H7.2Z" fill="url(#q-pine)"/><path d="M0-26L-4.2-19.4Q0-17.6 4.2-19.4Z" fill="${T.pineSnow}" opacity=".9"/><path d="M0-19L-9.4-5H9.4Z" fill="url(#q-pine)"/><path d="M0-19L-5.2-11.6Q0-9.6 5.2-11.6Z" fill="${T.pineSnow}" opacity=".82"/><path d="M0-11L-12 4H12Z" fill="url(#q-pine)"/><path d="M0-11L-6.2-3.2Q0-1.2 6.2-3.2Z" fill="${T.pineSnow}" opacity=".78"/><path d="M-2.2-14.6L-1.2-13.2M2.4-6.4L1.2-4.6M-2.6-1.2L-1.4.4" stroke="${T.snowTop}" stroke-width=".65" stroke-linecap="round" opacity=".65"/></g>`;
 }
 
 // ---- defs + css ----
@@ -518,6 +548,14 @@ function defs(T) {
     out.push(rad(`q-lamp${i}`, [[0, rgbL(c, 0.8)], [0.52, c], [1, rgbL(c, -0.4)]], 0.5, 0.34, 0.66));
   });
   out.push(rad('q-embDisc', [[0, C.snow], [0.36, C['ice-300']], [0.76, C['ice-500']], [1, rgbL(C['ice-500'], -0.5)]], 0.34, 0.26, 0.84));
+  out.push(rad('q-moon', [[0, T.moonA], [0.55, T.moonB], [1, T.moonC]], 0.36, 0.32, 0.76));
+  out.push(rad('q-moonhalo', T.moonHalo));
+  out.push(lin('q-mtnFar', T.mtnFar, 0, 0, 0, 1));
+  out.push(lin('q-mtnNear', T.mtnNear, 0, 0, 0, 1));
+  out.push(lin('q-pine', T.pine, 0, 0, 0, 1));
+  out.push(lin('q-cabinWall', T.cabinWall, 0, 0, 0, 1));
+  out.push(lin('q-cabinRoof', T.cabinRoof, 0, 0, 0, 1));
+  out.push(rad('q-cabinGlow', T.cabinGlow));
   out.push(rad('q-ice-veil', [[0.46, T.freezeEdge, 0], [0.82, T.freezeVeil, 0.85], [1, T.freezeRim, 0.9]], 0.5, 0.46, 0.74));
   out.push(lin('q-ice-top', [[0, T.freezeVeil, 1], [1, T.freezeVeil, 0]], 0, 0, 0, 1));
   out.push(lin('q-ice-bot', [[0, T.freezeVeil, 0], [1, T.freezeVeil, 1]], 0, 0, 0, 1));
@@ -537,16 +575,12 @@ function defs(T) {
 
 const CSS = `
 .q-anim{will-change:auto}
-.q-bg{transform-box:fill-box;transform-origin:center;animation:q-bgin .6s cubic-bezier(.22,.8,.24,1) both}
-@keyframes q-bgin{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}
+.q-bg{animation:q-bgin .6s ease both}
+@keyframes q-bgin{from{opacity:0}to{opacity:1}}
 .q-scene{animation:q-scenein .55s ease both}
 @keyframes q-scenein{from{opacity:0}to{opacity:1}}
-.q-rib1{animation:q-rib1 16s ease-in-out infinite alternate}
-.q-rib2{animation:q-rib2 20s ease-in-out infinite alternate}
-@keyframes q-rib1{from{transform:translate(-18px,2px)}to{transform:translate(20px,-4px)}}
-@keyframes q-rib2{from{transform:translate(18px,3px)}to{transform:translate(-18px,-3px)}}
 .q-drift{animation:q-drift 18s ease-in-out infinite alternate}
-@keyframes q-drift{from{transform:translate(0,0)}to{transform:translate(12px,-7px)}}
+@keyframes q-drift{from{transform:translate(0,0)}to{transform:translate(10px,-6px)}}
 .q-snow-a{animation:q-snow-a 9s linear infinite}
 .q-snow-b{animation:q-snow-b 14s linear infinite}
 .q-snow-c{animation:q-snow-a 21s linear infinite}
@@ -554,18 +588,16 @@ const CSS = `
 @keyframes q-snow-b{0%{transform:translate(0,-332px)}50%{transform:translate(-4px,-166px)}100%{transform:translate(0,0)}}
 .q-fall{transform-box:fill-box;transform-origin:0 0;animation:q-fall var(--fd,13s) linear infinite;animation-delay:var(--dl,0s)}
 @keyframes q-fall{0%{transform:translate(-8px,-24px);opacity:0}10%{opacity:.85}50%{transform:translate(8px,150px)}90%{opacity:.75}100%{transform:translate(-5px,340px);opacity:0}}
-.q-freeze{animation:q-freeze 12s ease-in-out 300ms infinite both;transform-box:fill-box;transform-origin:center}
-@keyframes q-freeze{0%{opacity:.08;transform:scale(1.1)}22%{opacity:1;transform:scale(1)}74%{opacity:1;transform:scale(1)}100%{opacity:.08;transform:scale(1.03)}}
+.q-freeze{animation:q-freeze 12s ease-in-out 300ms infinite both}
+@keyframes q-freeze{0%,100%{opacity:.16}30%,62%{opacity:1}}
 .q-pop{transform-box:fill-box;transform-origin:center;animation:q-pop .62s cubic-bezier(.22,.8,.24,1) both;animation-delay:var(--d,0ms)}
 @keyframes q-pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 .q-medin{transform-box:fill-box;transform-origin:center;animation:q-medin .5s cubic-bezier(.22,.8,.24,1) 40ms both}
 @keyframes q-medin{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
 .q-tin{animation:q-tin .5s ease-out both;animation-delay:var(--d,0ms)}
 @keyframes q-tin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.q-tw{transform-box:fill-box;transform-origin:center;animation:q-tw var(--td,2.8s) ease-in-out var(--dl,0s) infinite alternate}
-@keyframes q-tw{from{opacity:.25;transform:scale(.72)}to{opacity:1;transform:scale(1.15)}}
-.q-rot{transform-box:fill-box;transform-origin:center;animation:q-rot 26s linear infinite}
-@keyframes q-rot{to{transform:rotate(360deg)}}
+.q-tw{animation:q-tw var(--td,2.8s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes q-tw{from{opacity:.32}to{opacity:1}}
 .q-twinkle{animation:q-twinkle var(--td,4.8s) ease-in-out var(--dl,0s) infinite alternate}
 @keyframes q-twinkle{from{opacity:.15}to{opacity:.9}}
 .q-capgrow{transform-box:fill-box;transform-origin:center bottom;animation:q-capgrow 5.6s cubic-bezier(.22,.8,.25,1) var(--cd,0ms) both}
@@ -574,20 +606,14 @@ const CSS = `
 @keyframes q-driftgrow{0%{transform:scaleY(0);opacity:.4}12%{opacity:1}100%{transform:scaleY(1);opacity:1}}
 .q-driftdots{animation:q-driftdots 7s ease both}
 @keyframes q-driftdots{0%,35%{opacity:0}80%,100%{opacity:1}}
-.q-bglint{animation:q-bglint 7.8s cubic-bezier(.4,0,.2,1) var(--pd,0s) infinite}
-@keyframes q-bglint{0%{transform:translateX(0);opacity:0}5%{opacity:.9}20%{transform:translateX(700px);opacity:.9}25%,100%{transform:translateX(700px);opacity:0}}
-.q-pglint{animation:q-pglint 9s cubic-bezier(.4,0,.2,1) infinite}
-@keyframes q-pglint{0%{transform:translateX(0);opacity:0}6%{opacity:.85}21%{transform:translateX(540px);opacity:.85}27%,100%{transform:translateX(540px);opacity:0}}
-.q-bglow{transform-box:fill-box;transform-origin:center;animation:q-bglow 1.9s ease-in-out infinite}
-@keyframes q-bglow{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
-.q-blink{transform-box:fill-box;transform-origin:center;animation:q-blink 2.6s ease-in-out infinite}
-@keyframes q-blink{0%,100%{opacity:.95}50%{opacity:.6}}
+.q-blink{animation:q-blink 2.9s ease-in-out var(--dl,0s) infinite}
+@keyframes q-blink{0%,100%{opacity:.95}50%{opacity:.58}}
 .q-ignite{transform-box:fill-box;transform-origin:50% 100%;animation:q-ignite 1.4s cubic-bezier(.22,1,.36,1) .55s both}
 @keyframes q-ignite{0%{opacity:0;transform:scale(.1) translateY(8px)}45%{opacity:1;transform:scale(1.08)}68%{transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
 .q-flick{transform-box:fill-box;transform-origin:50% 100%;animation:q-flick 1.1s ease-in-out infinite alternate}
 @keyframes q-flick{0%{transform:scale(1,1) skewX(0deg)}25%{transform:scale(.96,1.08) skewX(-2deg)}55%{transform:scale(1.04,.93) skewX(1.5deg)}100%{transform:scale(.99,1.05) skewX(-1deg)}}
-.q-fglow{transform-box:fill-box;transform-origin:50% 70%;animation:q-fglow 1.8s ease-in-out infinite alternate}
-@keyframes q-fglow{0%{opacity:.5;transform:scale(.9)}100%{opacity:1;transform:scale(1.08)}}
+.q-fglow{animation:q-fglow 1.8s ease-in-out infinite alternate}
+@keyframes q-fglow{0%{opacity:.55}100%{opacity:1}}
 .q-cflame{transform-box:fill-box;transform-origin:50% 100%;animation:q-cflame .8s ease-in-out infinite alternate}
 @keyframes q-cflame{0%{transform:scaleY(1) skewX(0deg)}100%{transform:scaleY(1.14) skewX(3deg)}}
 .q-ember{animation:q-ember 2.8s linear infinite}
@@ -622,10 +648,17 @@ function bgGarland(T) {
     return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1];
   };
   let g = `<g id="q-bg-garland"><path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}" fill="none" stroke="${T.decoCord}" stroke-width="1"/><circle cx="${x0}" cy="${y0}" r="2.6" fill="${T.decoGold}"/><circle cx="${x1}" cy="${y1}" r="2.6" fill="${T.decoGold}"/>`;
+  const bulbGroups = ['', ''];
   ts.forEach((t, i) => {
     const [x, y] = pt(t), xr = f(x, 1), yr = f(y, 1);
-    g += `<path d="M${xr} ${yr}v1.4" stroke="${T.decoCord}" stroke-width=".7"/><circle cx="${xr}" cy="${f(y + 3.1, 1)}" r="3.4" fill="${T.decoGlow}"/><circle cx="${xr}" cy="${f(y + 3.1, 1)}" r="1.85" fill="${i % 2 ? T.twinkle : T.decoGold}"/><circle cx="${f(x - 0.5, 1)}" cy="${f(y + 2.5, 1)}" r=".55" fill="${T.snowTop}" opacity=".85"/>`;
+    g += `<path d="M${xr} ${yr}v1.4" stroke="${T.decoCord}" stroke-width=".7"/>`;
+    // all bulbs share two group-level opacity loops instead of seven individual animations
+    bulbGroups[i % 2] += `<g transform="translate(${xr} ${yr})"><circle cy="3.1" r="3.4" fill="${T.decoGlow}"/><circle cy="3.1" r="1.85" fill="${i % 2 ? T.twinkle : T.decoGold}"/><circle cx="-.5" cy="2.5" r=".55" fill="${T.snowTop}" opacity=".85"/></g>`;
   });
+  g += `<g class="q-anim q-blink" style="--dl:-.2s">${bulbGroups[0]}</g><g class="q-anim q-blink" style="--dl:-1.5s">${bulbGroups[1]}</g>`;
+  // extra hanging charms: a gold star and a crystal snowflake (free spots between bulbs)
+  g += `<path d="M361 20.9v8.4" stroke="${T.decoCord}" stroke-width=".8" fill="none"/><g class="q-anim q-tw" style="--td:3.6s;--dl:-.8s"><circle cx="361" cy="35.4" r="6.2" fill="${T.decoGlow}"/><path d="M361 28.6l1.9 4.6 4.9.4-3.7 3.3 1.1 4.8-4.2-2.6-4.2 2.6 1.1-4.8-3.7-3.3 4.9-.4Z" fill="${T.starGold}" stroke="${T.decoBoxEdge}" stroke-width=".45" stroke-linejoin="round"/></g>`;
+  g += `<path d="M607 23.6v10.4" stroke="${T.decoCord}" stroke-width=".8" fill="none"/><g class="q-anim q-tw" style="--td:4.4s;--dl:-2.1s"><circle cx="607" cy="40" r="6.4" fill="${T.decoGlow}"/><use href="#q-flk" transform="translate(607 40) scale(1.45)" color="${T.snowTop}" opacity=".92"/></g>`;
   g += `<use href="#q-ball" transform="translate(282 43)"/><use href="#q-ball" transform="translate(740 43)"/></g>`;
   return g;
 }
@@ -636,11 +669,136 @@ function bgClusters(T) {
   return `<g id="q-bg-decor">${L}${R}</g>`;
 }
 
+function starD(s) {
+  const q = s * 0.18;
+  return `M0-${s}Q${q}-${q} ${s} 0Q${q} ${q} 0 ${s}Q-${q} ${q}-${s} 0Q-${q}-${q} 0-${s}Z`;
+}
+
+// ---- richer winter-night sky: moon, starfield, constellations, crystal flakes ----
+function skyDetails(T) {
+  const mx = 704, my = 35;
+  let out = `<g id="q-sky">`;
+  out += `<circle cx="${mx}" cy="${my}" r="38" fill="url(#q-moonhalo)"/>`;
+  out += `<circle cx="${mx}" cy="${my}" r="11.5" fill="url(#q-moon)" stroke="${T.capEdge}" stroke-width=".7"/>`;
+  out += `<circle cx="${mx - 3.6}" cy="${my - 2.6}" r="2.6" fill="${T.moonCrater}"/><circle cx="${mx + 3.4}" cy="${my + 1.6}" r="1.9" fill="${T.moonCrater}"/><circle cx="${mx - 1.2}" cy="${my + 4.4}" r="1.3" fill="${T.moonCrater}" opacity=".8"/>`;
+  // constellations (very faint thin lines + pinpoint stars)
+  const con = [
+    [[318, 14], [348, 29], [384, 18], [410, 37]],
+    [[752, 14], [778, 28], [805, 18], [826, 32]],
+  ];
+  con.forEach((pts) => {
+    out += `<path d="M${pts.map((p) => p.join(' ')).join('L')}" fill="none" stroke="${T.constel}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>`;
+    pts.forEach(([x, y], i) => {
+      out += `<circle cx="${x}" cy="${y}" r="${f(1 + (i % 2) * 0.3, 1)}" fill="${T.star}" opacity=".8"/>`;
+    });
+  });
+  // sparkle stars (some twinkle via opacity only)
+  const sparkles = [
+    [238, 24, 2.4, 0], [290, 44, 1.8, 1], [332, 34, 2.2, 0], [398, 12, 1.7, 0],
+    [438, 34, 2.6, 0], [486, 14, 1.8, 0], [540, 40, 2.2, 0], [596, 14, 1.7, 0],
+    [642, 39, 2.5, 0], [762, 43, 2.0, 1], [792, 26, 2.3, 0], [822, 24, 1.8, 0],
+  ];
+  sparkles.forEach(([x, y, s, live], i) => {
+    const d = starD(s);
+    if (live) {
+      out += `<g transform="translate(${x} ${y})"><g class="q-anim q-tw" style="--td:${f(3.2 + (i % 4) * 0.7, 1)}s;--dl:${f(-i * 0.6, 1)}s"><circle r="${f(s * 2.2, 1)}" fill="url(#q-twg)"/><path d="${d}" fill="${i % 2 ? T.star : T.tw}"/></g></g>`;
+    } else {
+      out += `<g transform="translate(${x} ${y})" opacity=".78"><path d="${d}" fill="${i % 2 ? T.star : T.tw}"/></g>`;
+    }
+  });
+  // pinpoint stars
+  const dots = [
+    [226, 12, 0.9], [252, 40, 0.7], [270, 16, 1.0], [304, 28, 0.7], [322, 46, 0.8],
+    [354, 14, 0.7], [370, 40, 1.0], [414, 22, 0.7], [428, 44, 0.8], [462, 8, 0.9],
+    [478, 36, 0.7], [504, 30, 0.8], [524, 12, 0.7], [558, 22, 0.9], [574, 44, 0.7],
+    [612, 10, 0.8], [628, 28, 0.7], [664, 12, 0.9], [676, 44, 0.7], [682, 24, 0.8],
+    [736, 38, 0.8], [746, 8, 0.7], [772, 8, 0.9], [786, 46, 0.7], [814, 12, 0.8],
+    [832, 40, 0.9], [12, 112, 0.9], [8, 196, 0.8], [14, 250, 0.9], [828, 128, 0.8],
+    [834, 196, 0.9], [826, 250, 0.8], [836, 274, 0.7], [6, 276, 0.8],
+  ];
+  dots.forEach(([x, y, r], i) => {
+    out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${i % 3 ? T.star : T.tw}" opacity="${f(0.45 + (i % 4) * 0.12, 2)}"/>`;
+  });
+  // small drifting crystal snowflakes in the sky
+  const flakes = [
+    [256, 42, 1.25, 0, 0.34], [444, 10, 0.95, 1, 0.3], [556, 46, 1.35, 0, 0.32],
+    [820, 16, 0.9, 1, 0.36], [12, 154, 1.15, 0, 0.34], [830, 166, 1.2, 1, 0.36],
+  ];
+  flakes.forEach(([x, y, s, alt, op]) => {
+    out += `<use href="#q-flk" transform="translate(${x} ${y}) scale(${s})" color="${alt ? T.flakeAlt : T.flake}" opacity="${op}"/>`;
+  });
+  out += `</g>`;
+  return out;
+}
+
+function cabin(T, x, y, s) {
+  const icicles = [-12.5, -8.5, -4, 3.5, 8.5, 12.5]
+    .map((ix, i) => `<path d="M${ix} -13.2l${i % 2 ? 1.1 : 1.4} ${i % 3 ? 3.2 : 4.2} ${i % 2 ? 1.1 : -1.4} -${i % 3 ? 3.2 : 4.2}Z" fill="${T.mtnSnow}" opacity=".78"/>`)
+    .join('');
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+<ellipse cx="0" cy="1" rx="25" ry="3.6" fill="${T.gshadow}" opacity=".7"/>
+<circle cx="0" cy="-11" r="32" fill="url(#q-cabinGlow)"/>
+<rect x="7" y="-32" width="5.4" height="12" rx="1.1" fill="url(#q-cabinWall)" stroke="${T.capEdge}" stroke-width=".5"/>
+<rect x="6" y="-33.6" width="7.4" height="2.8" rx="1.1" fill="${T.mtnSnow}"/>
+<path d="M9.7-35C7.8-38.4 12.4-40.2 10.6-43.8 9.2-46.6 12.8-48 11.6-51" fill="none" stroke="${T.smoke}" stroke-width="1.4" stroke-linecap="round" opacity=".62"/>
+<rect x="-13" y="-17" width="26" height="17" rx="1.5" fill="url(#q-cabinWall)" stroke="${T.capEdge}" stroke-width=".55"/>
+<path d="M-12-12H12M-12-7H12M-12-2H12" fill="none" stroke="${T.cabinLog}" stroke-width=".65"/>
+<rect x="-4" y="-9.2" width="7.6" height="9.2" rx="1.5" fill="${T.cabinDoor}"/>
+<circle cx="1.8" cy="-4.6" r=".55" fill="${T.cabinWindow}"/>
+<rect x="-10.8" y="-13.8" width="5.6" height="5.6" rx="1.1" fill="${T.cabinWindow}" stroke="${T.cabinWindowEdge}" stroke-width=".5"/>
+<rect x="5.2" y="-13.8" width="5.6" height="5.6" rx="1.1" fill="${T.cabinWindow}" stroke="${T.cabinWindowEdge}" stroke-width=".5"/>
+<path d="M-8-13.8V-8.2M-10.8-11H-5.2M8-13.8V-8.2M5.2-11H10.8" fill="none" stroke="${T.cabinDoor}" stroke-width=".45" opacity=".55"/>
+<path d="M-19-15L0-30.5L19-15L16.4-12.4H-16.4Z" fill="url(#q-cabinRoof)" stroke="${T.capEdge}" stroke-width=".6" stroke-linejoin="round"/>
+<path d="M-15-16.2L0-27.6L15-16.2" fill="none" stroke="${T.mtnSnow}" stroke-width="1.1" stroke-linecap="round" opacity=".78"/>
+<circle cx="0" cy="-21.8" r="2.8" fill="${T.cabinWindow}" stroke="${T.cabinWindowEdge}" stroke-width=".5"/>
+<path d="M-2.8-21.8H2.8M0-24.6V-19" fill="none" stroke="${T.cabinDoor}" stroke-width=".45" opacity=".6"/>
+${icicles}
+</g>`;
+}
+
+// ---- distant snowy ridges, pine forest and two tiny lit cabins (below the glass cards) ----
+function horizon(T) {
+  let out = `<g id="q-horizon">`;
+  const farEdge = 'M0 332V310L28 298 52 304 78 292 100 281 124 296 146 291 172 304 198 295 224 276 246 289 270 300 296 290 322 302 346 283 370 292 396 304 420 292 444 285 470 301 494 293 520 304 548 292 574 279 600 292 628 282 654 300 680 292 706 303 730 294 756 304 780 287 802 296 824 285 840 294V332Z';
+  out += `<path d="${farEdge}" fill="url(#q-mtnFar)" opacity=".96"/>`;
+  out += `<path d="M0 310L28 298 52 304 78 292 100 281 124 296 146 291 172 304 198 295 224 276 246 289 270 300 296 290 322 302 346 283 370 292 396 304 420 292 444 285 470 301 494 293 520 304 548 292 574 279 600 292 628 282 654 300 680 292 706 303 730 294 756 304 780 287 802 296 824 285 840 294" fill="none" stroke="${T.mtnEdge}" stroke-width=".9" stroke-linejoin="round" opacity=".65"/>`;
+  // snow caps on the highest peaks
+  const caps = [[100, 281, 10], [224, 276, 12], [346, 283, 10], [574, 279, 12], [628, 282, 9], [780, 287, 10], [824, 285, 9]];
+  caps.forEach(([x, y, w], i) => {
+    const d = `M${x - w} ${y + w * 0.98}L${x} ${y}L${x + w} ${y + w * 0.9}L${x + w * 0.42} ${y + w * 0.74}L${x + w * 0.08} ${y + w * 1.08}L${x - w * 0.28} ${y + w * 0.78}L${x - w * 0.64} ${y + w * 0.94}Z`;
+    out += `<path d="${d}" fill="${T.mtnSnow}" opacity="${i % 2 ? 0.78 : 0.86}"/>`;
+    out += `<path d="M${x - w * 0.22} ${y + w * 0.72}l${-w * 0.25} ${w * 0.56}M${x + w * 0.24} ${y + w * 0.66}l${w * 0.26} ${w * 0.62}" fill="none" stroke="${T.mtnSnowShade}" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>`;
+  });
+  // nearer snow hills
+  const nearEdge = 'M0 316C28 310 56 314 84 311C118 307 148 315 176 316C208 317 232 308 262 307C294 306 320 316 350 317C382 318 408 308 438 306C468 304 496 312 524 314C556 316 580 309 610 310C642 311 668 320 700 318C730 316 756 310 784 308C806 307 824 312 840 314';
+  out += `<path d="${nearEdge}L840 332H0Z" fill="url(#q-mtnNear)"/>`;
+  out += `<path d="${nearEdge}" fill="none" stroke="${T.mtnSnow}" stroke-width="1.25" stroke-linecap="round" opacity=".82"/>`;
+  // pine forest along the ridge
+  const pines = [
+    [16, 316, 0.62], [38, 315, 0.8], [72, 317, 0.68], [118, 315, 0.74], [150, 316, 0.6],
+    [172, 315, 0.9], [196, 317, 0.7], [214, 316, 0.55], [282, 316, 0.7], [300, 315, 0.58],
+    [326, 317, 0.84], [352, 315, 0.62], [378, 317, 0.74], [406, 316, 0.58], [438, 315, 0.8],
+    [468, 317, 0.66], [500, 316, 0.55], [522, 315, 0.72], [548, 316, 0.6], [568, 315, 0.85],
+    [590, 317, 0.68], [640, 316, 0.78], [666, 315, 0.6], [696, 317, 0.74], [728, 315, 0.56],
+    [752, 316, 0.82], [780, 317, 0.64], [806, 315, 0.72], [830, 316, 0.58],
+  ];
+  out += pines.map(([x, y, s]) => `<use href="#q-pine" transform="translate(${x} ${y}) scale(${s})"/>`).join('');
+  // scattered snow tufts on the hills
+  const tufts = [[60, 313, 1.1], [138, 315, 1.4], [228, 313, 1.2], [310, 313, 1.3], [398, 312, 1.2], [480, 313, 1.4], [552, 314, 1.1], [670, 316, 1.3], [730, 316, 1.1], [798, 312, 1.2]];
+  out += `<g fill="${T.mtnSnow}" opacity=".75">${tufts.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r * 2.4}" ry="${r * 0.55}"/>`).join('')}</g>`;
+  // tiny cabins with warm windows + chimney smoke
+  out += cabin(T, 246, 315, 0.95) + cabin(T, 612, 315, 0.88);
+  out += `</g>`;
+  return out;
+}
+
 function backdrop(T) {
   let out = `<rect width="840" height="332" fill="${T.bg0}"/><rect width="840" height="332" fill="url(#q-bg)"/><ellipse cx="420" cy="42" rx="340" ry="78" fill="url(#q-glow)"/><rect width="840" height="20" fill="url(#q-top)"/><rect width="86" height="332" fill="url(#q-left)"/><rect x="754" width="86" height="332" fill="url(#q-right)"/><ellipse cx="168" cy="22" rx="230" ry="36" fill="url(#q-sheen)" opacity=".6" transform="rotate(-4 168 22)"/><ellipse cx="690" cy="76" rx="200" ry="32" fill="url(#q-sheen)" opacity=".45" transform="rotate(-4 690 76)"/><rect width="840" height="332" fill="url(#q-noise)"/>`;
-  out += `<g class="q-anim q-rib q-rib1"><ellipse cx="300" cy="30" rx="300" ry="34" fill="url(#q-rib1)"/></g><g class="q-anim q-rib q-rib2"><ellipse cx="560" cy="68" rx="280" ry="32" fill="url(#q-rib2)"/></g>`;
+  out += `<g><ellipse cx="300" cy="30" rx="300" ry="34" fill="url(#q-rib1)"/></g><g><ellipse cx="560" cy="68" rx="280" ry="32" fill="url(#q-rib2)"/></g>`;
+  out += skyDetails(T);
   out += snowLayers(T);
   out += `<g class="q-anim q-drift">${[[142, 70, 15], [92, 26, 9], [704, 28, 11], [762, 72, 16], [186, 96, 7], [524, 30, 10], [20, 190, 12], [824, 150, 13]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#q-bokeh)"/>`).join('')}</g>`;
+  out += horizon(T);
   const ferns = [[1, 50, 4, 34, 11, 1.1], [1, 330, 318, 32, 17, 1.0], [839, 48, 176, 34, 23, 1.1], [839, 330, 222, 30, 31, 1.0]];
   out += ferns.map(([x, y, a, len, seed, w]) => fernSvg(fern(x, y, a, len, seed), T.fern, w, [0.62, 0.5, 0.38])).join('');
   const specks = [[22, 34], [47, 68], [78, 18], [118, 42], [154, 26], [188, 62], [604, 18], [650, 32], [690, 60], [728, 26], [768, 54], [800, 72], [826, 92], [16, 142], [14, 238], [826, 182], [828, 270], [300, 312], [560, 312]];
@@ -689,7 +847,6 @@ function button(T, i, key, size) {
 <path d="M0 58L312 0H342L0 63Z" fill="url(#q-sheenB)"/>
 <path d="M358 64L480 12V64Z" fill="url(#q-iceRefl)"/>
 <path d="M0 56C70 64 160 64 240 62C330 60 410 63 480 55V64H0Z" fill="${T.btnBotShadow}" opacity=".4"/>
-<g class="q-anim q-bglint" style="--pd:${f(-i * 2.6, 1)}s"><rect x="-90" y="0" width="90" height="64" fill="url(#q-glint)" transform="skewX(-20)"/></g>
 </g>
 <rect x=".6" y=".6" width="478.8" height="62.8" rx="21.5" fill="none" stroke="url(#q-rim)" stroke-width="1.2"/>
 <path d="M26 2.2H154" fill="none" stroke="${arcTop}" stroke-width="1.4" stroke-linecap="round"/>
@@ -714,14 +871,16 @@ function plaque(T) {
   const dust = [[30, 60, 1.2, 0.35], [258, 84, 1.4, 0.35], [282, 46, 1.2, 0.3], [14, 148, 1, 0.3], [272, 188, 1.5, 0.4], [44, 170, 1.1, 0.3], [260, 224, 1.2, 0.35], [74, 64, 1, 0.28]];
   const sheen = `<path d="M0 104L126 0H180L0 142Z" fill="url(#q-sheenA)"/><path d="M0 168L214 0H228L0 185Z" fill="url(#q-sheenB)"/><path d="M180 240L288 176V240Z" fill="url(#q-iceRefl)"/>`;
   const rim = `<rect x=".55" y=".55" width="286.9" height="238.9" rx="27.5" fill="none" stroke="url(#q-rim)" stroke-width="1.1"/><path d="M104 3.4H184" fill="none" stroke="url(#q-arcL)" stroke-width="1.4" stroke-linecap="round"/><path d="M56 236.6H232" fill="none" stroke="url(#q-bot)" stroke-width="1.3" stroke-linecap="round"/>`;
-  let out = `<g transform="translate(528 54)"><g class="q-anim q-pop" style="--d:150ms"><rect y="6" width="288" height="240" rx="28" fill="${T.plqShadow}" opacity=".5"/><rect width="288" height="240" rx="28" fill="url(#q-pfill)"/><g clip-path="url(#q-plqclip)">${sheen}${fireplace(T)}</g><g clip-path="url(#q-plqclip)"><g class="q-anim q-pglint" opacity="0"><rect x="-110" y="0" width="110" height="240" fill="url(#q-glint)" transform="skewX(-18)"/></g></g>${rim}</g>`;
+  let out = `<g transform="translate(528 54)"><g class="q-anim q-pop" style="--d:150ms"><rect y="6" width="288" height="240" rx="28" fill="${T.plqShadow}" opacity=".5"/><rect width="288" height="240" rx="28" fill="url(#q-pfill)"/><g clip-path="url(#q-plqclip)">${sheen}${fireplace(T)}</g>${rim}</g>`;
   out += `<g class="q-anim q-pop" style="--d:200ms">${wire}${bulbs}</g>`;
   out += ornament(T, 44, 106, 12, aG, 'ornG') + ornament(T, 244, 105, 10, aI, 'ornI');
   out += `<g>${capS}</g><g transform="translate(288 0) scale(-1 1)">${capS2}</g>`;
   let fl = '';
   flk.forEach(([x, y, r, op, alt], i) => {
     const sc = f(r / 5.2, 2);
-    fl += `<g transform="translate(${x} ${y}) scale(${sc})"><use class="q-anim q-rot" style="animation-delay:${f(-i * 2.1, 1)}s" href="#q-flk" color="${alt ? T.flakeAlt : T.flake}" opacity="${op}"/></g>`;
+    const live = i === 0 || i === 2;
+    const den = alt ? T.flakeAlt : T.flake;
+    fl += `<g transform="translate(${x} ${y}) scale(${sc})"><use${live ? ` class="q-anim q-blink" style="--dl:${f(-i * 0.8, 1)}s"` : ''} href="#q-flk" color="${den}" opacity="${op}"/></g>`;
   });
   out += fl;
   twR.forEach(([x, y, s, op, alt], i) => {
@@ -752,7 +911,8 @@ function freezeLayer(T) {
     dust += `M${f(x - s, 1)} ${y}H${f(x + s, 1)}M${x} ${f(y - s, 1)}V${f(y + s, 1)}`;
   });
   const stars = [[62, 20, 5, 10, 3], [776, 22, 4.5, 18, 7], [30, 300, 4, 14, 13], [812, 302, 4, 9, 15]];
-  return `<g class="q-anim q-freeze">${veil}${ferns.map(([x, y, a, len, seed, w]) => fernSvg(fern(x, y, a, len, seed), T.fern, w, [0.78, 0.62, 0.46])).join('')}<path d="${dust}" fill="none" stroke="${T.freezeRim}" stroke-width="1.1" stroke-linecap="round" opacity=".8"/><g stroke="${T.freezeRim}" fill="none" stroke-width=".85" opacity=".7">${stars.map(([x, y, r, rot, seed]) => crystalStar(x, y, r, rot, seed)).join('')}</g></g>`;
+  const frost = `${ferns.map(([x, y, a, len, seed, w]) => fernSvg(fern(x, y, a, len, seed), T.fern, w, [0.78, 0.62, 0.46])).join('')}<path d="${dust}" fill="none" stroke="${T.freezeRim}" stroke-width="1.1" stroke-linecap="round" opacity=".8"/><g stroke="${T.freezeRim}" fill="none" stroke-width=".85" opacity=".7">${stars.map(([x, y, r, rot, seed]) => crystalStar(x, y, r, rot, seed)).join('')}</g>`;
+  return `<g id="q-freeze-veil">${veil}</g><g class="q-anim q-freeze">${frost}</g>`;
 }
 
 function snowLip(T) {
@@ -787,7 +947,7 @@ function pruneDefs(svg) {
   return svg.replace(m[0], `<defs>${defs}</defs>`);
 }
 
-const VER = 'v3';
+const VER = 'v4';
 const ALT = 'About me: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control.';
 const outDir = `${ROOT}assets/`;
 for (const [name, T] of Object.entries(THEMES)) {

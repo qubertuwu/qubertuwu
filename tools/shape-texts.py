@@ -19,13 +19,8 @@ from fontTools.varLib.instancer import instantiateVariableFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FONTS = {
+    # Single banner typeface: Golos Text SemiBold, used for every text string.
     "golos": {"file": "assets/fonts/GolosText[wght].ttf", "wght": 600, "precision": 2},
-    "fredoka": {
-        "file": "assets/fonts/Fredoka[wdth,wght].ttf",
-        "wght": 600,
-        "wdth": 100,
-        "precision": 2,
-    },
 }
 
 
