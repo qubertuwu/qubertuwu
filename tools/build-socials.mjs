@@ -200,14 +200,12 @@ const THEMES = {
     pillText: C['snow'],
     iconFill: C['snow'],
     iconShadow: 'rgba(6,11,24,.55)',
-    iconStroke: 'rgba(6,11,24,.36)',
+    iconStroke: 'rgba(6,11,24,.45)',
     snowShade: 'rgba(165,228,255,.95)',
     snowShadow: 'rgba(76,195,242,.42)',
     glint: 'rgba(242,251,255,.55)',
     rib1: 'rgba(34,211,238,.24)',
     rib2: 'rgba(165,228,255,.22)',
-    prism: 'rgba(255,209,102,.16)',
-    beam: 'rgba(242,251,255,.34)',
     snowTop: C['snow'],
     snowBot: 'rgba(165,228,255,.82)',
     snowEdge: 'rgba(242,251,255,.60)',
@@ -244,15 +242,13 @@ const THEMES = {
     pillTop: 'rgba(255,255,255,.98)',
     pillText: C['night-900'],
     iconFill: C['snow'],
-    iconShadow: 'rgba(18,28,51,.42)',
-    iconStroke: 'rgba(18,28,51,.72)',
+    iconShadow: 'rgba(18,28,51,.50)',
+    iconStroke: 'rgba(18,28,51,.88)',
     snowShade: 'rgba(76,195,242,.95)',
     snowShadow: 'rgba(76,195,242,.50)',
     glint: 'rgba(255,255,255,.82)',
     rib1: 'rgba(76,195,242,.22)',
     rib2: 'rgba(255,255,255,.85)',
-    prism: 'rgba(255,209,102,.20)',
-    beam: 'rgba(255,255,255,.85)',
     snowTop: C['snow'],
     snowBot: 'rgba(165,228,255,.88)',
     snowEdge: 'rgba(76,195,242,.42)',
@@ -359,13 +355,12 @@ function defs(T, keys, social = null, withPills = false) {
 <linearGradient id="s-left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.side}"/><stop offset="1" stop-color="${T.side}" stop-opacity="0"/></linearGradient>
 <linearGradient id="s-right" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${T.side}"/><stop offset="1" stop-color="${T.side}" stop-opacity="0"/></linearGradient>
 <linearGradient id="s-gloss" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.gloss}"/><stop offset=".65" stop-color="${T.gloss}" stop-opacity="0"/></linearGradient>
-<linearGradient id="s-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.gloss}" stop-opacity="0"/><stop offset=".5" stop-color="${T.gloss}"/><stop offset="1" stop-color="${T.gloss}" stop-opacity="0"/></linearGradient>
+<radialGradient id="s-sheen" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.gloss}"/><stop offset=".55" stop-color="${T.gloss}" stop-opacity=".55"/><stop offset="1" stop-color="${T.gloss}" stop-opacity="0"/></radialGradient>
 <linearGradient id="s-glint" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.glint}" stop-opacity="0"/><stop offset=".5" stop-color="${T.glint}"/><stop offset="1" stop-color="${T.glint}" stop-opacity="0"/></linearGradient>
 <radialGradient id="s-bokeh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.bokeh}"/><stop offset="1" stop-color="${T.bokeh}" stop-opacity="0"/></radialGradient>
-<linearGradient id="s-rib1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.rib1}" stop-opacity="0"/><stop offset=".5" stop-color="${T.rib1}"/><stop offset="1" stop-color="${T.rib1}" stop-opacity="0"/></linearGradient>
-<linearGradient id="s-rib2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.rib2}" stop-opacity="0"/><stop offset=".5" stop-color="${T.rib2}"/><stop offset="1" stop-color="${T.rib2}" stop-opacity="0"/></linearGradient>
-<linearGradient id="s-prism" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.rib1}" stop-opacity="0"/><stop offset=".32" stop-color="${T.rib1}" stop-opacity=".8"/><stop offset=".58" stop-color="${T.prism}"/><stop offset=".82" stop-color="${T.rib2}" stop-opacity=".8"/><stop offset="1" stop-color="${T.rib2}" stop-opacity="0"/></linearGradient>
-<linearGradient id="s-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.beam}" stop-opacity="0"/><stop offset=".5" stop-color="${T.beam}"/><stop offset="1" stop-color="${T.beam}" stop-opacity="0"/></linearGradient>
+<radialGradient id="s-rib1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.rib1}"/><stop offset=".55" stop-color="${T.rib1}" stop-opacity=".55"/><stop offset="1" stop-color="${T.rib1}" stop-opacity="0"/></radialGradient>
+<radialGradient id="s-rib2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.rib2}"/><stop offset=".55" stop-color="${T.rib2}" stop-opacity=".55"/><stop offset="1" stop-color="${T.rib2}" stop-opacity="0"/></radialGradient>
+<radialGradient id="s-pillgloss" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.pillGloss}"/><stop offset=".55" stop-color="${T.pillGloss}" stop-opacity=".6"/><stop offset="1" stop-color="${T.pillGloss}" stop-opacity="0"/></radialGradient>
 <linearGradient id="s-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.snowTop}"/><stop offset="1" stop-color="${T.snowBot}"/></linearGradient>
 ${pillDefs}
 <clipPath id="s-card"><rect x="0" y="0" width="${W}" height="${H}" rx="${RX}"/></clipPath>
@@ -430,12 +425,10 @@ function bgMarkup(T) {
 <rect width="${W}" height="18" fill="url(#s-top)"/>
 <rect x="0" y="0" width="86" height="${H}" fill="url(#s-left)"/>
 <rect x="${W - 86}" y="0" width="86" height="${H}" fill="url(#s-right)"/>
-<ellipse cx="168" cy="22" rx="215" ry="33" fill="url(#s-sheen)" opacity=".55" transform="rotate(-5 168 22)"/>
-<ellipse cx="690" cy="76" rx="185" ry="29" fill="url(#s-sheen)" opacity=".4" transform="rotate(-5 690 76)"/>
-<g class="q-anim q-rib q-rib1"><ellipse cx="300" cy="30" rx="300" ry="25" transform="rotate(-11 300 30)" fill="url(#s-rib1)"/></g>
-<g class="q-anim q-rib q-rib2"><ellipse cx="560" cy="70" rx="280" ry="22" transform="rotate(-8 560 70)" fill="url(#s-rib2)"/></g>
-<g class="q-anim q-prism" opacity=".55"><path d="M-240 -12H-60L-220 ${H + 12}H-400Z" fill="url(#s-prism)"/></g>
-<g class="q-anim q-beam" opacity="0"><path d="M-150 -10H30L-60 ${H + 10}H-240Z" fill="url(#s-beam)"/></g>
+<ellipse cx="168" cy="22" rx="230" ry="36" fill="url(#s-sheen)" opacity=".6" transform="rotate(-4 168 22)"/>
+<ellipse cx="690" cy="76" rx="200" ry="32" fill="url(#s-sheen)" opacity=".45" transform="rotate(-4 690 76)"/>
+<g class="q-anim q-rib q-rib1"><ellipse cx="300" cy="30" rx="300" ry="34" fill="url(#s-rib1)"/></g>
+<g class="q-anim q-rib q-rib2"><ellipse cx="560" cy="66" rx="280" ry="30" fill="url(#s-rib2)"/></g>
 ${snowFallMarkup(T)}
 <g class="q-anim q-drift">${[[142, 62, 15], [92, 26, 9], [704, 28, 11], [762, 66, 16], [186, 84, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#s-bokeh)"/>`).join('')}</g>
 ${ferns.map(([x, y, a, len, seed, w]) => fernSvg(fern(x, y, a, len, seed), T.fern, w)).join('')}
@@ -452,7 +445,7 @@ function rimMarkup(T) {
 }
 
 function glintMarkup() {
-  return `<g class="q-anim q-pglint" opacity="0"><path d="M-206 -4H-84L-130 ${H + 4}H-252Z" fill="url(#s-glint)" opacity=".22"/></g>`;
+  return `<g class="q-anim q-pglint" opacity="0"><rect x="-130" y="0" width="130" height="${H}" fill="url(#s-glint)" opacity=".18"/></g>`;
 }
 
 function pillSvg(T, s, i) {
@@ -465,67 +458,62 @@ function pillSvg(T, s, i) {
 <rect x="${x + 4}" y="${PILL_Y + 5.5}" width="${w - 8}" height="${PH - 3}" rx="${PR - 4}" fill="${T.pillShadow}" opacity=".18"/>
 <rect x="${x}" y="${PILL_Y}" width="${w}" height="${PH}" rx="${PR}" fill="url(#s-pill)"/>
 <g clip-path="url(#s-pc-${s.id})">
-<path d="M${x + 20} ${PILL_Y - 8}L${x + 50} ${PILL_Y - 8}L${x + 16} ${PILL_Y + PH + 8}L${x - 14} ${PILL_Y + PH + 8}Z" fill="${T.pillGloss}" opacity=".55"/>
-<path d="M${x + 78} ${PILL_Y - 8}L${x + 92} ${PILL_Y - 8}L${x + 58} ${PILL_Y + PH + 8}L${x + 44} ${PILL_Y + PH + 8}Z" fill="${T.pillGloss2}" opacity=".7"/>
-<ellipse cx="${cx + 2}" cy="${PILL_Y + 8.5}" rx="${Math.round(w * 0.3)}" ry="6" fill="${T.pillTop}" opacity=".20"/>
+<ellipse cx="${x + w * 0.30}" cy="${PILL_Y + 9.5}" rx="${Math.round(w * 0.27)}" ry="9" fill="url(#s-pillgloss)" opacity=".95"/>
+<ellipse cx="${cx + 2}" cy="${PILL_Y + 8.5}" rx="${Math.round(w * 0.3)}" ry="5.5" fill="${T.pillTop}" opacity=".18"/>
 <path d="M${x + 24} ${PILL_Y + PH - 5}Q${x + w / 2} ${PILL_Y + PH - 1} ${x + w - 24} ${PILL_Y + PH - 5}" fill="none" stroke="${T.pillGloss2}" stroke-width="1.2" opacity=".7"/>
 </g>
 <rect x="${x + 0.75}" y="${PILL_Y + 0.75}" width="${w - 1.5}" height="${PH - 1.5}" rx="${PR - 0.75}" fill="none" stroke="url(#s-prim)" stroke-width="1.3"/>
 <rect x="${x + 2.8}" y="${PILL_Y + 2.8}" width="${w - 5.6}" height="${PH - 5.6}" rx="${PR - 2.8}" fill="none" stroke="${T.pillInner}" stroke-width=".9"/>
 <path d="M${x + 18} ${PILL_Y + 2.6}H${x + w - 18}" fill="none" stroke="url(#s-ptop)" stroke-width="1.4" opacity=".9"/>
 ${snowCapMarkup(T, x, w)}
-<g class="q-anim q-medin" style="--d:${260 + i * 110}ms">
+<g class="q-anim q-medin" style="--d:${200 + i * 80}ms">
 <g transform="translate(${cx} ${cy})"><g class="q-anim q-iconbob" style="--wd:${(2.6 + i * 0.45).toFixed(2)}s;--wl:${(-i * 0.6).toFixed(2)}s"><g transform="translate(-14 -14)">${iconMarkup(T, s.icon)}</g></g></g>
 </g>
-<g class="q-anim q-labelin" style="--d:${340 + i * 110}ms"><g transform="translate(${fnum(lx, 2)} ${fnum(PILL_Y + BASE, 2)}) scale(${LABEL_SIZE})" fill="${T.pillText}">${textUses(s.label, LABEL_SIZE, LABEL_TRACK)}</g></g>
+<g class="q-anim q-labelin" style="--d:${260 + i * 80}ms"><g transform="translate(${fnum(lx, 2)} ${fnum(PILL_Y + BASE, 2)}) scale(${LABEL_SIZE})" fill="${T.pillText}">${textUses(s.label, LABEL_SIZE, LABEL_TRACK)}</g></g>
 </g>`;
 }
 
 function animatedPill(T, s, i) {
-  const inner = `<g class="q-anim q-float" style="--fd:${(4.6 + i * 0.6).toFixed(1)}s;--fl:${(-i * 0.9).toFixed(1)}s">${pillSvg(T, s, i)}</g>`;
-  const pop = `<g class="q-anim q-pop" style="--d:${80 + i * 110}ms">${inner}</g>`;
+  const inner = `<g class="q-anim q-float" style="--fd:${(4.8 + i * 0.6).toFixed(1)}s;--fl:${(-i * 0.9).toFixed(1)}s">${pillSvg(T, s, i)}</g>`;
+  const pop = `<g class="q-anim q-pop" style="--d:${60 + i * 80}ms">${inner}</g>`;
   return { pop, inner };
 }
 
 // ---- SVG builders ----
 const css = () => `
-.q-scene{animation:q-scenein 620ms ease both}
-.q-pop{animation:q-pop 760ms cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
-.q-medin{animation:q-medin 640ms cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
-.q-labelin{animation:q-labelin 560ms cubic-bezier(.05,.7,.1,1) both;animation-delay:var(--d,0ms)}
+.q-scene{animation:q-scenein 520ms ease both}
+.q-pop{animation:q-pop 560ms cubic-bezier(.22,.8,.24,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
+.q-medin{animation:q-medin 460ms cubic-bezier(.22,.8,.24,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
+.q-labelin{animation:q-labelin 480ms cubic-bezier(.22,.8,.24,1) both;animation-delay:var(--d,0ms)}
 .q-float{animation:q-float var(--fd,5s) ease-in-out var(--fl,0s) infinite alternate}
 .q-drift{animation:q-drift var(--bd,18s) ease-in-out infinite alternate}
 .q-twinkle{animation:q-twinkle var(--td,4.8s) ease-in-out var(--dl,0s) infinite alternate}
-.q-pglint{animation:q-pglint 11s linear infinite}
-.q-bg{animation:q-bgin 760ms cubic-bezier(.05,.7,.1,1) both;transform-box:fill-box;transform-origin:center}
-.q-rib1{animation:q-rib1 13s ease-in-out infinite alternate}
-.q-rib2{animation:q-rib2 17s ease-in-out infinite alternate}
-.q-prism{animation:q-prism 19s ease-in-out infinite alternate}
-.q-beam{animation:q-beam 9s linear infinite}
+.q-pglint{animation:q-pglint 10s linear infinite}
+.q-bg{animation:q-bgin 560ms cubic-bezier(.22,.8,.24,1) both;transform-box:fill-box;transform-origin:center}
+.q-rib1{animation:q-rib1 16s ease-in-out infinite alternate}
+.q-rib2{animation:q-rib2 20s ease-in-out infinite alternate}
 .q-snow-a{animation:q-snow-a 8.5s linear infinite}
 .q-snow-b{animation:q-snow-b 13s linear infinite}
 .q-snow-c{animation:q-snow-a 20s linear infinite}
-.q-driftgrow{animation:q-driftgrow 9s cubic-bezier(.22,.75,.28,1) .25s both;transform-box:fill-box;transform-origin:center bottom}
-.q-driftdots{animation:q-driftdots 9s ease both}
+.q-driftgrow{animation:q-driftgrow 7s cubic-bezier(.22,.8,.25,1) .2s both;transform-box:fill-box;transform-origin:center bottom}
+.q-driftdots{animation:q-driftdots 7s ease both}
 .q-iconbob{animation:q-iconbob var(--wd,3.1s) ease-in-out var(--wl,0s) infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes q-scenein{from{opacity:0}to{opacity:1}}
-@keyframes q-bgin{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
-@keyframes q-rib1{from{transform:translate(-24px,3px)}to{transform:translate(28px,-6px)}}
-@keyframes q-rib2{from{transform:translate(26px,5px)}to{transform:translate(-26px,-5px)}}
-@keyframes q-prism{from{transform:translate(0,0)}to{transform:translate(1260px,0)}}
-@keyframes q-beam{0%{transform:translateX(-80px);opacity:0}10%{opacity:.95}55%{transform:translateX(980px);opacity:.95}70%,100%{transform:translateX(1050px);opacity:0}}
+@keyframes q-bgin{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}
+@keyframes q-rib1{from{transform:translate(-18px,2px)}to{transform:translate(20px,-4px)}}
+@keyframes q-rib2{from{transform:translate(18px,3px)}to{transform:translate(-18px,-3px)}}
 @keyframes q-snow-a{0%{transform:translate(0,-96px)}50%{transform:translate(4px,-48px)}100%{transform:translate(0,0)}}
 @keyframes q-snow-b{0%{transform:translate(0,-96px)}50%{transform:translate(-4px,-48px)}100%{transform:translate(0,0)}}
-@keyframes q-driftgrow{0%{transform:scaleY(0);opacity:.5}10%{opacity:1}100%{transform:scaleY(1)}}
-@keyframes q-driftdots{0%,45%{opacity:0}85%,100%{opacity:1}}
-@keyframes q-iconbob{from{transform:translateY(-1.6px) rotate(-7deg)}to{transform:translateY(1.6px) rotate(7deg)}}
-@keyframes q-pop{from{opacity:0;transform:translateY(16px) scale(.72)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes q-medin{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:scale(1)}}
-@keyframes q-labelin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
-@keyframes q-float{from{transform:translateY(-2.6px)}to{transform:translateY(2.6px)}}
+@keyframes q-driftgrow{0%{transform:scaleY(0);opacity:.4}12%{opacity:1}100%{transform:scaleY(1)}}
+@keyframes q-driftdots{0%,35%{opacity:0}80%,100%{opacity:1}}
+@keyframes q-iconbob{from{transform:translateY(-1.2px) rotate(-4deg)}to{transform:translateY(1.2px) rotate(4deg)}}
+@keyframes q-pop{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes q-medin{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+@keyframes q-labelin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+@keyframes q-float{from{transform:translateY(-2.2px)}to{transform:translateY(2.2px)}}
 @keyframes q-drift{from{transform:translate(0,0)}to{transform:translate(12px,-7px)}}
 @keyframes q-twinkle{from{opacity:.15}to{opacity:.9}}
-@keyframes q-pglint{0%{transform:translateX(0);opacity:0}4%{opacity:1}16%{transform:translateX(1080px);opacity:1}22%,100%{transform:translateX(1080px);opacity:0}}
+@keyframes q-pglint{0%{transform:translateX(0);opacity:0}6%{opacity:1}22%{transform:translateX(1100px);opacity:1}30%,100%{transform:translateX(1100px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}
 @media (prefers-reduced-transparency:reduce){.q-glass{fill-opacity:1}}
 `;
@@ -558,7 +546,7 @@ function buildTile(T, tile) {
 <defs><clipPath id="s-tile">${tileClip(tile)}</clipPath>${defs(T, social ? [social.label] : [], social)}<style><![CDATA[${css()}]]></style></defs>
 <g transform="translate(0 ${PAD_TOP})"><g clip-path="url(#s-tile)">
 <g class="q-anim q-bg">${bgMarkup(T)}</g>
-${social ? `<g class="q-anim q-pop" style="--d:${80 + idx * 110}ms"><g class="q-anim q-float" style="--fd:${(4.6 + idx * 0.6).toFixed(1)}s;--fl:${(-idx * 0.9).toFixed(1)}s">${pillSvg(T, social, idx)}</g></g>` : ''}
+${social ? `<g class="q-anim q-pop" style="--d:${60 + idx * 80}ms"><g class="q-anim q-float" style="--fd:${(4.8 + idx * 0.6).toFixed(1)}s;--fl:${(-idx * 0.9).toFixed(1)}s">${pillSvg(T, social, idx)}</g></g>` : ''}
 ${snowLipMarkup(T)}
 ${glintMarkup()}
 ${rimMarkup(T)}
@@ -566,10 +554,10 @@ ${rimMarkup(T)}
 </svg>`;
 }
 
-const README_V = '7';
+const TILE_VER = 'v8';
 
 function readmeImg(name, pct, alt) {
-  return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light.svg?v=${README_V}"><img src="assets/${name}-dark.svg?v=${README_V}" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;
+  return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light-${TILE_VER}.svg"><img src="assets/${name}-dark-${TILE_VER}.svg" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;
 }
 
 function buildReadme() {
@@ -587,13 +575,13 @@ function buildReadme() {
 for (const [key, T] of Object.entries(THEMES)) {
   writeFileSync(`${ROOT}assets/socials-${key}.svg`, compact(buildFull(T, key)));
   for (const tile of TILES) {
-    writeFileSync(`${ROOT}assets/socials-${tile.name}-${key}.svg`, compact(buildTile(T, tile)));
+    writeFileSync(`${ROOT}assets/socials-${tile.name}-${key}-${TILE_VER}.svg`, compact(buildTile(T, tile)));
   }
 }
 const keep = new Set([
   'socials-dark.svg',
   'socials-light.svg',
-  ...TILES.flatMap((t) => [`socials-${t.name}-dark.svg`, `socials-${t.name}-light.svg`])
+  ...TILES.flatMap((t) => [`socials-${t.name}-dark-${TILE_VER}.svg`, `socials-${t.name}-light-${TILE_VER}.svg`])
 ]);
 for (const f of readdirSync(`${ROOT}assets`)) {
   if (f.startsWith('socials-') && f.endsWith('.svg') && !keep.has(f)) unlinkSync(`${ROOT}assets/${f}`);
