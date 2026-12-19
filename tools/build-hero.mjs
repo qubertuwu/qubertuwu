@@ -110,6 +110,8 @@ const POP = 'cubic-bezier(.34,1.56,.64,1)';
 const AVATAR = `data:image/webp;base64,${readFileSync(`${ROOT}assets/avatar.webp`).toString('base64')}`;
 const NIXOS_PATH =
   'M7.352 1.592l-1.364.002L5.32 2.75l1.557 2.713-3.137-.008-1.32 2.34H14.11l-1.353-2.332-3.192-.006-2.214-3.865zm6.175 0l-2.687.025 5.846 10.127 1.341-2.34-1.59-2.765 2.24-3.85-.683-1.182h-1.336l-1.57 2.705-1.56-2.72zm6.887 4.195l-5.846 10.125 2.696-.008 1.601-2.76 4.453.016.682-1.183-.666-1.157-3.13-.008L21.778 8.1l-1.365-2.313zM9.432 8.086l-2.696.008-1.601 2.76-4.453-.016L0 12.02l.666 1.157 3.13.008-1.575 2.71 1.365 2.315L9.432 8.086zM7.33 12.25l-.006.01-.002-.004-1.342 2.34 1.59 2.765-2.24 3.85.684 1.182H7.35l.004-.006h.001l1.567-2.698 1.558 2.72 2.688-.026-.004-.006h.01L7.33 12.25zm2.55 3.93l1.354 2.332 3.192.006 2.215 3.865 1.363-.002.668-1.156-1.557-2.713 3.137.008 1.32-2.34H9.881Z';
+const NIXOS_ICON_LINE =
+  'M6.629348 0L5.375147 0L4.748047 1.033493L6.181419 3.358852L3.40426 3.358852L2.239645 5.339713L12.631596 5.339713L11.377394 3.358852L8.510649 3.358852L6.539762 0L6.629348 0Zm5.554319 0L9.76485 0L14.960826 8.698564L16.125441 6.717703L14.692068 4.30622L16.662956 1.033493L16.035855 0L14.87124 0L13.437867 2.325359L12.004494 0L12.183667 0Zm6.181419 3.617225L13.16911 12.315789L15.587926 12.315789L17.021299 9.904306L21.052659 9.904306L21.67976 8.870813L21.052659 7.83732L18.275499 7.83732L19.5297 5.598087L18.275499 3.617225L18.365085 3.617225Zm-9.944022 2.980863L6.002247 5.598087L4.568875 8.009569L0.537515 8.009569L0 8.956938L0.6271 9.99043L3.40426 9.99043L1.970887 12.315789L3.225088 14.296651L8.421063 5.598087Zm-1.881301 3.617225L5.375147 11.196172L6.808519 13.607655L4.837632 16.966507L5.464733 18L6.629348 18L8.06272 15.67464L9.496093 18L11.914909 18L6.539762 9.215311Zm2.32923 3.358852L10.123194 14.555024L12.989938 14.555024L14.960826 17.913875L16.215027 17.913875L16.842126 16.880383L15.408755 14.555024L18.185913 14.555024L19.350529 12.574163L8.868992 12.574163Z';
 
 // ---- geometry ----
 const W = 840;
@@ -130,7 +132,7 @@ const NIX_TRACK = 0.45;
 const NIX_ICON = 14;
 const NIX_ICON_GAP = 7;
 const NAME_BASE = 148;
-const ROLE_BASE = 196;
+const ROLE_BASE = 200.62;
 const TYPED_BASE1 = 244;
 const TYPED_BASE2 = 285;
 const NIX_BASE = 320;
@@ -733,7 +735,7 @@ function glyphDefsFor(keys) {
   }
   return [...m].map(([id, d]) => `<path id="${id}" d="${d}"/>`).join('\n');
 }
-function textNode(key, { x, y, size, tracking = 0, fill, opacity = '' }) {
+function textNode(key, { x, y, size, tracking = 0, fill, opacity = '', sx = 1, sy = 1 }) {
   const c = COPY[key];
   const s = SHAPES[c.font].shapes[c.text];
   let uses = '';
@@ -742,7 +744,10 @@ function textNode(key, { x, y, size, tracking = 0, fill, opacity = '' }) {
     const xe = g.x + (g.c * tracking) / size;
     uses += `<use href="#${glyphId(c.font, g.d)}" transform="translate(${fnum(xe * 100, 2)} 0)"/>`;
   }
-  return `<g transform="translate(${fnum(x)} ${fnum(y)}) scale(${fnum(size * 0.01, 4)})" fill="${fill}"${opacity ? ` opacity="${opacity}"` : ''}>${uses}</g>`;
+  const uniform = sx === 1 && sy === 1;
+  const sc = uniform ? `scale(${fnum(size * 0.01, 4)})` : `scale(${fnum(size * 0.01 * sx, 4)} ${fnum(size * 0.01 * sy, 4)})`;
+  const p = uniform ? 3 : 4;
+  return `<g transform="translate(${fnum(x, p)} ${fnum(y, p)}) ${sc}" fill="${fill}"${opacity ? ` opacity="${opacity}"` : ''}>${uses}</g>`;
 }
 
 // ---- typing timeline ----
@@ -1366,26 +1371,33 @@ function avatarMarkup(T) {
 
 // ---- New Year garland inside the name plate (top edge, clear of the hat) ----
 function garlandMarkup(T) {
-  // endpoints, sag and bulbs stay inside PLATE (x 38..336, y 62..164, rx 30), right of the hat and clear of the Q/b ascenders
-  const xa = 190, xb = 316, xm = (xa + xb) / 2;
-  const y0 = 65.2, sag = 3.4, n = 5;
+  // Figma-transferred garland: cubic wire with two r2.1 anchors and five elliptical glow/lamp bulbs
   const cols = [T.garland1, T.garland2, T.garland3, T.garland4];
+  const bulbs = [
+    [138.3333, 67.3, 17.322, 0],
+    [180.2222, 69.4, 16.7556, 1],
+    [213.5947, 70.1, 17.322, 2],
+    [253.0221, 69.4, 16.7556, 3],
+    [288.856, 67.3, 17.322, 0],
+  ];
   let odd = '', even = '';
-  for (let i = 0; i < n; i++) {
-    const t = (i + 0.5) / n, mt = 1 - t;
-    const bx = mt * mt * xa + 2 * mt * t * xm + t * t * xb;
-    const by = y0 + 2 * mt * t * 2 * sag, gy = by + 5.4;
-    const col = cols[i % 4];
-    const bulb = `<circle cx="${fnum(bx, 1)}" cy="${fnum(gy, 1)}" r="7.8" fill="${col}" opacity=".30"/><rect x="${fnum(bx - 1.5, 1)}" y="${fnum(by, 1)}" width="3" height="3" rx=".7" fill="${T.garlandWire}"/><circle cx="${fnum(bx, 1)}" cy="${fnum(gy, 1)}" r="4.8" fill="${col}" stroke="${T.plateShadow}" stroke-width=".6" stroke-opacity=".35"/><circle cx="${fnum(bx - 1.6, 1)}" cy="${fnum(gy - 1.7, 1)}" r="1.5" fill="${T.plateShine}" opacity=".92"/><circle cx="${fnum(bx + 1.7, 1)}" cy="${fnum(gy + 1.9, 1)}" r="1" fill="${T.garland2}" opacity=".55"/>`;
+  bulbs.forEach(([bx, by, w, ci], i) => {
+    const col = cols[ci], wide = w > 17;
+    const capW = wide ? 3.2852 : 3.1778, lightW = wide ? 10.1543 : 9.8222, hiW = wide ? 2.9866 : 2.8889;
+    const cx = bx + w / 2, hiCx = cx - hiW / 2;
+    const bulb = `<ellipse cx="${fnum(cx, 4)}" cy="${fnum(by + 5.8, 2)}" rx="${fnum(w / 2, 4)}" ry="5.8" fill="${col}" opacity=".32"/>` +
+      `<rect x="${fnum(cx - capW / 2, 4)}" y="${fnum(by + 1.6, 2)}" width="${capW}" height="2.2" rx=".5" fill="${T.garlandWire}"/>` +
+      `<ellipse cx="${fnum(cx, 4)}" cy="${fnum(by + 6.2, 2)}" rx="${fnum(lightW / 2, 4)}" ry="3.4" fill="${col}"/>` +
+      `<ellipse cx="${fnum(hiCx, 4)}" cy="${fnum(by + 5.2, 2)}" rx="${fnum(hiW / 2, 4)}" ry="1" fill="${T.plateShine}" opacity=".9"/>`;
     if (i % 2) odd += bulb;
     else even += bulb;
-  }
-  return `<path d="M${xa} ${y0}Q${xm} ${fnum(y0 + 2 * sag, 2)} ${xb} ${y0}" fill="none" stroke="${T.garlandWire}" stroke-width="1.7" stroke-linecap="round"/><g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g><circle cx="${xa}" cy="${y0}" r="2.9" fill="${T.garland2}"/><circle cx="${xb}" cy="${y0}" r="2.9" fill="${T.garland2}"/>`;
+  });
+  return `<path d="M134 67.1C194.6667 73.7667 255.3333 73.7667 316 67.1" fill="none" stroke="${T.garlandWire}" stroke-width="1.15" stroke-linecap="round"/><g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g><circle cx="133.1" cy="66.1" r="2.1" fill="${T.garland2}"/><circle cx="316" cy="67.2" r="2.1" fill="${T.garland2}"/>`;
 }
 
 // ---- Santa hat perched askew on the Q, striped scarf wrapped around the t ----
 function hatMarkup(T) {
-  return santaHat(T, 62, 70, 40, 32, { tilt: -15 });
+  return santaHat(T, 58, 38, 71, 62);
 }
 function scarfMarkup(T) {
   return letterScarf(T, 286, 118, 26, 11, { tailDir: 'right' });
@@ -1437,7 +1449,7 @@ function copyMarkup(T) {
 ${nameMarkup(T)}
 <!-- FULL-STACK DEVELOPER -->
 <g class="q-anim q-enter" style="--d:220ms">
-${textNode('role', { x: X - lsb('role', ROLE_SIZE), y: ROLE_BASE, size: ROLE_SIZE, tracking: ROLE_TRACK, fill: T.role })}
+${textNode('role', { x: X - lsb('role', ROLE_SIZE) - 1.989, y: ROLE_BASE, size: ROLE_SIZE, tracking: ROLE_TRACK, fill: T.role })}
 </g>
 <!-- typed tagline -->
 <g class="q-anim q-enter" style="--d:280ms">
@@ -1461,8 +1473,8 @@ ${textNode('role', { x: X - lsb('role', ROLE_SIZE), y: ROLE_BASE, size: ROLE_SIZ
 </g>
 <!-- I use NixOS btw -->
 <g class="q-anim q-enter" style="--d:380ms">
-<use href="#q-ico-nixos" transform="translate(${fnum(X, 2)} ${fnum(NIX_BASE - 11.5, 2)}) scale(${(NIX_ICON / 24).toFixed(4)})" fill="${T.nixIcon}"/>
-${textNode('nixos', { x: X + NIX_ICON + NIX_ICON_GAP - lsb('nixos', NIX_SIZE), y: NIX_BASE, size: NIX_SIZE, tracking: NIX_TRACK, fill: T.nixos })}
+<path d="${NIXOS_ICON_LINE}" transform="translate(49 308)" fill="${T.nixIcon}"/>
+${textNode('nixos', { x: 79.4451, y: 323.6019, size: NIX_SIZE, tracking: NIX_TRACK, fill: T.nixos, sx: 1.5358436735, sy: 1.4765162922 })}
 </g>`;
 }
 
@@ -1644,7 +1656,7 @@ ${FRAME_BORDER}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
-const README_VER = '-v95';
+const README_VER = '-v96';
 function readmeImg(name, widthAttr, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${README_VER}.svg"><img src="assets/${name}-dark${README_VER}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }

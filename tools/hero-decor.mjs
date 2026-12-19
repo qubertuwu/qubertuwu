@@ -120,17 +120,21 @@ export function letterScarf(T,x,y,w,h,{tailDir='right'}={}){
   return `<g class="q-scarf">${defs}${band}${tail(-14)}${tail(11)}${knot}</g>`;
 }
 
-// santaHat(T,x,y,w,h,{tilt}) — sits inside the box (x,y,w,h), e.g. on top of a letter; tilt rotates around box centre
-export function santaHat(T,x,y,w,h,{tilt=0}={}){
-  const red=T?.hatRed||MO,redD=T?.hatRedDark||red,fA=T?.hatFurA||SN,fB=T?.hatFurB||I3,B=id(),F=id(),P=id(),bh=Math.max(8,h*.24),by=y+h-bh,L=x+w*.07,Rt=x+w*.95,tx=x+w*.84,ty=y+h*.22,pr=Math.min(w*.15,h*.2);
-  // Opaque fills only: no alpha stops in the red crown, fur band or pompon.
-  const defs=`<defs>${lg(B,'.8','1',s(0,red)+s(.22,red)+s(1,redD))}${lg(F,'0','1',s(0,fA)+s(.6,fA)+s(1,fB))}${rg(P,s(0,fA)+s(.55,fA)+s(1,fB),' cx=".36" cy=".3" r=".78"')}</defs>`;
-  const g=Pa(`M${r(L)} ${r(by+2)}C${r(x+w*.08)} ${r(y+h*.48)} ${r(x+w*.42)} ${r(y-h*.04)} ${r(tx)} ${r(ty)}C${r(x+w*.66)} ${r(y+h*.3)} ${r(x+w*.8)} ${r(y+h*.56)} ${r(Rt)} ${r(by+2)}Z`,`url(#${B})`,S(a(N9,.25),.8,' stroke-linejoin="round"'))+
-    Pn(`M${r(L+w*.06)} ${r(by-2)}C${r(x+w*.12)} ${r(y+h*.48)} ${r(x+w*.42)} ${r(y+h*.06)} ${r(tx-w*.04)} ${r(ty+h*.06)}`,SN,r(Math.max(1.2,h*.04)),` opacity="${T?.id==='light'?.55:.5}"`)+
-    R(r(x),r(by),r(w),r(bh),r(bh/2),`url(#${F})`,S(a(I3,.55),.7))+Pn(`M${r(x+bh*.7)} ${r(by+bh*.28)}H${r(x+w-bh*.9)}`,SN,r(Math.max(1.2,bh*.16)),' opacity=".85"')+
-    [[.3,.68],[.58,.62],[.82,.7]].map(([u,v])=>Ci(r(x+w*u),r(by+bh*v),r(bh*.11),a(I3,.55))).join('')+Ci(r(tx),r(ty),r(pr),`url(#${P})`,S(a(I3,.55),.7))+Ci(r(tx-pr*.3),r(ty-pr*.32),r(pr*.3),SN,' opacity=".85"');
-  const at=tilt?` transform="rotate(${r(tilt)} ${r(x+w/2)} ${r(y+h/2)})"`:'';
-  return `<g${at}>${defs}${g}</g>`;
+// santaHat(T,x,y) — Figma-matched hat transplanted at (x,y) (paths are in the 71×62 hat box)
+export function santaHat(T,x=58,y=38,w=71,h=62,{tilt=0}={}){
+  const red=T?.hatRed||MO,snow=T?.hatFurA||SN,ice=T?.hatFurB||I3,B=id(),F=id(),P=id();
+  const defs=`<defs><linearGradient id="${B}" x1="11.2433" y1="6.91831" x2="27.8984" y2="56.4274" gradientUnits="userSpaceOnUse">${s(0,snow,.25)}${s(.22,red)}${s(1,N9,.42)}</linearGradient><linearGradient id="${F}" x1="2.01555" y1="38.3205" x2=".000149" y2="51.6726" gradientUnits="userSpaceOnUse">${s(0,snow)}${s(.6,snow)}${s(1,ice,.86)}</linearGradient><radialGradient id="${P}" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(56.9162 13.5591) rotate(8.5836) scale(14.8347 15.7989)">${s(0,snow)}${s(.55,snow)}${s(1,ice,.86)}</radialGradient></defs>`;
+  const g=Pa('M5.89958 42.3208C9.20692 24.6572 34.7122 .101916 58.9443 17.9621C47.0159 20.5316 53.6959 35.7425 61.0633 50.6474L5.89958 42.3208Z',`url(#${B})`,S(N9,.8,' stroke-linejoin="round" stroke-opacity=".25"'))+
+    Pn('M10.6685 36.2125C11.7144 25.0357 33.9061 5.44279 55.9532 20.7882',snow,1.28,' stroke-opacity=".4"')+
+    Pa('M58.433 46.8363L8.28415 39.2667C4.8221 38.7441 1.56439 41.3095 1.00785 44.9965C.451313 48.6836 2.8067 52.0962 6.26875 52.6188L56.4176 60.1884C59.8796 60.711 63.1373 58.1456 63.6939 54.4586C64.2504 50.7715 61.895 47.3589 58.433 46.8363Z',`url(#${F})`,S(ice,.7,' stroke-opacity=".55"'))+
+    Pn('M10.2271 43.3837L52.8536 49.8179',snow,1.28,' opacity=".85"')+
+    Pa('M19.2291 51.7072C19.9907 51.8222 20.7074 51.2578 20.8299 50.4467C20.9523 49.6355 20.4341 48.8847 19.6725 48.7698C18.9108 48.6548 18.1941 49.2192 18.0717 50.0303C17.9493 50.8415 18.4674 51.5923 19.2291 51.7072Z',ice,' fill-opacity=".55"')+
+    Pa('M36.9021 53.5555C37.6637 53.6705 38.3804 53.1061 38.5029 52.295C38.6253 51.4838 38.1071 50.733 37.3454 50.6181C36.5838 50.5031 35.8671 51.0675 35.7447 51.8786C35.6222 52.6898 36.1404 53.4405 36.9021 53.5555Z',ice,' fill-opacity=".55"')+
+    Pa('M51.7854 56.8945C52.547 57.0095 53.2637 56.4451 53.3862 55.634C53.5086 54.8228 52.9904 54.072 52.2288 53.9571C51.4671 53.8421 50.7504 54.4065 50.628 55.2176C50.5055 56.0288 51.0237 56.7796 51.7854 56.8945Z',ice,' fill-opacity=".55"')+
+    Pa('M57.4328 27.9762C62.6259 28.7601 67.5125 24.9121 68.3473 19.3815C69.1821 13.8509 65.649 8.73196 60.4559 7.9481C55.2629 7.16424 50.3763 11.0122 49.5415 16.5429C48.7067 22.0735 52.2397 27.1924 57.4328 27.9762Z',`url(#${P})`,S(ice,.7,' stroke-opacity=".55"'))+
+    Pa('M56.1537 17.3361C57.7117 17.5712 59.1776 16.4168 59.4281 14.7577C59.6785 13.0985 58.6186 11.5628 57.0607 11.3276C55.5027 11.0925 54.0368 12.2469 53.7863 13.9061C53.5359 15.5653 54.5958 17.1009 56.1537 17.3361Z',snow,' opacity=".85"');
+  const at=tilt?` rotate(${r(tilt)} ${r(x+w/2)} ${r(y+h/2)})`:'';
+  return `<g transform="translate(${r(x)} ${r(y)})${at}">${defs}${g}</g>`;
 }
 
 // DECOR_CSS — .q-garland bulbs twinkle; .q-sway on a wrapper <g> sways; both off under reduced-motion
