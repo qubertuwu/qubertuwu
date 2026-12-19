@@ -1,7 +1,7 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = "/home/qubert/Документы/Qubert-Portfolio/profile/";
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(`${ROOT}${p}`, 'utf8');
 const readJson = (p) => JSON.parse(read(p));
 const compact = (svg) => svg.split(/(<style><!\[CDATA\[[\s\S]*?\]\]><\/style>)/).map((p) => (p.startsWith('<style>') ? p : p.replace(/\n/g, ''))).join('');
@@ -33,6 +33,7 @@ const bez = (P, t) => {
   const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
   return [a[0] * w[0] + b[0] * w[1] + c[0] * w[2] + d[0] * w[3], a[1] * w[0] + b[1] * w[1] + c[1] * w[2] + d[1] * w[3]];
 };
+
 
 // ---- shaped text ----
 const TITLE = 'aboutTitle';
@@ -195,200 +196,46 @@ function palette(mode) {
     twMain: d ? C['cyan-400'] : C['ice-500'],
     dustHex: d ? C.snow : C['ice-500'],
     glintP: [[0, 'rgba(242,251,255,0)'], [0.5, d ? 'rgba(242,251,255,.24)' : 'rgba(255,255,255,.5)'], [1, 'rgba(242,251,255,0)']],
+    // ---- v2: unified with hero/socials night palette ----
+    bg0: d ? C['night-900'] : C.snow,
+    bg: d ? [[0, C['night-900']], [0.58, C['night-800']], [1, C['night-700']]] : [[0, C.snow], [0.58, 'rgba(165,228,255,.72)'], [1, 'rgba(76,195,242,.34)']],
+    glowA: d ? 'rgba(76,195,242,.22)' : 'rgba(255,255,255,.85)',
+    glowB: d ? 'rgba(34,211,238,.10)' : 'rgba(76,195,242,.14)',
+    vign: d ? 'rgba(6,11,24,.35)' : 'rgba(76,195,242,.10)',
+    topBand: d ? 'rgba(242,251,255,.16)' : 'rgba(255,255,255,.42)',
+    side: d ? 'rgba(165,228,255,.16)' : 'rgba(255,255,255,.58)',
+    gloss: d ? 'rgba(242,251,255,.10)' : 'rgba(255,255,255,.24)',
+    rib1: d ? [[0, C['cyan-400'], 0.24], [0.55, C['cyan-400'], 0.13], [1, C['cyan-400'], 0]] : [[0, C['ice-500'], 0.18], [0.55, C['ice-500'], 0.10], [1, C['ice-500'], 0]],
+    rib2: d ? [[0, C['ice-300'], 0.22], [0.55, C['ice-300'], 0.12], [1, C['ice-300'], 0]] : [[0, C['ice-500'], 0.14], [0.55, C['ice-500'], 0.08], [1, C['ice-500'], 0]],
+    snowTop: d ? C.snow : 'rgb(255,255,255)',
+    snowBot: d ? 'rgba(165,228,255,.82)' : 'rgba(186,233,255,.96)',
+    snowEdge: d ? 'rgba(242,251,255,.60)' : 'rgba(46,150,205,.62)',
+    snowShadow: d ? 'rgba(4,10,22,.45)' : 'rgba(34,135,190,.36)',
+    frameA: d ? 'rgba(242,251,255,.58)' : 'rgba(255,255,255,1)',
+    frameM: d ? 'rgba(242,251,255,.14)' : 'rgba(18,28,51,.10)',
+    frameB: d ? 'rgba(76,195,242,.48)' : 'rgba(18,28,51,.24)',
+    inner: d ? 'rgba(242,251,255,.08)' : 'rgba(18,28,51,.06)',
+    glintC: d ? 'rgba(242,251,255,.85)' : 'rgba(255,255,255,.95)',
+    tw: d ? C['cyan-400'] : C['ice-500'],
+    twinkle: d ? C['cyan-400'] : C['ice-500'],
+    fern: d ? C['ice-300'] : C['ice-500'],
+    star: d ? C['ice-300'] : C['ice-500'],
+    speck: d ? C.snow : C['night-700'],
+    bokeh: d ? [[0, C['ice-300'], 0.20], [1, C['ice-300'], 0]] : [[0, C.snow, 0.60], [1, C.snow, 0]],
+    freezeVeil: d ? 'rgba(165,228,255,.12)' : 'rgba(255,255,255,.22)',
+    freezeRim: d ? 'rgba(215,243,255,.42)' : 'rgba(255,255,255,.72)',
+    freezeEdge: d ? 'rgba(165,228,255,.28)' : 'rgba(76,195,242,.22)',
+    noise: d ? 'rgba(242,251,255,.14)' : 'rgba(18,28,51,.06)',
+    decoBark: C.bark,
+    decoBox: d ? 'rgba(165,228,255,.20)' : 'rgba(255,255,255,.76)',
+    decoBoxEdge: d ? 'rgba(242,251,255,.58)' : 'rgba(18,28,51,.30)',
+    decoGold: C.gold,
+    decoLeaf: C['ice-500'],
+    decoLid: d ? 'rgba(76,195,242,.34)' : 'rgba(76,195,242,.24)',
+    decoCord: d ? 'rgba(242,251,255,.34)' : 'rgba(18,28,51,.26)',
+    decoRed: C.moroz,
+    decoGlow: d ? 'rgba(255,209,102,.30)' : 'rgba(227,154,0,.20)',
   };
-}
-
-// ---- defs + css ----
-function flakeDef() {
-  let d = '';
-  for (let k = 0; k < 6; k++) {
-    const a = (k * Math.PI) / 3, c = Math.cos(a), s = Math.sin(a);
-    d += `M0 0L${f(5 * c)} ${f(5 * s)}`;
-    const bx = 3.1 * c, by = 3.1 * s;
-    for (const sg of [-1, 1]) {
-      const ba = a + (sg * Math.PI) / 3;
-      d += `M${f(bx)} ${f(by)}L${f(bx + 1.7 * Math.cos(ba))} ${f(by + 1.7 * Math.sin(ba))}`;
-    }
-  }
-  return `<g id="q-flk" fill="none" stroke="currentColor" stroke-width=".95" stroke-linecap="round"><path d="${d}"/></g>`;
-}
-
-function defs(T) {
-  const out = [];
-  out.push(lin('q-bg', T.bg, 0, 0, 0, 1));
-  out.push(rad('q-aur1', T.aur1, 0.18, 0.08, 0.62));
-  out.push(rad('q-aur2', T.aur2, 0.86, 0.94, 0.6));
-  out.push(rad('q-aur3', T.aur3, 0.52, 1, 0.5));
-  out.push(rad('q-aur4', T.aur4, 0.68, 0.72, 0.34));
-  out.push(rad('q-bokeh', T.bokeh));
-  out.push(rad('q-twg', T.twGlow));
-  out.push(lin('q-edge', T.edge, 0, 0, 0.35, 1));
-  out.push(lin('q-rule', T.rule, 0, 0, 1, 0));
-  out.push(lin('q-seal', [[0, T.sealA], [0.55, T.sealA], [1, T.sealB]], 0.2, 0, 0.8, 1));
-  out.push(rad('q-sealglow', T.sealGlow));
-  out.push(lin('q-rim', T.rim, 0, 0, 1, 1));
-  out.push(lin('q-bfill', T.btnFill, 0, 0, 0.86, 1));
-  out.push(lin('q-pfill', T.plqFill, 0.1, 0, 0.86, 1));
-  out.push(lin('q-sheenA', T.sheenA, 0, 0, 1, 1));
-  out.push(lin('q-sheenB', T.sheenB, 0, 0, 1, 1));
-  out.push(lin('q-iceRefl', T.iceRefl, 1, 0.55, 0, 1));
-  out.push(lin('q-arcL', T.arcL, 0, 0, 1, 0));
-  out.push(lin('q-arcR', T.arcR, 0, 0, 1, 0));
-  out.push(lin('q-bot', T.bot, 0, 0, 1, 0));
-  out.push(lin('q-glint', T.glint, 0, 0, 1, 0));
-  out.push(lin('q-cap', T.cap, 0, 0, 0, 1));
-  out.push(lin('q-capsh', T.capShadow, 0, 0, 0, 1));
-  out.push(lin('q-bank1', T.bank1, 0, 0, 0, 1));
-  out.push(lin('q-bank2', T.bank2, 0, 0, 0, 1));
-  out.push(lin('q-brick', T.brick, 0, 0, 0, 1));
-  out.push(lin('q-mantel', T.mantel, 0, 0, 0, 1));
-  out.push(lin('q-hearth', T.hearth, 0, 0, 0, 1));
-  out.push(lin('q-firebox', T.firebox, 0, 0, 0, 1));
-  out.push(lin('q-flO', T.flameO, 0, 1, 0, 0));
-  out.push(lin('q-flM', T.flameM, 0, 1, 0, 0));
-  out.push(lin('q-flC', T.flameC, 0, 1, 0, 0));
-  out.push(rad('q-fglow', T.fireGlow, 0.5, 0.6, 0.5));
-  out.push(lin('q-log', T.log, 0, 0, 0, 1));
-  out.push(lin('q-cuff', T.cuff, 0, 0, 0, 1));
-  out.push(lin('q-stockA', T.stockA, 0, 0, 1, 1));
-  out.push(lin('q-stockB', T.stockB, 0, 0, 1, 1));
-  out.push(lin('q-candle', T.candle, 0, 0, 1, 0));
-  out.push(rad('q-gshadow', T.gshadow));
-  out.push(rad('q-berry', T.berry, 0.35, 0.3, 0.72));
-  out.push(lin('q-goldcap', T.goldcap, 0, 0, 0, 1));
-  out.push(lin('q-wreath', T.wreath, 0, 0, 1, 1));
-  out.push(rad('q-emb', T.emb, 0.34, 0.26, 0.84));
-  out.push(rad('q-ornG', T.ornG, 0.36, 0.28, 0.78));
-  out.push(rad('q-ornI', T.ornI, 0.36, 0.28, 0.78));
-  out.push(rad('q-bglow', T.bulbGlow));
-  T.bulbs.forEach((c, i) => {
-    out.push(rad(`q-glow${i}`, [[0, c, T.dark ? 0.62 : 0.55], [0.42, c, T.dark ? 0.26 : 0.23], [1, c, 0]]));
-    out.push(rad(`q-lamp${i}`, [[0, rgbL(c, 0.8)], [0.52, c], [1, rgbL(c, -0.4)]], 0.5, 0.34, 0.66));
-  });
-  out.push(rad('q-embDisc', [[0, C.snow], [0.36, C['ice-300']], [0.76, C['ice-500']], [1, rgbL(C['ice-500'], -0.5)]], 0.34, 0.26, 0.84));
-  out.push(lin('q-glintP', T.glintP, 0, 0, 1, 0));
-  out.push(`<clipPath id="q-chimclip"><rect x="103" y="56" width="82" height="42" rx="4"/></clipPath>`);
-  out.push(`<clipPath id="q-bodyclip"><rect x="86" y="103" width="116" height="103" rx="5"/></clipPath>`);
-  out.push(`<clipPath id="q-btnclip"><rect width="480" height="64" rx="22"/></clipPath>`);
-  out.push(`<clipPath id="q-plqclip"><rect width="288" height="240" rx="28"/></clipPath>`);
-  out.push(`<clipPath id="q-frameclip"><rect width="840" height="352" rx="28"/></clipPath>`);
-  out.push(flakeDef());
-  out.push(glyphDefs());
-  return out.join('');
-}
-
-const CSS = `
-.q-anim{will-change:auto}
-.q-pop{transform-box:fill-box;transform-origin:center;animation:q-pop .7s cubic-bezier(.34,1.56,.64,1) both}
-@keyframes q-pop{0%{opacity:0;transform:translateY(10px) scale(.96)}100%{opacity:1;transform:none}}
-.q-tin{animation:q-tin .55s ease-out both}
-@keyframes q-tin{0%{opacity:0;transform:translateY(5px)}100%{opacity:1;transform:none}}
-.q-capfade{transform-box:fill-box;transform-origin:center;animation:q-capfade .75s cubic-bezier(.34,1.56,.64,1) both}
-@keyframes q-capfade{0%{opacity:0;transform:translateY(-4px) scale(.7)}100%{opacity:1;transform:none}}
-.q-tw{transform-box:fill-box;transform-origin:center;animation:q-tw 2.8s ease-in-out infinite}
-@keyframes q-tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
-.q-glint{animation:q-glintx 6.6s cubic-bezier(.22,1,.36,1) infinite}
-@keyframes q-glintx{0%{transform:translateX(-150px)}26%{transform:translateX(var(--gw,600px))}100%{transform:translateX(var(--gw,600px))}}
-.q-bglow{transform-box:fill-box;transform-origin:center;animation:q-bglow 1.9s ease-in-out infinite}
-@keyframes q-bglow{0%,100%{opacity:.4;transform:scale(.82)}50%{opacity:1;transform:scale(1.28)}}
-.q-blink{transform-box:fill-box;transform-origin:center;animation:q-blink 2.6s ease-in-out infinite}
-@keyframes q-blink{0%,100%{opacity:.95}50%{opacity:.55}}
-.q-ignite{transform-box:fill-box;transform-origin:50% 100%;animation:q-ignite 1.3s cubic-bezier(.22,1,.36,1) .5s both}
-@keyframes q-ignite{0%{opacity:0;transform:scale(.12) translateY(8px)}45%{opacity:1;transform:scale(1.08)}68%{transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
-.q-flick{transform-box:fill-box;transform-origin:50% 100%;animation:q-flick 1.1s ease-in-out infinite alternate}
-@keyframes q-flick{0%{transform:scale(1,1) skewX(0deg)}25%{transform:scale(.96,1.08) skewX(-2deg)}55%{transform:scale(1.04,.93) skewX(1.5deg)}100%{transform:scale(.99,1.05) skewX(-1deg)}}
-.q-fglow{transform-box:fill-box;transform-origin:50% 70%;animation:q-fglow 1.8s ease-in-out infinite alternate}
-@keyframes q-fglow{0%{opacity:.72;transform:scale(.94)}100%{opacity:1;transform:scale(1.08)}}
-.q-cflame{transform-box:fill-box;transform-origin:50% 100%;animation:q-cflame .8s ease-in-out infinite alternate}
-@keyframes q-cflame{0%{transform:scaleY(1) skewX(0deg)}100%{transform:scaleY(1.14) skewX(3deg)}}
-.q-ember{animation:q-ember 2.8s linear infinite}
-@keyframes q-ember{0%{transform:translate(0,0);opacity:0}12%{opacity:.95}70%{opacity:.75}100%{transform:translate(-4px,-34px);opacity:0}}
-.q-driftgrow{transform-box:fill-box;transform-origin:50% 100%;animation:q-driftgrow 1s cubic-bezier(.22,1,.36,1) both}
-@keyframes q-driftgrow{0%{opacity:0;transform:translateY(14px) scaleY(.2)}60%{opacity:1;transform:translateY(-2px) scaleY(1.04)}100%{opacity:1;transform:none}}
-.q-fall{transform-box:fill-box;transform-origin:0 0;animation:q-fall 13s linear infinite}
-@keyframes q-fall{0%{transform:translate(-8px,-30px);opacity:0}10%{opacity:.9}50%{transform:translate(8px,170px)}90%{opacity:.8}100%{transform:translate(-5px,370px);opacity:0}}
-.q-rot{transform-box:fill-box;transform-origin:center;animation:q-rot 26s linear infinite}
-@keyframes q-rot{100%{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}
-`;
-
-// ---- header, backdrop, buttons ----
-const CAP_BTN = 'M0 7C0 3.2 5 1.2 13 .9C28-.1 46 .3 60 1.5C70 2.4 77 4.2 80 6.8C74 8.9 64 8.3 55 8.8C45 9.4 36 7.4 27 8.4C18 9.4 9 9 3 9.5C0 9.6-1 9 0 7Z';
-const CAP_TL_R = 'M-2 15C-2 8 5 3 16 2C34 0 56 1 72 3C83 4 90 7 93 11C88 14 78 13 70 14C58 16 46 13 34 15C23 16 13 16 7 17C3 18 0 18-2 15Z';
-
-function backdrop(T) {
-  let seed = 19;
-  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-  let dots = '', flakes = '';
-  for (let i = 0; i < 30; i++) {
-    const x = f(rnd() * 836 + 2), y = f(rnd() * 342 + 4), r = f(rnd() * 1.3 + 0.7, 2), o = f(rnd() * 0.55 + 0.2, 2);
-    dots += `<circle cx="${x}" cy="${y}" r="${r}" fill="${i % 3 ? T.dot : T.dotDim}" opacity="${o}"/>`;
-  }
-  const bokeh = [[34, 326, 24], [512, 322, 16], [822, 306, 20], [16, 58, 13], [826, 52, 15]];
-  for (const [x, y, r] of bokeh) flakes += `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#q-bokeh)"/>`;
-  const stars = [[18, 112, 3.6], [822, 118, 3.2], [500, 320, 3.0], [141, 338, 2.6], [702, 26, 2.4]];
-  let tw = '';
-  stars.forEach(([x, y, s], i) => {
-    tw += `<g transform="translate(${x} ${y})"><circle r="${f(s * 2.6, 1)}" fill="url(#q-twg)"/><path class="q-anim q-tw" style="animation-delay:${f(-i * 0.6, 1)}s" d="M0-${s}Q.4-.4 ${s} 0Q.4.4 0 ${s}Q-.4.4-${s} 0Q-.4-.4 0-${s}Z" fill="${T.tw}"/></g>`;
-  });
-  return `<g id="q-backdrop"><rect width="840" height="352" fill="url(#q-bg)"/><rect width="840" height="352" fill="url(#q-aur1)"/><rect width="840" height="352" fill="url(#q-aur2)"/><rect width="840" height="352" fill="url(#q-aur3)"/><rect width="840" height="352" fill="url(#q-aur4)"/>${flakes}<g id="q-snow-dots">${dots}</g>${tw}</g>`;
-}
-
-function header(T) {
-  let petals = '';
-  for (let k = 0; k < 12; k++) {
-    const a = (k * Math.PI) / 6;
-    petals += `<circle cx="${f(42 + Math.cos(a) * 11.2)}" cy="${f(32 + Math.sin(a) * 11.2)}" r="6.2"/>`;
-  }
-  const flame = 'M42 23.2C45 27 48.2 28.6 46.6 34.2C46 37.2 44.1 39.6 42 39.6C39.9 39.6 38 37.2 37.4 34.2C36.7 31.6 38.5 29.8 39.2 27.6C40.6 28.8 41.3 28 42 23.2Z';
-  const base = 32 + 0.35 * 26;
-  return `<g id="q-heading">
-<circle cx="42" cy="32" r="29" fill="url(#q-sealglow)"/>
-<g class="q-anim q-pop" style="animation-delay:40ms">
-<g fill="url(#q-seal)">${petals}<circle cx="42" cy="32" r="14.2"/></g>
-<circle cx="42" cy="32" r="13.4" fill="none" stroke="${T.sealEdge}" stroke-width="1"/>
-<path d="${flame}" fill="${T.sealCut}"/>
-<path d="M38 32.4C38.4 30.6 39.4 29.2 41 28.2" fill="none" stroke="${T.sealHi}" stroke-width="1.1" stroke-linecap="round" opacity=".75"/>
-</g>
-<g transform="translate(68 ${f(base, 2)}) scale(26)"><g class="q-anim q-tin" style="animation-delay:120ms" fill="${T.title}">${textUses(TITLE, 26)}</g></g>
-<path d="M198 32H812" fill="none" stroke="url(#q-rule)" stroke-width="1" stroke-linecap="round"/>
-<circle cx="198" cy="32" r="2.2" fill="${T.tw}" opacity=".8"/>
-<g transform="translate(816 32)"><path class="q-anim q-tw" style="animation-delay:-.3s" d="M0-3.6Q.4-.4 3.6 0Q.4.4 0 3.6Q-.4.4-3.6 0Q-.4-.4 0-3.6Z" fill="${T.tw}"/></g>
-</g>`;
-}
-
-function button(T, i, key, size, track = 0) {
-  const y = [98, 176, 254][i];
-  const w = textW(key, size, track);
-  const tx = (480 - w) / 2;
-  const base = 32 + 0.35 * size;
-  const arcTop = T.dark ? 'rgba(242,251,255,.78)' : 'rgba(255,255,255,.98)';
-  const arcBot = T.dark ? 'rgba(76,195,242,.5)' : 'rgba(76,195,242,.35)';
-  return `<g transform="translate(24 ${y})"><g class="q-anim q-pop" style="animation-delay:${80 + i * 90}ms">
-<rect y="5" width="480" height="64" rx="22" fill="${T.btnShadow}" opacity=".55"/>
-<rect width="480" height="64" rx="22" fill="url(#q-bfill)"/>
-<rect x=".6" y=".6" width="478.8" height="62.8" rx="21.5" fill="none" stroke="url(#q-rim)" stroke-width="1.2"/>
-<g clip-path="url(#q-btnclip)">
-<path d="M0 25L150 0H232L0 57Z" fill="url(#q-sheenA)"/>
-<path d="M0 58L312 0H342L0 63Z" fill="url(#q-sheenB)"/>
-<path d="M358 64L480 12V64Z" fill="url(#q-iceRefl)"/>
-<path d="M10 64C16 57 28 55 42 57C50 58 56 61 62 64Z" fill="url(#q-cap)" opacity=".92"/>
-<path d="M0 56C70 64 160 64 240 62C330 60 410 63 480 55V64H0Z" fill="${T.btnBotShadow}" opacity=".4"/>
-</g>
-<path d="M26 2.2H154" fill="none" stroke="${arcTop}" stroke-width="1.4" stroke-linecap="round"/>
-<path d="M326 2.2H454" fill="none" stroke="${arcTop}" stroke-width="1.4" stroke-linecap="round"/>
-<path d="M42 61.8H438" fill="none" stroke="${arcBot}" stroke-width="1.2" stroke-linecap="round"/>
-<g transform="translate(391 -1) scale(.6)">
-<path d="${CAP_BTN}" transform="translate(0 2)" fill="url(#q-capsh)" opacity=".8"/>
-<path class="q-anim q-capfade" style="animation-delay:${380 + i * 90}ms" d="${CAP_BTN}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1.2"/>
-<path d="M12 4.6C26 1.8 46 1.8 62 3.4" fill="none" stroke="${T.capHi}" stroke-width="1.5" stroke-linecap="round" opacity=".82"/>
-</g>
-<use href="#q-flk" transform="translate(30 32)" color="${T.flake}" opacity=".82"/>
-<circle cx="452" cy="32" r="9" fill="url(#q-twg)"/>
-<g transform="translate(452 32)"><path class="q-anim q-tw" style="animation-delay:${f(i * 0.5, 1)}s" d="M0-4.2Q.4-.4 4.2 0Q.4.4 0 4.2Q-.4.4-4.2 0Q-.4-.4 0-4.2Z" fill="${T.tw}"/></g>
-<g clip-path="url(#q-btnclip)"><g class="q-anim q-glint" style="animation-delay:${f(-i * 2.2, 1)}s"><rect x="-40" y="0" width="120" height="64" fill="url(#q-glint)" transform="skewX(-22)"/></g></g>
-<g transform="translate(${f(tx, 2)} ${f(base, 2)}) scale(${size})"><g class="q-anim q-tin" style="animation-delay:${220 + i * 100}ms" fill="${T.text}">${textUses(key, size, track)}</g></g>
-</g></g>`;
 }
 
 // ---- right plaque art ----
@@ -504,85 +351,426 @@ function fireplace(T) {
   return g;
 }
 
+// ---- frost helpers (same language as hero/socials) ----
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function fern(x, y, angle, len, seed, depth = 2) {
+  const rnd = rng(seed);
+  const levels = [[], [], []];
+  const line = (lvl, x1, y1, x2, y2) => levels[lvl].push(`M${Math.round(x1)} ${Math.round(y1)}L${Math.round(x2)} ${Math.round(y2)}`);
+  const grow = (px, py, ang, L, lvl, stem) => {
+    if (L < 3 || lvl > depth) return;
+    const pieces = stem ? 3 : L > 12 ? 2 : 1;
+    const bend = (rnd() - 0.5) * (stem ? 8 : 10);
+    const pts = [[px, py]];
+    let a = ang, cx = px, cy = py;
+    for (let i = 0; i < pieces; i++) {
+      a += bend / pieces;
+      cx += Math.cos((a * Math.PI) / 180) * (L / pieces);
+      cy += Math.sin((a * Math.PI) / 180) * (L / pieces);
+      pts.push([cx, cy]);
+      line(lvl, pts[i][0], pts[i][1], cx, cy);
+    }
+    if (lvl === depth) return;
+    const nodes = stem ? Math.max(2, Math.round(L / 11)) : 1;
+    for (let k = 1; k <= nodes; k++) {
+      const t = k / (nodes + 0.5);
+      const fp = t * pieces;
+      const i0 = Math.min(pieces - 1, Math.floor(fp));
+      const ff = fp - i0;
+      const bx = pts[i0][0] + (pts[i0 + 1][0] - pts[i0][0]) * ff;
+      const by = pts[i0][1] + (pts[i0 + 1][1] - pts[i0][1]) * ff;
+      const baseA = stem ? a - bend * (1 - t) : ang + bend * t;
+      const sides = stem ? [-1, 1] : [k % 2 ? 1 : -1];
+      for (const side of sides) {
+        const spread = (stem ? 56 : 50) + (rnd() - 0.5) * 8;
+        const bl = L * (stem ? 0.32 : 0.3) * (1 - t * 0.6) * (0.85 + rnd() * 0.3);
+        if (bl < 3.2) continue;
+        grow(bx, by, baseA + side * spread, bl, lvl + 1, false);
+      }
+    }
+  };
+  grow(x, y, angle, len, 0, true);
+  return levels;
+}
+function fernSvg(levels, color, width, opacities = [0.72, 0.56, 0.42]) {
+  return levels
+    .map((segs, i) =>
+      segs.length
+        ? `<path d="${segs.join('')}" fill="none" stroke="${color}" stroke-width="${f(width * [1, 0.7, 0.5][i], 2)}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacities[i]}"/>`
+        : ''
+    )
+    .join('');
+}
+function crystalStar(cx, cy, r, rot, seed) {
+  const rnd = rng(seed);
+  let d = '';
+  for (let k = 0; k < 6; k++) {
+    const a = rot + k * 60;
+    const ex = cx + Math.cos((a * Math.PI) / 180) * r;
+    const ey = cy + Math.sin((a * Math.PI) / 180) * r;
+    d += `M${Math.round(cx)} ${Math.round(cy)}L${Math.round(ex)} ${Math.round(ey)}`;
+    for (const t of [0.4, 0.68]) {
+      const bx = cx + Math.cos((a * Math.PI) / 180) * r * t;
+      const by = cy + Math.sin((a * Math.PI) / 180) * r * t;
+      for (const s of [-1, 1]) {
+        const bl = r * 0.26 * (1.25 - t) * (0.9 + rnd() * 0.3);
+        const ba = a + s * 60;
+        d += `M${Math.round(bx)} ${Math.round(by)}L${Math.round(bx + Math.cos((ba * Math.PI) / 180) * bl)} ${Math.round(by + Math.sin((ba * Math.PI) / 180) * bl)}`;
+      }
+    }
+  }
+  const hub = [];
+  for (let k = 0; k < 6; k++) {
+    const ha = ((rot + k * 60) * Math.PI) / 180;
+    hub.push(`${Math.round(cx + Math.cos(ha) * r * 0.2)},${Math.round(cy + Math.sin(ha) * r * 0.2)}`);
+  }
+  return `<path d="${d}" fill="none"/><polygon points="${hub.join(' ')}" fill="none"/>`;
+}
+const urad = (id, list, cx, cy, r) => `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}">${stops(list)}</radialGradient>`;
+
+// ---- New Year decor symbols (shared with the socials banner language) ----
+function decorDefs(T) {
+  return `<g id="q-ginger"><circle cx="6" cy="3.4" r="3.1" fill="${T.decoBark}"/><path d="M6 6.2c-2.8 0-3.6 2-3.6 3.9v3c0 1.3.8 2 1.9 2h3.4c1.1 0 1.9-.7 1.9-2v-3c0-1.9-.8-3.9-3.6-3.9Z" fill="${T.decoBark}"/><path d="M2.9 8.1.5 10.4M9.1 8.1l2.4 2.3M4.4 15.1 3.3 19M7.6 15.1l1.1 3.9" stroke="${T.decoBark}" stroke-width="2.4" stroke-linecap="round"/><circle cx="4.9" cy="3.1" r=".62" fill="${T.snowTop}"/><circle cx="7.1" cy="3.1" r=".62" fill="${T.snowTop}"/><path d="M4.9 4.4c.7.6 1.5.6 2.2 0" stroke="${T.snowTop}" stroke-width=".55" fill="none" stroke-linecap="round"/><circle cx="6" cy="9.7" r=".7" fill="${T.decoGold}"/><circle cx="6" cy="12.2" r=".7" fill="${T.decoGold}"/></g>
+<g id="q-gift"><rect x="1.4" y="4.4" width="13.2" height="9.6" rx="1.5" fill="${T.decoBox}" stroke="${T.decoBoxEdge}" stroke-width=".7"/><rect x="0" y="1" width="16" height="4.2" rx="1.3" fill="${T.decoLid}" stroke="${T.decoBoxEdge}" stroke-width=".7"/><path d="M8 1v13" stroke="${T.decoGold}" stroke-width="1.8"/><path d="M.9 3.1h14.2" stroke="${T.decoGold}" stroke-width="1" opacity=".75"/><path d="M8 1.2C6.1-1.6 3.2-.7 4.1 1.1 4.8 2.3 6.8 1.7 8 1.2Z" fill="${T.decoGold}"/><path d="M8 1.2C9.9-1.6 12.8-.7 11.9 1.1 11.2 2.3 9.2 1.7 8 1.2Z" fill="${T.decoGold}"/></g>
+<g id="q-cane" fill="none" stroke-linecap="round"><path d="M2.2 23V8.2a5 5 0 0 1 10 0v1.6" stroke="${T.snowTop}" stroke-width="3.4"/><path d="M2.2 23V8.2a5 5 0 0 1 10 0v1.6" stroke="${T.decoRed}" stroke-width="3.4" stroke-dasharray="1.6 3.2"/></g>
+<g id="q-bell"><path d="M-4.2 4.4C-4.2-.6-2.3-3.4 0-3.4S4.2-.6 4.2 4.4l1.3 1.7H-5.5Z" fill="${T.decoGold}" stroke="${T.decoBoxEdge}" stroke-width=".5"/><path d="M-4.9 5.4h9.8" stroke="${T.decoBoxEdge}" stroke-width=".5" opacity=".7"/><rect x="-1.5" y="-5" width="3" height="1.8" rx=".9" fill="${T.decoGold}"/><circle cx="0" cy="7" r="1.4" fill="${T.decoGold}" stroke="${T.decoBoxEdge}" stroke-width=".4"/><path d="M-3.1 2.6C-3.1-.6-1.7-2.4 0-2.4" stroke="${T.snowTop}" stroke-width=".75" opacity=".55" fill="none" stroke-linecap="round"/></g>
+<g id="q-holly"><g fill="${T.decoLeaf}" stroke="${T.snowTop}" stroke-width=".4" stroke-opacity=".45"><path d="M0 0C2-2.6 5-2.4 8.4 0 5 2.4 2 2.6 0 0Z" transform="translate(0 2.4) rotate(-152)"/><path d="M0 0C2-2.6 5-2.4 8.4 0 5 2.4 2 2.6 0 0Z" transform="translate(0 2.4) rotate(152)"/><path d="M0 0C2-2.6 5-2.4 8.4 0 5 2.4 2 2.6 0 0Z" transform="translate(0 2.4) rotate(-90)"/></g><circle cx="-1.5" cy="2.7" r="1.6" fill="${T.decoRed}"/><circle cx="1.5" cy="2.7" r="1.6" fill="${T.decoRed}"/><circle cx="0" cy="4.4" r="1.45" fill="${T.decoRed}"/></g>
+<g id="q-ball"><path d="M0-28v21" stroke="${T.decoCord}" stroke-width=".8"/><rect x="-1.5" y="-6.6" width="3" height="2.4" rx=".6" fill="${T.decoGold}"/><circle cy="1.6" r="5.6" fill="${T.twinkle}"/><path d="M0-3.9v11" stroke="${T.decoGold}" stroke-width=".9" opacity=".4"/><path d="M-5-.1a5.6 5.6 0 0 1 2.1-4.6" stroke="${T.snowTop}" stroke-width="1" opacity=".55" fill="none" stroke-linecap="round"/><circle cx="-2.4" cy="-1.2" r="1" fill="${T.snowTop}" opacity=".8"/></g>`;
+}
+
+// ---- defs + css ----
+function flakeDef() {
+  let d = '';
+  for (let k = 0; k < 6; k++) {
+    const a = (k * Math.PI) / 3, c = Math.cos(a), s = Math.sin(a);
+    d += `M0 0L${f(5 * c)} ${f(5 * s)}`;
+    const bx = 3.1 * c, by = 3.1 * s;
+    for (const sg of [-1, 1]) {
+      const ba = a + (sg * Math.PI) / 3;
+      d += `M${f(bx)} ${f(by)}L${f(bx + 1.7 * Math.cos(ba))} ${f(by + 1.7 * Math.sin(ba))}`;
+    }
+  }
+  return `<g id="q-flk" fill="none" stroke="currentColor" stroke-width=".95" stroke-linecap="round"><path d="${d}"/></g>`;
+}
+
+function defs(T) {
+  const out = [];
+  out.push(lin('q-bg', T.bg, 0, 0, 0, 1));
+  out.push(urad('q-glow', [[0, T.glowA], [0.6, T.glowB], [1, T.glowB, 0]], 420, 42, 360));
+  out.push(urad('q-vign', [[0.55, T.vign, 0], [1, T.vign]], 420, 170, 470));
+  out.push(rad('q-bokeh', T.bokeh));
+  out.push(rad('q-twg', T.twGlow));
+  out.push(lin('q-rim', T.rim, 0, 0, 1, 1));
+  out.push(lin('q-fr', [[0, T.frameA], [0.5, T.frameM], [1, T.frameB]], 0, 0, 0.55, 1));
+  out.push(lin('q-ptop', [[0, T.snowTop, 0], [0.5, T.snowTop, 0.9], [1, T.snowTop, 0]], 0, 0, 1, 0));
+  out.push(lin('q-top', [[0, T.topBand], [1, T.topBand, 0]], 0, 0, 0, 1));
+  out.push(lin('q-left', [[0, T.side], [1, T.side, 0]], 0, 0, 1, 0));
+  out.push(lin('q-right', [[0, T.side], [1, T.side, 0]], 1, 0, 0, 0));
+  out.push(rad('q-sheen', [[0, T.gloss], [0.55, T.gloss, 0.55], [1, T.gloss, 0]], 0.5, 0.5, 0.5));
+  out.push(rad('q-rib1', T.rib1, 0.5, 0.5, 0.5));
+  out.push(rad('q-rib2', T.rib2, 0.5, 0.5, 0.5));
+  out.push(lin('q-snow', [[0, T.snowTop], [1, T.snowBot]], 0, 0, 0, 1));
+  out.push(lin('q-glint', [[0, T.glintC, 0], [0.5, T.glintC, 1], [1, T.glintC, 0]], 0, 0, 1, 0));
+  out.push(lin('q-seal', [[0, T.sealA], [0.55, T.sealA], [1, T.sealB]], 0.2, 0, 0.8, 1));
+  out.push(rad('q-sealglow', T.sealGlow));
+  out.push(lin('q-bfill', T.btnFill, 0, 0, 0.86, 1));
+  out.push(lin('q-pfill', T.plqFill, 0.1, 0, 0.86, 1));
+  out.push(lin('q-sheenA', T.sheenA, 0, 0, 1, 1));
+  out.push(lin('q-sheenB', T.sheenB, 0, 0, 1, 1));
+  out.push(lin('q-iceRefl', T.iceRefl, 1, 0.55, 0, 1));
+  out.push(lin('q-arcL', T.arcL, 0, 0, 1, 0));
+  out.push(lin('q-arcR', T.arcR, 0, 0, 1, 0));
+  out.push(lin('q-bot', T.bot, 0, 0, 1, 0));
+  out.push(lin('q-cap', T.cap, 0, 0, 0, 1));
+  out.push(lin('q-capsh', T.capShadow, 0, 0, 0, 1));
+  out.push(lin('q-brick', T.brick, 0, 0, 0, 1));
+  out.push(lin('q-mantel', T.mantel, 0, 0, 0, 1));
+  out.push(lin('q-hearth', T.hearth, 0, 0, 0, 1));
+  out.push(lin('q-firebox', T.firebox, 0, 0, 0, 1));
+  out.push(lin('q-flO', T.flameO, 0, 1, 0, 0));
+  out.push(lin('q-flM', T.flameM, 0, 1, 0, 0));
+  out.push(lin('q-flC', T.flameC, 0, 1, 0, 0));
+  out.push(rad('q-flameGlow', T.fireGlow, 0.5, 0.6, 0.5));
+  out.push(lin('q-log', T.log, 0, 0, 0, 1));
+  out.push(lin('q-cuff', T.cuff, 0, 0, 0, 1));
+  out.push(lin('q-stockA', T.stockA, 0, 0, 1, 1));
+  out.push(lin('q-stockB', T.stockB, 0, 0, 1, 1));
+  out.push(lin('q-candle', T.candle, 0, 0, 1, 0));
+  out.push(rad('q-gshadow', T.gshadow));
+  out.push(rad('q-berry', T.berry, 0.35, 0.3, 0.72));
+  out.push(lin('q-goldcap', T.goldcap, 0, 0, 0, 1));
+  out.push(lin('q-wreath', T.wreath, 0, 0, 1, 1));
+  out.push(rad('q-emb', T.emb, 0.34, 0.26, 0.84));
+  out.push(rad('q-ornG', T.ornG, 0.36, 0.28, 0.78));
+  out.push(rad('q-ornI', T.ornI, 0.36, 0.28, 0.78));
+  out.push(rad('q-bglow', T.bulbGlow));
+  T.bulbs.forEach((c, i) => {
+    out.push(rad(`q-glow${i}`, [[0, c, T.dark ? 0.62 : 0.55], [0.42, c, T.dark ? 0.26 : 0.23], [1, c, 0]]));
+    out.push(rad(`q-lamp${i}`, [[0, rgbL(c, 0.8)], [0.52, c], [1, rgbL(c, -0.4)]], 0.5, 0.34, 0.66));
+  });
+  out.push(rad('q-embDisc', [[0, C.snow], [0.36, C['ice-300']], [0.76, C['ice-500']], [1, rgbL(C['ice-500'], -0.5)]], 0.34, 0.26, 0.84));
+  out.push(rad('q-ice-veil', [[0.46, T.freezeEdge, 0], [0.82, T.freezeVeil, 0.85], [1, T.freezeRim, 0.9]], 0.5, 0.46, 0.74));
+  out.push(lin('q-ice-top', [[0, T.freezeVeil, 1], [1, T.freezeVeil, 0]], 0, 0, 0, 1));
+  out.push(lin('q-ice-bot', [[0, T.freezeVeil, 0], [1, T.freezeVeil, 1]], 0, 0, 0, 1));
+  out.push(lin('q-ice-left', [[0, T.freezeVeil, 1], [1, T.freezeVeil, 0]], 0, 0, 1, 0));
+  out.push(lin('q-ice-right', [[0, T.freezeVeil, 0], [1, T.freezeVeil, 1]], 0, 0, 1, 0));
+  out.push(`<pattern id="q-noise" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r=".7" fill="${T.noise}"/><circle cx="15" cy="16" r=".5" fill="${T.noise}"/></pattern>`);
+  out.push(`<clipPath id="q-chimclip"><rect x="103" y="56" width="82" height="42" rx="4"/></clipPath>`);
+  out.push(`<clipPath id="q-bodyclip"><rect x="86" y="103" width="116" height="103" rx="5"/></clipPath>`);
+  out.push(`<clipPath id="q-btnclip"><rect width="480" height="64" rx="22"/></clipPath>`);
+  out.push(`<clipPath id="q-plqclip"><rect width="288" height="240" rx="28"/></clipPath>`);
+  out.push(`<clipPath id="q-frameclip"><rect width="840" height="332" rx="28"/></clipPath>`);
+  out.push(decorDefs(T));
+  out.push(flakeDef());
+  out.push(glyphDefs());
+  return out.join('');
+}
+
+const CSS = `
+.q-anim{will-change:auto}
+.q-bg{transform-box:fill-box;transform-origin:center;animation:q-bgin .6s cubic-bezier(.22,.8,.24,1) both}
+@keyframes q-bgin{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}
+.q-scene{animation:q-scenein .55s ease both}
+@keyframes q-scenein{from{opacity:0}to{opacity:1}}
+.q-rib1{animation:q-rib1 16s ease-in-out infinite alternate}
+.q-rib2{animation:q-rib2 20s ease-in-out infinite alternate}
+@keyframes q-rib1{from{transform:translate(-18px,2px)}to{transform:translate(20px,-4px)}}
+@keyframes q-rib2{from{transform:translate(18px,3px)}to{transform:translate(-18px,-3px)}}
+.q-drift{animation:q-drift 18s ease-in-out infinite alternate}
+@keyframes q-drift{from{transform:translate(0,0)}to{transform:translate(12px,-7px)}}
+.q-snow-a{animation:q-snow-a 9s linear infinite}
+.q-snow-b{animation:q-snow-b 14s linear infinite}
+.q-snow-c{animation:q-snow-a 21s linear infinite}
+@keyframes q-snow-a{0%{transform:translate(0,-332px)}50%{transform:translate(4px,-166px)}100%{transform:translate(0,0)}}
+@keyframes q-snow-b{0%{transform:translate(0,-332px)}50%{transform:translate(-4px,-166px)}100%{transform:translate(0,0)}}
+.q-fall{transform-box:fill-box;transform-origin:0 0;animation:q-fall var(--fd,13s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes q-fall{0%{transform:translate(-8px,-24px);opacity:0}10%{opacity:.85}50%{transform:translate(8px,150px)}90%{opacity:.75}100%{transform:translate(-5px,340px);opacity:0}}
+.q-freeze{animation:q-freeze 12s ease-in-out 300ms infinite both;transform-box:fill-box;transform-origin:center}
+@keyframes q-freeze{0%{opacity:.08;transform:scale(1.1)}22%{opacity:1;transform:scale(1)}74%{opacity:1;transform:scale(1)}100%{opacity:.08;transform:scale(1.03)}}
+.q-pop{transform-box:fill-box;transform-origin:center;animation:q-pop .62s cubic-bezier(.22,.8,.24,1) both;animation-delay:var(--d,0ms)}
+@keyframes q-pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.q-medin{transform-box:fill-box;transform-origin:center;animation:q-medin .5s cubic-bezier(.22,.8,.24,1) 40ms both}
+@keyframes q-medin{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+.q-tin{animation:q-tin .5s ease-out both;animation-delay:var(--d,0ms)}
+@keyframes q-tin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.q-tw{transform-box:fill-box;transform-origin:center;animation:q-tw var(--td,2.8s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes q-tw{from{opacity:.25;transform:scale(.72)}to{opacity:1;transform:scale(1.15)}}
+.q-rot{transform-box:fill-box;transform-origin:center;animation:q-rot 26s linear infinite}
+@keyframes q-rot{to{transform:rotate(360deg)}}
+.q-twinkle{animation:q-twinkle var(--td,4.8s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes q-twinkle{from{opacity:.15}to{opacity:.9}}
+.q-capgrow{transform-box:fill-box;transform-origin:center bottom;animation:q-capgrow 5.6s cubic-bezier(.22,.8,.25,1) var(--cd,0ms) both}
+@keyframes q-capgrow{0%{transform:scaleY(0);opacity:0}10%{opacity:1}100%{transform:scaleY(1);opacity:1}}
+.q-driftgrow{transform-box:fill-box;transform-origin:center bottom;animation:q-driftgrow 7s cubic-bezier(.22,.8,.25,1) .2s both}
+@keyframes q-driftgrow{0%{transform:scaleY(0);opacity:.4}12%{opacity:1}100%{transform:scaleY(1);opacity:1}}
+.q-driftdots{animation:q-driftdots 7s ease both}
+@keyframes q-driftdots{0%,35%{opacity:0}80%,100%{opacity:1}}
+.q-bglint{animation:q-bglint 7.8s cubic-bezier(.4,0,.2,1) var(--pd,0s) infinite}
+@keyframes q-bglint{0%{transform:translateX(0);opacity:0}5%{opacity:.9}20%{transform:translateX(700px);opacity:.9}25%,100%{transform:translateX(700px);opacity:0}}
+.q-pglint{animation:q-pglint 9s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes q-pglint{0%{transform:translateX(0);opacity:0}6%{opacity:.85}21%{transform:translateX(540px);opacity:.85}27%,100%{transform:translateX(540px);opacity:0}}
+.q-bglow{transform-box:fill-box;transform-origin:center;animation:q-bglow 1.9s ease-in-out infinite}
+@keyframes q-bglow{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
+.q-blink{transform-box:fill-box;transform-origin:center;animation:q-blink 2.6s ease-in-out infinite}
+@keyframes q-blink{0%,100%{opacity:.95}50%{opacity:.6}}
+.q-ignite{transform-box:fill-box;transform-origin:50% 100%;animation:q-ignite 1.4s cubic-bezier(.22,1,.36,1) .55s both}
+@keyframes q-ignite{0%{opacity:0;transform:scale(.1) translateY(8px)}45%{opacity:1;transform:scale(1.08)}68%{transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
+.q-flick{transform-box:fill-box;transform-origin:50% 100%;animation:q-flick 1.1s ease-in-out infinite alternate}
+@keyframes q-flick{0%{transform:scale(1,1) skewX(0deg)}25%{transform:scale(.96,1.08) skewX(-2deg)}55%{transform:scale(1.04,.93) skewX(1.5deg)}100%{transform:scale(.99,1.05) skewX(-1deg)}}
+.q-fglow{transform-box:fill-box;transform-origin:50% 70%;animation:q-fglow 1.8s ease-in-out infinite alternate}
+@keyframes q-fglow{0%{opacity:.5;transform:scale(.9)}100%{opacity:1;transform:scale(1.08)}}
+.q-cflame{transform-box:fill-box;transform-origin:50% 100%;animation:q-cflame .8s ease-in-out infinite alternate}
+@keyframes q-cflame{0%{transform:scaleY(1) skewX(0deg)}100%{transform:scaleY(1.14) skewX(3deg)}}
+.q-ember{animation:q-ember 2.8s linear infinite}
+@keyframes q-ember{0%{transform:translate(0,0);opacity:0}12%{opacity:.95}70%{opacity:.75}100%{transform:translate(-4px,-34px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}
+`;
+
+// ---- header, backdrop, buttons ----
+const CAP_BTN = 'M0 7C0 3.2 5 1.2 13 .9C28-.1 46 .3 60 1.5C70 2.4 77 4.2 80 6.8C74 8.9 64 8.3 55 8.8C45 9.4 36 7.4 27 8.4C18 9.4 9 9 3 9.5C0 9.6-1 9 0 7Z';
+const CAP_TL_R = 'M-2 15C-2 8 5 3 16 2C34 0 56 1 72 3C83 4 90 7 93 11C88 14 78 13 70 14C58 16 46 13 34 15C23 16 13 16 7 17C3 18 0 18-2 15Z';
+
+function snowLayers(T) {
+  const layers = [
+    ['a', 0.9, [[34, 14, 1.1], [118, 58, 1.4], [186, 31, 0.9], [264, 78, 1.3], [338, 17, 1], [412, 52, 1.5], [498, 24, 0.95], [586, 70, 1.2], [672, 38, 1.3], [748, 14, 1], [812, 62, 1.1]]],
+    ['b', 0.75, [[68, 44, 1.7], [152, 84, 1.5], [226, 22, 1.9], [306, 65, 1.4], [382, 88, 1.6], [456, 36, 1.8], [542, 76, 1.5], [624, 18, 1.7], [708, 56, 1.9], [778, 84, 1.5]]],
+    ['c', 0.5, [[52, 74, 2.4], [138, 20, 2], [248, 48, 2.6], [322, 8, 2.1], [438, 66, 2.3], [518, 40, 2.7], [604, 86, 2], [694, 30, 2.4], [764, 68, 2.2], [826, 22, 2.5]]],
+  ];
+  return layers
+    .map(([name, op, flakes]) => {
+      const id = `q-flk-${name}`;
+      const circles = flakes.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+      return `<g class="q-anim q-snow-${name}" fill="${T.snowTop}" opacity="${op}"><g id="${id}">${circles}</g><use href="#${id}" y="332"/></g>`;
+    })
+    .join('');
+}
+
+function bgGarland(T) {
+  const x0 = 212, y0 = 7, cx = 510, cy = 44, x1 = 806, y1 = 7;
+  const ts = [0.08, 0.2, 0.33, 0.47, 0.6, 0.74, 0.88];
+  const pt = (t) => {
+    const u = 1 - t;
+    return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1];
+  };
+  let g = `<g id="q-bg-garland"><path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}" fill="none" stroke="${T.decoCord}" stroke-width="1"/><circle cx="${x0}" cy="${y0}" r="2.6" fill="${T.decoGold}"/><circle cx="${x1}" cy="${y1}" r="2.6" fill="${T.decoGold}"/>`;
+  ts.forEach((t, i) => {
+    const [x, y] = pt(t), xr = f(x, 1), yr = f(y, 1);
+    g += `<path d="M${xr} ${yr}v1.4" stroke="${T.decoCord}" stroke-width=".7"/><circle cx="${xr}" cy="${f(y + 3.1, 1)}" r="3.4" fill="${T.decoGlow}"/><circle cx="${xr}" cy="${f(y + 3.1, 1)}" r="1.85" fill="${i % 2 ? T.twinkle : T.decoGold}"/><circle cx="${f(x - 0.5, 1)}" cy="${f(y + 2.5, 1)}" r=".55" fill="${T.snowTop}" opacity=".85"/>`;
+  });
+  g += `<use href="#q-ball" transform="translate(282 43)"/><use href="#q-ball" transform="translate(740 43)"/></g>`;
+  return g;
+}
+
+function bgClusters(T) {
+  const L = `<g class="q-anim q-pop" style="--d:480ms"><use href="#q-ginger" transform="translate(42 292)"/><use href="#q-bell" transform="translate(64 304) scale(1.05)"/><use href="#q-gift" transform="translate(83 303) scale(1.1)"/><use href="#q-holly" transform="translate(116 306) scale(.95)"/><use href="#q-cane" transform="translate(132 290) scale(.95)"/></g>`;
+  const R = `<g class="q-anim q-pop" style="--d:560ms"><use href="#q-gift" transform="translate(660 304) scale(1.05)"/><use href="#q-cane" transform="translate(680 291) scale(.95)"/><use href="#q-holly" transform="translate(704 306) scale(.95)"/><use href="#q-bell" transform="translate(724 304) scale(1.05)"/><use href="#q-ginger" transform="translate(746 294) scale(.95)"/></g>`;
+  return `<g id="q-bg-decor">${L}${R}</g>`;
+}
+
+function backdrop(T) {
+  let out = `<rect width="840" height="332" fill="${T.bg0}"/><rect width="840" height="332" fill="url(#q-bg)"/><ellipse cx="420" cy="42" rx="340" ry="78" fill="url(#q-glow)"/><rect width="840" height="20" fill="url(#q-top)"/><rect width="86" height="332" fill="url(#q-left)"/><rect x="754" width="86" height="332" fill="url(#q-right)"/><ellipse cx="168" cy="22" rx="230" ry="36" fill="url(#q-sheen)" opacity=".6" transform="rotate(-4 168 22)"/><ellipse cx="690" cy="76" rx="200" ry="32" fill="url(#q-sheen)" opacity=".45" transform="rotate(-4 690 76)"/><rect width="840" height="332" fill="url(#q-noise)"/>`;
+  out += `<g class="q-anim q-rib q-rib1"><ellipse cx="300" cy="30" rx="300" ry="34" fill="url(#q-rib1)"/></g><g class="q-anim q-rib q-rib2"><ellipse cx="560" cy="68" rx="280" ry="32" fill="url(#q-rib2)"/></g>`;
+  out += snowLayers(T);
+  out += `<g class="q-anim q-drift">${[[142, 70, 15], [92, 26, 9], [704, 28, 11], [762, 72, 16], [186, 96, 7], [524, 30, 10], [20, 190, 12], [824, 150, 13]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#q-bokeh)"/>`).join('')}</g>`;
+  const ferns = [[1, 50, 4, 34, 11, 1.1], [1, 330, 318, 32, 17, 1.0], [839, 48, 176, 34, 23, 1.1], [839, 330, 222, 30, 31, 1.0]];
+  out += ferns.map(([x, y, a, len, seed, w]) => fernSvg(fern(x, y, a, len, seed), T.fern, w, [0.62, 0.5, 0.38])).join('');
+  const specks = [[22, 34], [47, 68], [78, 18], [118, 42], [154, 26], [188, 62], [604, 18], [650, 32], [690, 60], [728, 26], [768, 54], [800, 72], [826, 92], [16, 142], [14, 238], [826, 182], [828, 270], [300, 312], [560, 312]];
+  const sp = specks.map(([x, y]) => { const s = 2 + ((x * 7 + y) % 5) * 0.45; return `M${f(x - s, 1)} ${y}H${f(x + s, 1)}M${x} ${f(y - s, 1)}V${f(y + s, 1)}`; }).join('');
+  out += `<path d="${sp}" fill="none" stroke="${T.speck}" stroke-width=".8" stroke-linecap="round" opacity=".35"/>`;
+  const stars = [[64, 24, 6, 8, 3, 0.9], [776, 22, 5.5, 14, 7, 0.9], [33, 82, 4, 12, 13, 0.7], [808, 86, 4, 10, 15, 0.7]];
+  out += `<g stroke="${T.star}" fill="none" stroke-width=".9" opacity=".5">${stars.map(([x, y, r, rot, seed, w]) => `<g transform="translate(${x} ${y}) scale(${w}) translate(${-x} ${-y})">${crystalStar(x, y, r, rot, seed)}</g>`).join('')}</g>`;
+  out += bgGarland(T) + bgClusters(T);
+  out += `<g fill="${T.twinkle}"><path class="q-anim q-twinkle" style="--td:4.8s;--dl:0s" d="M114 18l1.2 3.8 3.8 1.2-3.8 1.2-1.2 3.8-1.2-3.8-3.8-1.2 3.8-1.2Z"/><path class="q-anim q-twinkle" style="--td:5.6s;--dl:-2s" d="M726 70l1 3.2 3.2 1-3.2 1-1 3.2-1-3.2-3.2-1 3.2-1Z"/><path class="q-anim q-twinkle" style="--td:6.2s;--dl:-1.1s" d="M330 300l1 3.2 3.2 1-3.2 1-1 3.2-1-3.2-3.2-1 3.2-1Z"/></g>`;
+  out += `<ellipse cx="420" cy="328" rx="320" ry="20" fill="url(#q-vign)"/>`;
+  return `<g id="q-backdrop">${out}</g>`;
+}
+
+function header(T) {
+  let petals = '';
+  for (let k = 0; k < 12; k++) {
+    const a = (k * Math.PI) / 6;
+    petals += `<circle cx="${f(38 + Math.cos(a) * 9.6)}" cy="${f(26 + Math.sin(a) * 9.6)}" r="5.4"/>`;
+  }
+  return `<g id="q-heading">
+<circle cx="38" cy="26" r="26" fill="url(#q-sealglow)"/>
+<g class="q-anim q-medin">
+<g fill="url(#q-seal)">${petals}<circle cx="38" cy="26" r="12.6"/></g>
+<circle cx="38" cy="26" r="12.6" fill="none" stroke="${T.sealEdge}" stroke-width=".9"/>
+<circle cx="36.8" cy="24.8" r="5.6" fill="none" stroke="${T.sealCut}" stroke-width="2.6"/>
+<path d="M40.8 28.8L44.8 32.8" fill="none" stroke="${T.sealCut}" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M28.6 21.2A11 11 0 0 1 37.4 15.2" fill="none" stroke="${T.sealHi}" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+</g>
+<g transform="translate(62 ${f(26 + 0.35 * 26, 1)}) scale(26)"><g class="q-anim q-tin" style="--d:120ms" fill="${T.title}">${textUses(TITLE, 26)}</g></g>
+<g transform="translate(804 26)"><path class="q-anim q-tw" style="--dl:-.3s" d="M0-3.6Q.4-.4 3.6 0Q.4.4 0 3.6Q-.4.4-3.6 0Q-.4-.4 0-3.6Z" fill="${T.tw}"/></g>
+</g>`;
+}
+
+function button(T, i, key, size) {
+  const y = [54,130,206][i];
+  const w = textW(key, size);
+  const tx = (480 - w) / 2;
+  const base = 32 + 0.35 * size;
+  const arcTop = T.dark ? 'rgba(242,251,255,.78)' : 'rgba(255,255,255,.98)';
+  const arcBot = T.dark ? 'rgba(76,195,242,.5)' : 'rgba(76,195,242,.35)';
+  return `<g transform="translate(24 ${y})"><g class="q-anim q-pop" style="--d:${80 + i * 90}ms">
+<rect y="5" width="480" height="64" rx="22" fill="${T.btnShadow}" opacity=".55"/>
+<rect width="480" height="64" rx="22" fill="url(#q-bfill)"/>
+<g clip-path="url(#q-btnclip)">
+<path d="M0 25L150 0H232L0 57Z" fill="url(#q-sheenA)"/>
+<path d="M0 58L312 0H342L0 63Z" fill="url(#q-sheenB)"/>
+<path d="M358 64L480 12V64Z" fill="url(#q-iceRefl)"/>
+<path d="M0 56C70 64 160 64 240 62C330 60 410 63 480 55V64H0Z" fill="${T.btnBotShadow}" opacity=".4"/>
+<g class="q-anim q-bglint" style="--pd:${f(-i * 2.6, 1)}s"><rect x="-90" y="0" width="90" height="64" fill="url(#q-glint)" transform="skewX(-20)"/></g>
+</g>
+<rect x=".6" y=".6" width="478.8" height="62.8" rx="21.5" fill="none" stroke="url(#q-rim)" stroke-width="1.2"/>
+<path d="M26 2.2H154" fill="none" stroke="${arcTop}" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M326 2.2H454" fill="none" stroke="${arcTop}" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M42 61.8H438" fill="none" stroke="${arcBot}" stroke-width="1.2" stroke-linecap="round"/>
+<g transform="translate(391 -1) scale(.6)"><path d="${CAP_BTN}" transform="translate(0 2)" fill="url(#q-capsh)" opacity=".8"/><g class="q-anim q-capgrow" style="--cd:${650 + i * 140}ms"><path d="${CAP_BTN}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1.2"/><path d="M12 4.6C26 1.8 46 1.8 62 3.4" fill="none" stroke="${T.capHi}" stroke-width="1.5" stroke-linecap="round" opacity=".82"/></g></g>
+<use href="#q-flk" transform="translate(21 32) scale(.9)" color="${T.flake}" opacity=".85"/>
+<circle cx="460" cy="32" r="9" fill="url(#q-twg)"/>
+<g transform="translate(460 32)"><path class="q-anim q-tw" style="--dl:${f(i * 0.5, 1)}s" d="M0-4.2Q.4-.4 4.2 0Q.4.4 0 4.2Q-.4.4-4.2 0Q-.4-.4 0-4.2Z" fill="${T.tw}"/></g>
+<g transform="translate(${f(tx, 2)} ${f(base, 2)}) scale(${size})" fill="${T.text}">${textUses(key, size)}</g>
+</g></g>`;
+}
+
 function plaque(T) {
   const { wire, bulbs } = garland(T);
   const aG = bez([[26, 12], [98, 40], [190, 40], [262, 12]], 0.07);
   const aI = bez([[26, 12], [98, 40], [190, 40], [262, 12]], 0.93);
-  const capS = `<path d="${CAP_TL_R}" transform="translate(0 4)" fill="url(#q-capsh)"/><path d="${CAP_TL_R}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1"/><path d="M10 8C24 4.5 44 4.2 62 6" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.5" stroke-linecap="round"/>`;
+  const capS = `<path d="${CAP_TL_R}" transform="translate(0 4)" fill="url(#q-capsh)"/><g class="q-anim q-capgrow" style="--cd:420ms"><path d="${CAP_TL_R}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1"/><path d="M10 8C24 4.5 44 4.2 62 6" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.5" stroke-linecap="round"/></g>`;
+  const capS2 = `<path d="${CAP_TL_R}" transform="translate(0 4)" fill="url(#q-capsh)"/><g class="q-anim q-capgrow" style="--cd:520ms"><path d="${CAP_TL_R}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1"/><path d="M10 8C24 4.5 44 4.2 62 6" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.5" stroke-linecap="round"/></g>`;
   const flk = [[270, 60, 7.5, 0.82, 0], [22, 88, 6.2, 0.72, 1], [266, 164, 6.8, 0.75, 0], [28, 172, 5.2, 0.65, 1]];
   const twR = [[60, 44, 3.2, 0.85, 0], [224, 48, 3.6, 0.88, 0], [82, 160, 2.8, 0.7, 1], [216, 168, 3.2, 0.8, 1], [22, 132, 2.4, 0.6, 0], [268, 118, 2.8, 0.68, 1], [244, 38, 2.4, 0.6, 1]];
   const dust = [[30, 60, 1.2, 0.35], [258, 84, 1.4, 0.35], [282, 46, 1.2, 0.3], [14, 148, 1, 0.3], [272, 188, 1.5, 0.4], [44, 170, 1.1, 0.3], [260, 224, 1.2, 0.35], [74, 64, 1, 0.28]];
   const sheen = `<path d="M0 104L126 0H180L0 142Z" fill="url(#q-sheenA)"/><path d="M0 168L214 0H228L0 185Z" fill="url(#q-sheenB)"/><path d="M180 240L288 176V240Z" fill="url(#q-iceRefl)"/>`;
   const rim = `<rect x=".55" y=".55" width="286.9" height="238.9" rx="27.5" fill="none" stroke="url(#q-rim)" stroke-width="1.1"/><path d="M104 3.4H184" fill="none" stroke="url(#q-arcL)" stroke-width="1.4" stroke-linecap="round"/><path d="M56 236.6H232" fill="none" stroke="url(#q-bot)" stroke-width="1.3" stroke-linecap="round"/>`;
-  let out = `<g transform="translate(528 88)"><g class="q-anim q-pop" style="animation-delay:150ms"><rect y="6" width="288" height="240" rx="28" fill="${T.plqShadow}" opacity=".5"/><rect width="288" height="240" rx="28" fill="url(#q-pfill)"/><g clip-path="url(#q-plqclip)">${sheen}${fireplace(T)}</g>${rim}<g class="q-anim q-glint" style="animation-delay:-3.2s;--gw:340px"><rect x="-70" y="0" width="110" height="240" fill="url(#q-glintP)" transform="skewX(-18)"/></g></g>`;
-  out += `<g class="q-anim q-pop" style="animation-delay:200ms">${wire.replace('<path', '<path')}${bulbs}</g>`;
-  // ornaments
+  let out = `<g transform="translate(528 54)"><g class="q-anim q-pop" style="--d:150ms"><rect y="6" width="288" height="240" rx="28" fill="${T.plqShadow}" opacity=".5"/><rect width="288" height="240" rx="28" fill="url(#q-pfill)"/><g clip-path="url(#q-plqclip)">${sheen}${fireplace(T)}</g><g clip-path="url(#q-plqclip)"><g class="q-anim q-pglint" opacity="0"><rect x="-110" y="0" width="110" height="240" fill="url(#q-glint)" transform="skewX(-18)"/></g></g>${rim}</g>`;
+  out += `<g class="q-anim q-pop" style="--d:200ms">${wire}${bulbs}</g>`;
   out += ornament(T, 44, 106, 12, aG, 'ornG') + ornament(T, 244, 105, 10, aI, 'ornI');
-  // snow caps TL/TR (animated appearance)
-  out += `<g class="q-anim q-capgrow" style="animation-delay:420ms">${capS}</g><g transform="translate(288 0) scale(-1 1)"><g class="q-anim q-capgrow" style="animation-delay:500ms">${capS}</g></g>`;
-  // snowflakes
+  out += `<g>${capS}</g><g transform="translate(288 0) scale(-1 1)">${capS2}</g>`;
   let fl = '';
   flk.forEach(([x, y, r, op, alt], i) => {
     const sc = f(r / 5.2, 2);
     fl += `<g transform="translate(${x} ${y}) scale(${sc})"><use class="q-anim q-rot" style="animation-delay:${f(-i * 2.1, 1)}s" href="#q-flk" color="${alt ? T.flakeAlt : T.flake}" opacity="${op}"/></g>`;
   });
   out += fl;
-  // twinkles
   twR.forEach(([x, y, s, op, alt], i) => {
     const star = `M0-${s}Q.4-.4 ${s} 0Q.4.4 0 ${s}Q-.4.4-${s} 0Q-.4-.4 0-${s}Z`;
     const live = i === 0 || i === 1 || i === 3;
-    out += `<g transform="translate(${x} ${y})"><circle r="${f(s * 2.6, 1)}" fill="url(#q-twg)"/>${live ? `<g class="q-anim q-tw" style="animation-delay:${f(-i * 0.55, 1)}s;animation-duration:${f(2.4 + (i % 3) * 0.5, 1)}s"><path d="${star}" fill="${alt ? T.tw : T.twMain}" opacity="${op}"/></g>` : `<path d="${star}" fill="${alt ? T.tw : T.twMain}" opacity="${f(op * 0.85, 2)}"/>`}</g>`;
+    out += `<g transform="translate(${x} ${y})"><circle r="${f(s * 2.6, 1)}" fill="url(#q-twg)"/>${live ? `<g class="q-anim q-tw" style="--dl:${f(-i * 0.55, 1)}s;--td:${f(2.4 + (i % 3) * 0.5, 1)}s"><path d="${star}" fill="${alt ? T.tw : T.twMain}" opacity="${op}"/></g>` : `<path d="${star}" fill="${alt ? T.tw : T.twMain}" opacity="${f(op * 0.85, 2)}"/>`}</g>`;
   });
   dust.forEach(([x, y, r, a]) => { out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${a ? R(T.dustHex, a) : T.dust}"/>`; });
   out += '</g>';
   return out;
 }
 
-// ---- falling snow + bottom snowbanks ----
+// ---- falling snow, frost cycle, bottom snow lip ----
 function fallingSnow(T) {
-  const items = [
-    [62, -10, 1.8, 13.5, -1.2, 0.6], [148, -30, 1.4, 15.2, -4.4, 0.5], [232, -52, 2.1, 16.4, -7.1, 0.7],
-    [318, -18, 1.5, 14.1, -9.3, 0.45], [402, -40, 1.9, 17.2, -2.7, 0.55], [488, -8, 1.4, 13.8, -11.0, 0.5],
-    [574, -34, 2.0, 15.6, -5.6, 0.55], [658, -16, 1.5, 14.6, -8.2, 0.5], [736, -46, 1.8, 16.9, -3.4, 0.6],
-    [804, -24, 1.4, 13.2, -12.4, 0.45],
-  ];
+  const flk = [[86, 9.6, 0.5, -1.4], [258, 11.8, 0.42, -5.2], [548, 10.4, 0.46, -3.4], [716, 12.4, 0.5, -8.1]];
   let out = '';
-  for (const [x, , r, dur, delay, op] of items) {
-    out += `<circle class="q-anim q-fall" cx="${x}" cy="0" r="${r}" fill="${T.snowDot}" opacity="${op}" style="animation-duration:${dur}s;animation-delay:${delay}s"/>`;
-  }
-  const flk = [[110, 16, 0.9, -3.2], [276, 15, 0.8, -8.6], [540, 17, 0.9, -6.0], [700, 16, 0.85, -10.6]];
-  for (const [x, dur, sc, delay] of flk) {
-    out += `<g transform="translate(${x} 0) scale(${sc})"><use class="q-anim q-fall" href="#q-flk" color="${T.flakeAlt}" opacity=".7" style="animation-duration:${dur}s;animation-delay:${delay}s"/></g>`;
-  }
+  flk.forEach(([x, dur, sc, dl], i) => {
+    out += `<g transform="translate(${x} 0)"><g class="q-anim q-fall" style="--fd:${dur}s;--dl:${dl}s"><use href="#q-flk" transform="scale(${sc})" color="${i % 2 ? T.flakeAlt : T.flake}" opacity=".55"/></g></g>`;
+  });
   return `<g id="q-falling-snow">${out}</g>`;
 }
 
-function snowBanks(T) {
-  const back = 'M0 318C30 311 62 318 96 315C128 312 150 322 186 321C222 320 246 329 288 328C332 327 362 334 408 331C470 327 506 335 556 331C604 327 640 333 688 329C730 325 760 331 800 325C816 322 830 324 840 320V352H0Z';
-  const mid = 'M0 329C42 322 86 332 132 329C188 325 228 338 290 336C348 334 388 341 448 337C508 333 550 341 610 338C664 334 704 341 756 335C788 331 816 335 840 328V352H0Z';
-  const front = 'M0 338C36 332 78 340 124 337C164 335 192 344 240 342C294 340 330 346 386 344C436 342 470 348 524 345C578 342 618 349 672 345C716 342 754 348 792 343C812 341 828 342 840 339V352H0Z';
-  const hiBack = 'M6 319C32 312 62 318 96 315C126 313 150 321 186 321C222 320 246 328 288 328C332 327 362 333 408 331C470 327 506 334 556 331C604 327 640 332 688 329C730 325 760 330 800 325C814 323 828 324 836 321';
-  const hiFront = 'M8 338C38 333 78 340 124 337C162 335 192 343 240 342C292 340 330 346 386 344C436 342 470 347 524 345C578 342 618 348 672 345C714 342 754 347 792 343C810 341 826 342 836 340';
-  const bump = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#q-bank2)"/>`;
-  const bumpsA = bump(58, 336, 44, 13) + bump(176, 342, 38, 10) + bump(404, 344, 46, 10) + bump(628, 342, 40, 11) + bump(766, 338, 44, 14);
-  let dots = '';
-  const ds = [[36, 340, 1.6], [98, 336, 1.2], [164, 344, 1.8], [246, 341, 1.1], [322, 346, 1.5], [404, 343, 1.2], [472, 347, 1.7], [552, 342, 1.3], [628, 347, 1.6], [704, 341, 1.2], [768, 345, 1.5], [814, 341, 1.2], [130, 331, 1.0], [584, 332, 1.1], [690, 329, 0.9], [26, 330, 0.9], [352, 331, 0.8]];
-  for (const [x, y, r] of ds) dots += `<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(255,255,255,${T.dark ? 0.78 : 0.92})"/>`;
-  return `<g id="q-bottom-snow">
-<g class="q-anim q-driftgrow" style="animation-delay:220ms"><path d="${back}" transform="translate(0 1.6)" fill="${T.bankShadow}" opacity=".68"/><path d="${back}" fill="url(#q-bank1)" opacity=".74"/><path d="${hiBack}" fill="none" stroke="${T.bankHi}" stroke-width="1.15" stroke-linecap="round" opacity=".6"/></g>
-<g class="q-anim q-driftgrow" style="animation-delay:380ms"><path d="${mid}" transform="translate(0 1.6)" fill="${T.bankShadow}"/><path d="${mid}" fill="url(#q-bank1)" opacity=".92"/><path d="M4 329C44 323 86 331 132 329C186 326 228 337 290 336C348 334 388 340 448 337C508 334 550 340 610 338C664 335 704 340 756 335C788 332 814 335 836 330" fill="none" stroke="${T.bankEdge}" stroke-width="1" stroke-linecap="round" opacity=".55"/></g>
-<g class="q-anim q-driftgrow" style="animation-delay:540ms"><g fill="url(#q-bank1)" opacity=".9">${bumpsA}</g><path d="${front}" transform="translate(0 1.8)" fill="${T.bankShadow}"/><path d="${front}" fill="url(#q-bank2)"/><path d="${hiFront}" fill="none" stroke="${T.bankHi}" stroke-width="1.4" stroke-linecap="round" opacity=".88"/><path d="${hiFront}" transform="translate(0 2.6)" fill="none" stroke="${T.bankEdge}" stroke-width="1" stroke-linecap="round" opacity=".5"/><g>${dots}</g></g>
-</g>`;
+function freezeLayer(T) {
+  const veil = `<rect width="840" height="332" fill="url(#q-ice-veil)"/><rect width="840" height="62" fill="url(#q-ice-top)"/><rect y="250" width="840" height="82" fill="url(#q-ice-bot)"/><rect width="52" height="332" fill="url(#q-ice-left)"/><rect x="788" width="52" height="332" fill="url(#q-ice-right)"/>`;
+  const ferns = [[1, 330, 318, 32, 17, 1.1], [839, 330, 222, 34, 23, 1.1], [1, 52, 4, 28, 11, 1.0], [839, 50, 176, 28, 31, 1.0]];
+  let dust = '';
+  [[16, 18, 2.6], [34, 44, 2.1], [62, 10, 1.8], [824, 20, 2.6], [800, 38, 2.1], [820, 66, 1.6], [16, 292, 2.4], [30, 274, 1.8], [826, 300, 2.4], [808, 284, 1.8], [52, 324, 1.8], [786, 326, 1.8], [430, 8, 1.6], [410, 324, 1.6]].forEach(([x, y, s]) => {
+    dust += `M${f(x - s, 1)} ${y}H${f(x + s, 1)}M${x} ${f(y - s, 1)}V${f(y + s, 1)}`;
+  });
+  const stars = [[62, 20, 5, 10, 3], [776, 22, 4.5, 18, 7], [30, 300, 4, 14, 13], [812, 302, 4, 9, 15]];
+  return `<g class="q-anim q-freeze">${veil}${ferns.map(([x, y, a, len, seed, w]) => fernSvg(fern(x, y, a, len, seed), T.fern, w, [0.78, 0.62, 0.46])).join('')}<path d="${dust}" fill="none" stroke="${T.freezeRim}" stroke-width="1.1" stroke-linecap="round" opacity=".8"/><g stroke="${T.freezeRim}" fill="none" stroke-width=".85" opacity=".7">${stars.map(([x, y, r, rot, seed]) => crystalStar(x, y, r, rot, seed)).join('')}</g></g>`;
+}
+
+function snowLip(T) {
+  const edge = 'M0 309C22 307 42 311 66 315C90 318 112 316 138 317C160 318 172 311 196 308C220 305 240 314 268 318C300 322 336 320 372 321C408 322 444 321 480 320C516 319 548 317 582 318C606 318 624 322 650 321C674 320 692 311 718 309C742 307 764 314 790 316C812 318 828 315 840 312';
+  const d = `${edge}V332H0Z`;
+  const dots = [[40, 314, 1.1], [104, 320, 0.9], [170, 316, 1], [232, 314, 0.85], [318, 323, 1.05], [430, 323.4, 0.9], [536, 322, 0.95], [616, 323, 1], [684, 317, 0.9], [756, 313, 1.05], [818, 317.4, 0.85]];
+  const dstr = dots.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${T.snowTop}" opacity=".9"/>`).join('');
+  return `<g class="q-anim q-driftgrow"><path d="${edge}" transform="translate(0 3)" fill="none" stroke="${T.snowShadow}" stroke-width="4" opacity=".55" stroke-linecap="round"/><path d="${d}" fill="url(#q-snow)" opacity=".98"/><path d="${edge}" fill="none" stroke="${T.snowEdge}" stroke-width="1.15" opacity=".95" stroke-linecap="round"/><g class="q-driftdots">${dstr}</g></g>`;
 }
 
 // ---- assemble ----
 function build(T) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="352" viewBox="0 0 840 352" role="img" aria-labelledby="q-title q-desc"><title id="q-title">About Qubert</title><desc id="q-desc">${esc(T.desc)}</desc><defs><style><![CDATA[${CSS}]]></style>${defs(T)}</defs><g clip-path="url(#q-frameclip)">${backdrop(T)}${fallingSnow(T)}<g class="q-anim q-scene">${header(T)}${button(T, 0, LINES[0], 28, -0.02 * 28)}${button(T, 1, LINES[1], 19)}${button(T, 2, LINES[2], 16.5)}${plaque(T)}${snowBanks(T)}</g></g><rect x=".75" y=".75" width="838.5" height="350.5" rx="27.25" fill="none" stroke="url(#q-edge)" stroke-width="1.5"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="332" viewBox="0 0 840 332" role="img" aria-labelledby="q-title q-desc"><title id="q-title">About Qubert — About me</title><desc id="q-desc">${esc(T.desc)}</desc><defs><style><![CDATA[${CSS}]]></style>${defs(T)}</defs><g clip-path="url(#q-frameclip)"><g class="q-anim q-bg">${backdrop(T)}</g><g class="q-anim q-scene">${header(T)}${button(T, 0, LINES[0], 17)}${button(T, 1, LINES[1], 17)}${button(T, 2, LINES[2], 17)}${plaque(T)}</g>${fallingSnow(T)}${freezeLayer(T)}${snowLip(T)}</g><rect x=".75" y=".75" width="838.5" height="330.5" rx="27.25" fill="none" stroke="url(#q-fr)" stroke-width="1.5"/><rect x="3" y="3" width="834" height="326" rx="25" fill="none" stroke="${T.inner}" stroke-width="1"/><path d="M30 2.4H810" fill="none" stroke="url(#q-ptop)" stroke-width="1.6" opacity=".9"/></svg>`;
 }
 
 const THEMES = {
-  dark: { ...palette('dark'), desc: 'About Qubert: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control.' },
-  light: { ...palette('light'), desc: 'About Qubert: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control.' },
+  dark: { ...palette('dark'), desc: 'About me: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control.' },
+  light: { ...palette('light'), desc: 'About me: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control.' },
 };
 
 function pruneDefs(svg) {
@@ -599,7 +787,7 @@ function pruneDefs(svg) {
   return svg.replace(m[0], `<defs>${defs}</defs>`);
 }
 
-const VER = 'v1';
+const VER = 'v2';
 const ALT = 'About me: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control.';
 const outDir = `${ROOT}assets/`;
 for (const [name, T] of Object.entries(THEMES)) {
@@ -607,7 +795,11 @@ for (const [name, T] of Object.entries(THEMES)) {
   writeFileSync(`${outDir}about-${name}-${VER}.svg`, svg);
   console.log(`about-${name}-${VER}.svg`, Buffer.byteLength(svg), 'bytes');
 }
+try {
+  for (const f of readdirSync(outDir)) {
+    if (/^about-(dark|light)-v1\.svg$/.test(f)) unlinkSync(`${outDir}${f}`);
+  }
+} catch {}
 const readme = `<div align="center">\n<picture><source media="(prefers-color-scheme: light)" srcset="assets/about-light-${VER}.svg"><img src="assets/about-dark-${VER}.svg" width="100%" align="top" alt="${esc(ALT)}"></picture>\n</div>`;
 writeFileSync(`${ROOT}data/readme-about.html`, readme + '\n');
 console.log('wrote data/readme-about.html');
-
