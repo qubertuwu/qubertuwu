@@ -342,6 +342,8 @@ The socials bar enters layer by layer (panel, background, pills, bare icons, lab
 
 ## Appendix — Banner v8.2 freeze motion
 
+README-visible banner files carry the `-v82` suffix (`README_VER = '-v82'`) so GitHub's URL-keyed image cache picks up the new card with the freeze animation immediately; the full `hero-{dark,light}.svg` keeps its plain name.
+
 - **Frost group:** `frostDust(T)` + all 22 `frostLayers(T)` ferns/tufts/crystal stars + `iceDust(T)` are wrapped in `<g class="q-anim q-freeze">`, placed after snow nodes and twinkles and before `snowCap(T)` inside the scene (same for full hero and `hero-card`).
 - **Freeze cycle:** `.q-freeze{animation:q-freeze 9s ease-out 1100ms infinite alternate both;transform-box:fill-box;transform-origin:center}`; `@keyframes q-freeze{0%{opacity:0;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}`. The 1.1 s delay lets the scene entrance land; frost then builds from the edges inward over 9 s (opacity 0 → 1 while scale settles 1.12 → 1) and reverses on alternate cycles, creating a slow freeze/thaw breathing. Background frost gradients, edge haze, top snow cap, snowflakes and twinkles keep their own timing; copy, avatar, plate, orbs and dock are outside the group so nothing overlaps text.
 - **Reduced motion:** the existing `prefers-reduced-motion: reduce` rule sets `animation: none !important` on all `q-*` classes, so `.q-freeze` stays at its natural static state `opacity:1; scale(1)` (full frost visible), verified 0 running animations.

@@ -1433,8 +1433,9 @@ ${FRAME_BORDER}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
+const README_VER = '-v82';
 function readmeImg(name, widthAttr, alt) {
-  return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light.svg"><img src="assets/${name}-dark.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
+  return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${README_VER}.svg"><img src="assets/${name}-dark${README_VER}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }
 function buildReadmeBlock() {
   const card = `<a href="${esc(HREF.projects)}">${readmeImg('hero-card', '100%', ALT_CARD)}</a>`;
@@ -1454,19 +1455,20 @@ for (const key of ['dark', 'light']) {
   const T = THEMES[key];
   for (const [name, mode] of [['hero', 'full'], ['hero-card', 'card']]) {
     const svg = compact(buildHero(T, mode));
-    writeFileSync(`${ROOT}assets/${name}-${key}.svg`, svg);
-    console.log(`${name}-${key}.svg`, Buffer.byteLength(svg));
+    const suffix = name === 'hero-card' ? README_VER : '';
+    writeFileSync(`${ROOT}assets/${name}-${key}${suffix}.svg`, svg);
+    console.log(`${name}-${key}${suffix}.svg`, Buffer.byteLength(svg));
   }
   for (const tile of TILES) {
     const label = tile.kind === 'btnProjects' ? 'View projects' : tile.kind === 'btnContact' ? 'Contact Qbert' : tile.kind === 'chip' ? CHIPS.find((c) => c.name === tile.chip).label : '';
     const svg = compact(buildStripTile(T, tile, label));
-    writeFileSync(`${ROOT}assets/strip-${tile.name}-${key}.svg`, svg);
+    writeFileSync(`${ROOT}assets/strip-${tile.name}-${key}${README_VER}.svg`, svg);
   }
 }
-// drop obsolete v5 pill assets (and any stale strip files not in TILES)
-const keep = new Set(TILES.flatMap((t) => [`strip-${t.name}-dark.svg`, `strip-${t.name}-light.svg`]));
+// drop obsolete v5 pill assets, unversioned README banner files and stale strips
+const keep = new Set(TILES.flatMap((t) => [`strip-${t.name}-dark${README_VER}.svg`, `strip-${t.name}-light${README_VER}.svg`]));
 for (const f of readdirSync(`${ROOT}assets`)) {
-  if (/^pill-.*\.svg$/.test(f) || (/^strip-.*\.svg$/.test(f) && !keep.has(f))) unlinkSync(`${ROOT}assets/${f}`);
+  if (/^pill-.*\.svg$/.test(f) || /^strip-.*\.svg$/.test(f) && !keep.has(f) || /^hero-card-.*\.svg$/.test(f) && !f.includes(README_VER)) unlinkSync(`${ROOT}assets/${f}`);
 }
 const block = buildReadmeBlock();
 writeFileSync(`${ROOT}data/readme-banner.html`, block + '\n');
