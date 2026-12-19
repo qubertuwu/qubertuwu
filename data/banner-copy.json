@@ -1,6 +1,6 @@
 {
   "name": {
-    "font": "golos",
+    "font": "fredoka",
     "text": "Qbert"
   },
   "role": {
@@ -17,7 +17,7 @@
   },
   "nixos": {
     "font": "golos",
-    "text": "I use NixOS · CachyOS for speed"
+    "text": "I use NixOS btw"
   },
   "btnProjects": {
     "font": "golos",

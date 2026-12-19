@@ -348,3 +348,23 @@ README-visible banner files carry the `-v82` suffix (`README_VER = '-v82'`) so G
 - **Freeze cycle:** `.q-freeze{animation:q-freeze 9s ease-out 1100ms infinite alternate both;transform-box:fill-box;transform-origin:center}`; `@keyframes q-freeze{0%{opacity:0;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}`. The 1.1 s delay lets the scene entrance land; frost then builds from the edges inward over 9 s (opacity 0 → 1 while scale settles 1.12 → 1) and reverses on alternate cycles, creating a slow freeze/thaw breathing. Background frost gradients, edge haze, top snow cap, snowflakes and twinkles keep their own timing; copy, avatar, plate, orbs and dock are outside the group so nothing overlaps text.
 - **Reduced motion:** the existing `prefers-reduced-motion: reduce` rule sets `animation: none !important` on all `q-*` classes, so `.q-freeze` stays at its natural static state `opacity:1; scale(1)` (full frost visible), verified 0 running animations.
 - **Counts:** +1 CSS node (`q-freeze`). Full `hero-{dark,light}.svg`: 60 animated nodes (57 CSS + 3 SMIL, budget ≤ 60); `hero-card-{dark,light}.svg`: 52 (49 CSS + 3 SMIL); strip tiles remain static crops.
+
+
+---
+
+## Appendix — Banner v9 motion
+
+The v8 typing cycle, freeze motion, entrance choreography, snow/aurora/ribbon/beam/snowman ambience and reduced-motion contract are kept. v9 adds the Fredoka nickname decor, 20 orb loops, a refactored dock control rhythm and embedded strip CSS.
+
+- **Typing & freeze:** unchanged 12 s SMIL loop (start 600 ms, 4 850 ms across 30 characters, 2×28 px cursor); clip widths are now computed from each line's full ink box, so the descender of `g` in `right` is not clipped. `q-freeze` remains 9 s ease-out with 1 100 ms delay, `infinite alternate both`; reduced motion shows the static full tagline (`q-type-static`) and full frost with 0 running animations.
+- **Orbs (20 nodes):** each `.q-orb` keeps a closed multi-waypoint drift loop (5 stops, 25–32 s, negative delays) around its v9 coordinates; shadows travel with the orb. The new orb logo layer adds no additional nodes. The big NixOS snowflake `.q-bigflake-spin` rotates 48 s linear (1 node).
+- **Dock controls (7 controls = 2 CTAs + 5 chips):** each control wrapper `.q-ctl` runs two CSS animations on one node: `q-ctl-in` 680 ms entrance (`transform`/opacity, per-control delay) and `q-ctl-float` gentle float using the independent CSS `translate` property; a separate `.q-glint` node sweeps the highlight. That is 14 CSS animations across 14 nodes for the 7 controls. `controlCss()` and `controlDefs()` are embedded in every non-bg strip tile, so controls keep their entrance/float/glint when loaded as README tiles.
+- **Static decor:** the holiday garland, baubles, holly, trees, gifts, gingerbread, candy cane and bell are static (no `DECOR_CSS`, no new nodes) to stay within the animation budget.
+- **Counts (measured via `getAnimations` + SMIL):** full hero 87 CSS animations on 80 CSS-animated nodes (7 `.q-ctl` nodes carry two animations each) + 3 SMIL = **90** (limit 90); card 65 CSS + 3 SMIL = **68** (limit 75); `strip-projects` 3 animations on 2 nodes, `strip-bg-a` 0. Only transform/opacity/clip widths animate; no filters or layout properties.
+- **Reduced motion:** `prefers-reduced-motion: reduce` disables every CSS animation, hides `.q-type-anim`, shows `.q-type-static`, sets `.q-glint` opacity 0 and leaves `q-freeze` static; verified 0 running animations in hero/card dark+light, strips and socials.
+
+---
+
+## Appendix — Socials strip v10 motion
+
+All v9 social motion is unchanged (scene/background intro, two drifting radial glows, three snowfall layers, accumulating bottom drift, per-pill pop/float/icon bob/label slide, pill snow-cap growth, vertical glint, bokeh drift, two twinkles): **31** animated CSS nodes in full SVGs, **18** per pill tile, **12** per bg/gap tile. The New Year decorations added in v10 are completely static, so node counts do not change. Tile version bumped to `-v10`; reduced-motion still yields 0 running animations in full SVGs and all tiles.

@@ -166,6 +166,97 @@ function crystalStar(cx, cy, r, rot, seed) {
   return `<path d="${d}" fill="none"/>`;
 }
 
+// ---- New Year decor (static, shared symbols; colours come from THEMES) ----
+function decorDefs(T, side = 'both') {
+  const ginger = side === 'right' ? '' : `<g id="s-ginger">
+<circle cx="6" cy="3.4" r="3.1" fill="${T.decoBark}"/>
+<path d="M6 6.2c-2.8 0-3.6 2-3.6 3.9v3c0 1.3.8 2 1.9 2h3.4c1.1 0 1.9-.7 1.9-2v-3c0-1.9-.8-3.9-3.6-3.9Z" fill="${T.decoBark}"/>
+<path d="M2.9 8.1.5 10.4M9.1 8.1l2.4 2.3M4.4 15.1 3.3 19M7.6 15.1l1.1 3.9" stroke="${T.decoBark}" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="4.9" cy="3.1" r=".62" fill="${T.snowTop}"/><circle cx="7.1" cy="3.1" r=".62" fill="${T.snowTop}"/>
+<path d="M4.9 4.4c.7.6 1.5.6 2.2 0" stroke="${T.snowTop}" stroke-width=".55" fill="none" stroke-linecap="round"/>
+<circle cx="6" cy="9.7" r=".7" fill="${T.decoGold}"/><circle cx="6" cy="12.2" r=".7" fill="${T.decoGold}"/>
+<path d="M2.1 7.9.9 8.7M9.9 7.9l1.2.8" stroke="${T.snowTop}" stroke-width=".55" opacity=".6" stroke-linecap="round"/>
+</g>`;
+  return `<g id="s-gift">
+<rect x="1.4" y="4.4" width="13.2" height="9.6" rx="1.5" fill="${T.decoBox}" stroke="${T.decoBoxEdge}" stroke-width=".7"/>
+<rect x="0" y="1" width="16" height="4.2" rx="1.3" fill="${T.decoLid}" stroke="${T.decoBoxEdge}" stroke-width=".7"/>
+<path d="M8 1v13" stroke="${T.decoGold}" stroke-width="1.8"/>
+<path d="M.9 3.1h14.2" stroke="${T.decoGold}" stroke-width="1" opacity=".75"/>
+<path d="M8 1.2C6.1-1.6 3.2-.7 4.1 1.1 4.8 2.3 6.8 1.7 8 1.2Z" fill="${T.decoGold}"/>
+<path d="M8 1.2C9.9-1.6 12.8-.7 11.9 1.1 11.2 2.3 9.2 1.7 8 1.2Z" fill="${T.decoGold}"/>
+<path d="M2.4 5.4h3" stroke="${T.snowTop}" stroke-width=".7" opacity=".55" stroke-linecap="round"/>
+</g>
+<g id="s-cane" fill="none" stroke-linecap="round">
+<path d="M2.2 23V8.2a5 5 0 0 1 10 0v1.6" stroke="${T.snowTop}" stroke-width="3.4"/>
+<path d="M2.2 23V8.2a5 5 0 0 1 10 0v1.6" stroke="${T.decoRed}" stroke-width="3.4" stroke-dasharray="1.6 3.2"/>
+<path d="M1.1 21.6V8.8" stroke="${T.snowTop}" stroke-width=".7" opacity=".5"/>
+</g>
+${ginger}
+<g id="s-bell">
+<path d="M-4.2 4.4C-4.2-.6-2.3-3.4 0-3.4S4.2-.6 4.2 4.4l1.3 1.7H-5.5Z" fill="${T.decoGold}" stroke="${T.decoBoxEdge}" stroke-width=".5"/>
+<path d="M-4.9 5.4h9.8" stroke="${T.decoBoxEdge}" stroke-width=".5" opacity=".7"/>
+<rect x="-1.5" y="-5" width="3" height="1.8" rx=".9" fill="${T.decoGold}"/>
+<circle cx="0" cy="7" r="1.4" fill="${T.decoGold}" stroke="${T.decoBoxEdge}" stroke-width=".4"/>
+<path d="M-3.1 2.6C-3.1-.6-1.7-2.4 0-2.4" stroke="${T.snowTop}" stroke-width=".75" opacity=".55" fill="none" stroke-linecap="round"/>
+</g>
+<g id="s-holly">
+<g fill="${T.decoLeaf}" stroke="${T.snowTop}" stroke-width=".4" stroke-opacity=".45">
+<path d="M0 0C2-2.6 5-2.4 8.4 0 5 2.4 2 2.6 0 0Z" transform="translate(0 2.4) rotate(-152)"/>
+<path d="M0 0C2-2.6 5-2.4 8.4 0 5 2.4 2 2.6 0 0Z" transform="translate(0 2.4) rotate(152)"/>
+<path d="M0 0C2-2.6 5-2.4 8.4 0 5 2.4 2 2.6 0 0Z" transform="translate(0 2.4) rotate(-90)"/>
+</g>
+<path d="M0 5.6 1.4 7.8" stroke="${T.decoLeaf}" stroke-width="1" stroke-linecap="round"/>
+<circle cx="-1.5" cy="2.7" r="1.6" fill="${T.decoRed}"/><circle cx="1.5" cy="2.7" r="1.6" fill="${T.decoRed}"/>
+<circle cx="0" cy="4.4" r="1.45" fill="${T.decoRed}"/>
+<circle cx="-2" cy="2.2" r=".45" fill="${T.snowTop}" opacity=".6"/>
+</g>
+<g id="s-ball">
+<path d="M0-28v21" stroke="${T.decoCord}" stroke-width=".8"/>
+<rect x="-1.5" y="-6.6" width="3" height="2.4" rx=".6" fill="${T.decoGold}"/>
+<circle cy="1.6" r="5.6" fill="${T.twinkle}"/>
+<path d="M0-3.9v11" stroke="${T.decoGold}" stroke-width=".9" opacity=".4"/>
+<path d="M-5-.1a5.6 5.6 0 0 1 2.1-4.6" stroke="${T.snowTop}" stroke-width="1" opacity=".55" fill="none" stroke-linecap="round"/>
+<circle cx="-2.4" cy="-1.2" r="1" fill="${T.snowTop}" opacity=".8"/>
+</g>`;
+}
+function garland(x0, y0, cx, cy, x1, y1, ts, T) {
+  const pt = (t) => {
+    const u = 1 - t;
+    return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1];
+  };
+  const bulbs = ts
+    .map((t, i) => {
+      const [x, y] = pt(t);
+      const n = (v) => fnum(v, 1);
+      return `<path d="M${n(x)} ${n(y + 0.4)}v1.5" stroke="${T.decoCord}" stroke-width=".7"/>`
+        + `<circle cx="${n(x)}" cy="${n(y + 3.2)}" r="3.5" fill="${T.decoGlow}"/>`
+        + `<circle cx="${n(x)}" cy="${n(y + 3.2)}" r="1.85" fill="${i % 2 ? T.twinkle : T.decoGold}"/>`
+        + `<circle cx="${n(x - 0.55)}" cy="${n(y + 2.6)}" r=".55" fill="${T.snowTop}" opacity=".85"/>`;
+    })
+    .join('');
+  return `<path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}" fill="none" stroke="${T.decoCord}" stroke-width=".8" stroke-linecap="round"/>${bulbs}`;
+}
+function decorMarkup(T, side = 'both') {
+  const left = `<g>
+${garland(62, 6, 108, 25, 158, 8, [0.12, 0.4, 0.68], T)}
+<use href="#s-ball" transform="translate(152 30)"/>
+<use href="#s-ginger" transform="translate(72 38) scale(1.1)"/>
+<use href="#s-bell" transform="translate(60 54) scale(1.2)"/>
+<use href="#s-cane" transform="translate(94 52)"/>
+<use href="#s-holly" transform="translate(136 60)"/>
+<use href="#s-gift" transform="translate(113 75)"/>
+</g>`;
+  const right = `<g>
+${garland(682, 7, 730, 26, 778, 6, [0.14, 0.42, 0.7], T)}
+<use href="#s-ball" transform="translate(710 30)"/>
+<use href="#s-bell" transform="translate(694 47) scale(1.2)"/>
+<use href="#s-holly" transform="translate(736 52)"/>
+<use href="#s-cane" transform="translate(750 54)"/>
+<use href="#s-gift" transform="translate(766 75)"/>
+</g>`;
+  return side === 'left' ? left : side === 'right' ? right : `${left}${right}`;
+}
+
 // ---- theme tokens ----
 const THEMES = {
   dark: {
@@ -210,6 +301,15 @@ const THEMES = {
     snowBot: 'rgba(165,228,255,.82)',
     snowEdge: 'rgba(242,251,255,.60)',
     flake: C['snow'],
+    decoGold: C['gold'],
+    decoRed: C['moroz'],
+    decoLeaf: C['ice-500'],
+    decoBark: C['bark'],
+    decoBox: 'rgba(165,228,255,.20)',
+    decoBoxEdge: 'rgba(242,251,255,.58)',
+    decoLid: 'rgba(76,195,242,.34)',
+    decoCord: 'rgba(242,251,255,.34)',
+    decoGlow: 'rgba(255,209,102,.30)',
   },
   light: {
     bg0: C['snow'],
@@ -253,6 +353,15 @@ const THEMES = {
     snowBot: 'rgba(165,228,255,.88)',
     snowEdge: 'rgba(76,195,242,.42)',
     flake: C['ice-500'],
+    decoGold: C['amber'],
+    decoRed: C['moroz'],
+    decoLeaf: C['ice-500'],
+    decoBark: C['bark'],
+    decoBox: 'rgba(255,255,255,.76)',
+    decoBoxEdge: 'rgba(18,28,51,.30)',
+    decoLid: 'rgba(76,195,242,.24)',
+    decoCord: 'rgba(18,28,51,.26)',
+    decoGlow: 'rgba(227,154,0,.20)',
   },
 };
 
@@ -343,7 +452,7 @@ function snowCapMarkup(T, x, w, i) {
     + `<path d="${crest}" fill="none" stroke="${T.snowEdge}" stroke-width=".7" opacity=".75" stroke-linecap="round"/>`
     + crumbs + `</g></g>`;
 }
-function defs(T, keys, social = null, withPills = false) {
+function defs(T, keys, social = null, withPills = false, decorSide = 'both') {
   const pillDefs = (withPills || social)
     ? `<linearGradient id="s-pill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.pillFillA}"/><stop offset="1" stop-color="${T.pillFillB}"/></linearGradient><linearGradient id="s-prim" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="${T.pillRimA}"/><stop offset=".55" stop-color="${T.pillRimA}" stop-opacity=".32"/><stop offset="1" stop-color="${T.pillRimB}"/></linearGradient><linearGradient id="s-ptop" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.pillTop}" stop-opacity="0"/><stop offset=".5" stop-color="${T.pillTop}"/><stop offset="1" stop-color="${T.pillTop}" stop-opacity="0"/></linearGradient>${ICON_DEFS}`
     : '';
@@ -365,6 +474,7 @@ function defs(T, keys, social = null, withPills = false) {
 ${pillDefs}
 <clipPath id="s-card"><rect x="0" y="0" width="${W}" height="${H}" rx="${RX}"/></clipPath>
 ${(withPills ? SOCIALS : social ? [social] : []).map((q) => `<clipPath id="s-pc-${q.id}"><rect x="${q.x}" y="${PILL_Y}" width="${q.w}" height="${PH}" rx="${PR}"/></clipPath>`).join('')}
+${decorSide ? decorDefs(T, decorSide) : ''}
 ${glyphDefsFor(keys)}`;
 }
 
@@ -393,7 +503,7 @@ function snowLipMarkup(T) {
   return `<g class="q-anim q-driftgrow"><path d="${d}" fill="url(#s-snow)" opacity=".96"/><path d="${edge}" fill="none" stroke="${T.snowEdge}" stroke-width=".85" opacity=".7"/><g class="q-driftdots">${dots}</g></g>`;
 }
 
-function bgMarkup(T) {
+function bgMarkup(T, decorSide = 'both') {
   const ferns = [
     [1, 50, 4, 42, 11, 1.2],
     [2, 4, 47, 29, 17, 1.05],
@@ -404,9 +514,7 @@ function bgMarkup(T) {
   ];
   const stars = [
     [64, 24, 6.5, 8, 3, 0.95],
-    [95, 74, 4.5, 20, 5, 0.8],
-    [772, 25, 6.5, 14, 7, 0.95],
-    [746, 73, 4.5, 5, 9, 0.8],
+    [772, 25, 5.5, 14, 7, 0.95],
     [33, 76, 4, 12, 13, 0.75],
     [809, 77, 4, 10, 15, 0.75],
   ];
@@ -434,6 +542,7 @@ ${snowFallMarkup(T)}
 ${ferns.map(([x, y, a, len, seed, w]) => fernSvg(fern(x, y, a, len, seed), T.fern, w)).join('')}
 <path d="${speckPath}" fill="none" stroke="${T.speck}" stroke-width=".8" stroke-linecap="round" opacity=".38"/>
 <g stroke="${T.star}" fill="none" stroke-width=".9" opacity=".62">${stars.map(([x, y, r, rot, seed, w]) => `<g transform="translate(${x} ${y}) scale(${w}) translate(${-x} ${-y})">${crystalStar(x, y, r, rot, seed)}</g>`).join('')}</g>
+${decorSide ? decorMarkup(T, decorSide) : ''}
 <g fill="${T.twinkle}"><path class="q-anim q-twinkle" style="--td:4.8s;--dl:0s" d="M114 18l1.2 3.8 3.8 1.2-3.8 1.2-1.2 3.8-1.2-3.8-3.8-1.2 3.8-1.2Z"/><path class="q-anim q-twinkle" style="--td:5.6s;--dl:-2s" d="M726 70l1 3.2 3.2 1-3.2 1-1 3.2-1-3.2-3.2-1 3.2-1Z"/></g>
 <ellipse cx="420" cy="${H - 1}" rx="300" ry="18" fill="url(#s-vign)"/>`;
 }
@@ -544,10 +653,11 @@ function buildTile(T, tile) {
   const label = social ? social.alt : '';
   const w = tile.x1 - tile.x0;
   const idx = social ? SOCIALS.indexOf(social) : 0;
+  const decorSide = tile.kind === 'bg' && tile.x1 - tile.x0 >= 100 ? (tile.x0 < W / 2 ? 'left' : 'right') : null;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${FH}" viewBox="${tile.x0} 0 ${w} ${FH}"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'}>
-<defs><clipPath id="s-tile">${tileClip(tile)}</clipPath>${defs(T, social ? [social.label] : [], social)}<style><![CDATA[${css()}]]></style></defs>
+<defs><clipPath id="s-tile">${tileClip(tile)}</clipPath>${defs(T, social ? [social.label] : [], social, false, decorSide)}<style><![CDATA[${css()}]]></style></defs>
 <g transform="translate(0 ${PAD_TOP})"><g clip-path="url(#s-tile)">
-<g class="q-anim q-bg">${bgMarkup(T)}</g>
+<g class="q-anim q-bg">${bgMarkup(T, decorSide)}</g>
 ${social ? `<g class="q-anim q-pop" style="--d:${60 + idx * 80}ms"><g class="q-anim q-float" style="--fd:${(4.8 + idx * 0.6).toFixed(1)}s;--fl:${(-idx * 0.9).toFixed(1)}s">${pillSvg(T, social, idx)}</g></g>` : ''}
 ${snowLipMarkup(T)}
 ${glintMarkup()}
@@ -556,7 +666,7 @@ ${rimMarkup(T)}
 </svg>`;
 }
 
-const TILE_VER = 'v9';
+const TILE_VER = 'v10';
 
 function readmeImg(name, pct, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light-${TILE_VER}.svg"><img src="assets/${name}-dark-${TILE_VER}.svg" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;

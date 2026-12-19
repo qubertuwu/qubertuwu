@@ -1,13 +1,107 @@
-import { readFileSync, writeFileSync, readdirSync, unlinkSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { giftBox, gingerbread, candyCane, holly, bauble, bell, garlandSwag, miniTree, letterScarf, santaHat } from './hero-decor.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(`${ROOT}${p}`, 'utf8');
 const readJson = (p) => JSON.parse(read(p));
-const compact = (svg) => svg.split(/(<style><!\[CDATA\[[\s\S]*?\]\]><\/style>)/).map((part) => (part.startsWith('<style>') ? part : part.replace(/\n/g, ''))).join('');
+const compact = (svg) => optimizeSvg(svg.split(/(<style><!\[CDATA\[[\s\S]*?\]\]><\/style>)/).map((part) => (part.startsWith('<style>') ? part : part.replace(/\n/g, ''))).join(''));
+
+// ---- post-build optimisation: merge identical gradients, drop unused defs/comments ----
+function dedupeGradients(svg) {
+  const re = /<(linearGradient|radialGradient)\b([^>]*)>([\s\S]*?)<\/\1>/g;
+  const seen = new Map();
+  const aliases = new Map();
+  const drops = [];
+  for (const g of svg.matchAll(re)) {
+    const idm = g[2].match(/\bid="([^"]+)"/);
+    if (!idm || /<\/?(?!stop\b)[A-Za-z]/.test(g[3])) continue;
+    const id = idm[1];
+    const norm = `<${g[1]}${g[2].replace(/\bid="[^"]+"/, '')}>${g[3]}</${g[1]}>`;
+    if (seen.has(norm)) {
+      aliases.set(id, seen.get(norm));
+      drops.push(g[0]);
+    } else seen.set(norm, id);
+  }
+  let out = svg;
+  for (const [oldId, newId] of aliases) out = out.split(`url(#${oldId})`).join(`url(#${newId})`);
+  for (const d of drops) out = out.replace(d, '');
+  return out;
+}
+
+function splitDefsChildren(inner) {
+  const items = [];
+  const re = /<(\/?)([A-Za-z][\w:-]*)([^>]*?)(\/?)>/g;
+  let depth = 0;
+  let start = 0;
+  let m;
+  while ((m = re.exec(inner))) {
+    const [, close, , , selfc] = m;
+    if (close) {
+      depth--;
+      if (depth === 0) {
+        items.push(inner.slice(start, re.lastIndex));
+        start = re.lastIndex;
+      }
+    } else {
+      if (depth === 0) start = m.index;
+      if (selfc) {
+        if (depth === 0) {
+          items.push(inner.slice(start, re.lastIndex));
+          start = re.lastIndex;
+        }
+      } else depth++;
+    }
+  }
+  return items.filter((x) => x.trim());
+}
+
+function pruneDefs(svg) {
+  const defsRe = /<defs>([\s\S]*?)<\/defs>/g;
+  const outside = svg.replace(defsRe, '');
+  const blocks = [...svg.matchAll(defsRe)];
+  if (!blocks.length) return svg;
+  const items = [];
+  blocks.forEach((b, bi) => {
+    for (const txt of splitDefsChildren(b[1])) items.push({ txt, bi, id: (txt.match(/\bid="([^"]+)"/) || [])[1] || '' });
+  });
+  const kept = new Set(items.keys());
+  for (let pass = 0; pass < 12; pass++) {
+    const corpus = outside + [...kept].map((i) => items[i].txt).join('');
+    const used = new Set();
+    for (const m of corpus.matchAll(/url\(#([^)]+)\)|href="#([^"]+)"/g)) used.add(m[1] || m[2]);
+    for (const m of corpus.matchAll(/aria-labelledby="([^"]+)"/g)) m[1].split(/\s+/).forEach((x) => used.add(x));
+    let changed = false;
+    for (const i of [...kept]) {
+      const it = items[i];
+      if (it.id && !used.has(it.id)) {
+        kept.delete(i);
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+  let bi = -1;
+  return svg.replace(defsRe, () => {
+    bi++;
+    const inner = items
+      .filter((it, i) => it.bi === bi && kept.has(i))
+      .map((it) => it.txt)
+      .join('');
+    return inner ? `<defs>${inner}</defs>` : '';
+  });
+}
+
+function optimizeSvg(svg) {
+  let out = dedupeGradients(svg);
+  out = pruneDefs(out);
+  out = out.replace(/<!--[\s\S]*?-->/g, '');
+  return out;
+}
 const TOKENS = readJson('data/tokens.json');
 const SHAPES = readJson('data/text-shapes.json');
 const COPY = readJson('data/banner-copy.json');
+const ICON_PATHS = readJson('data/icon-paths.json').icons;
 const C = TOKENS.colors;
 const M = TOKENS.motion;
 const EASE = M.easeOut;
@@ -64,7 +158,7 @@ const CHIP_Y = TRAY.y + Math.round((TRAY.h - CHIP_H) / 2);
 const AX = 632;
 const AY = 176;
 const AR = 88; // image radius; ring radius AR + 4
-const BIGFLAKE = 236;
+const BIGFLAKE = 292;
 
 const lsb = (key, size) => (SHAPES[COPY[key].font].shapes[COPY[key].text].lsb || 0) * size;
 const ASC = { typed: 0.78 };
@@ -256,7 +350,7 @@ const THEMES = {
     avatarSheen: 'rgba(242,251,255,.20)',
     bigFlakeA: C['ice-300'],
     bigFlakeB: C['ice-500'],
-    bigFlakeOp: 0.22,
+    bigFlakeOp: 0.27,
     smallFlakeOp: 0.42,
     trayFillA: 'rgba(165,228,255,.15)',
     trayFillB: 'rgba(15,26,52,.55)',
@@ -396,7 +490,7 @@ const THEMES = {
     avatarSheen: 'rgba(255,255,255,.35)',
     bigFlakeA: C['ice-500'],
     bigFlakeB: C['ice-300'],
-    bigFlakeOp: 0.26,
+    bigFlakeOp: 0.42,
     smallFlakeOp: 0.42,
     trayFillA: 'rgba(255,255,255,.88)',
     trayFillB: 'rgba(255,255,255,.52)',
@@ -469,13 +563,13 @@ const THEMES = {
   }
 };
 
-// ---- language chips (icon + label) ----
+// ---- icon glyphs (Simple Icons, CC0-1.0; see data/icon-paths.json) ----
 const ICONS = {
-  csharp: "M1.194 7.543v8.913c0 1.103.588 2.122 1.544 2.674l7.718 4.456a3.086 3.086 0 0 0 3.088 0l7.718-4.456a3.087 3.087 0 0 0 1.544-2.674V7.543a3.084 3.084 0 0 0-1.544-2.673L13.544.414a3.086 3.086 0 0 0-3.088 0L2.738 4.87a3.085 3.085 0 0 0-1.544 2.673Zm5.403 2.914v3.087a.77.77 0 0 0 .772.772.773.773 0 0 0 .772-.772.773.773 0 0 1 1.317-.546.775.775 0 0 1 .226.546 2.314 2.314 0 1 1-4.631 0v-3.087c0-.615.244-1.203.679-1.637a2.312 2.312 0 0 1 3.274 0c.434.434.678 1.023.678 1.637a.769.769 0 0 1-.226.545.767.767 0 0 1-1.091 0 .77.77 0 0 1-.226-.545.77.77 0 0 0-.772-.772.771.771 0 0 0-.772.772Zm12.35 3.087a.77.77 0 0 1-.772.772h-.772v.772a.773.773 0 0 1-1.544 0v-.772h-1.544v.772a.773.773 0 0 1-1.317.546.775.775 0 0 1-.226-.546v-.772H12a.771.771 0 1 1 0-1.544h.772v-1.543H12a.77.77 0 1 1 0-1.544h.772v-.772a.773.773 0 0 1 1.317-.546.775.775 0 0 1 .226.546v.772h1.544v-.772a.773.773 0 0 1 1.544 0v.772h.772a.772.772 0 0 1 0 1.544h-.772v1.543h.772a.776.776 0 0 1 .772.772Zm-3.088-2.315h-1.544v1.543h1.544v-1.543Z",
-  rust: "M23.8346 11.7033l-1.0073-.6236a13.7268 13.7268 0 00-.0283-.2936l.8656-.8069a.3483.3483 0 00-.1154-.578l-1.1066-.414a8.4958 8.4958 0 00-.087-.2856l.6904-.9587a.3462.3462 0 00-.2257-.5446l-1.1663-.1894a9.3574 9.3574 0 00-.1407-.2622l.49-1.0761a.3437.3437 0 00-.0274-.3361.3486.3486 0 00-.3006-.154l-1.1845.0416a6.7444 6.7444 0 00-.1873-.2268l.2723-1.153a.3472.3472 0 00-.417-.4172l-1.1532.2724a14.0183 14.0183 0 00-.2278-.1873l.0415-1.1845a.3442.3442 0 00-.49-.328l-1.076.491c-.0872-.0476-.1742-.0952-.2623-.1407l-.1903-1.1673A.3483.3483 0 0016.256.955l-.9597.6905a8.4867 8.4867 0 00-.2855-.086l-.414-1.1066a.3483.3483 0 00-.5781-.1154l-.8069.8666a9.2936 9.2936 0 00-.2936-.0284L12.2946.1683a.3462.3462 0 00-.5892 0l-.6236 1.0073a13.7383 13.7383 0 00-.2936.0284L9.9803.3374a.3462.3462 0 00-.578.1154l-.4141 1.1065c-.0962.0274-.1903.0567-.2855.086L7.744.955a.3483.3483 0 00-.5447.2258L7.009 2.348a9.3574 9.3574 0 00-.2622.1407l-1.0762-.491a.3462.3462 0 00-.49.328l.0416 1.1845a7.9826 7.9826 0 00-.2278.1873L3.8413 3.425a.3472.3472 0 00-.4171.4171l.2713 1.1531c-.0628.075-.1255.1509-.1863.2268l-1.1845-.0415a.3462.3462 0 00-.328.49l.491 1.0761a9.167 9.167 0 00-.1407.2622l-1.1662.1894a.3483.3483 0 00-.2258.5446l.6904.9587a13.303 13.303 0 00-.087.2855l-1.1065.414a.3483.3483 0 00-.1155.5781l.8656.807a9.2936 9.2936 0 00-.0283.2935l-1.0073.6236a.3442.3442 0 000 .5892l1.0073.6236c.008.0982.0182.1964.0283.2936l-.8656.8079a.3462.3462 0 00.1155.578l1.1065.4141c.0273.0962.0567.1914.087.2855l-.6904.9587a.3452.3452 0 00.2268.5447l1.1662.1893c.0456.088.0922.1751.1408.2622l-.491 1.0762a.3462.3462 0 00.328.49l1.1834-.0415c.0618.0769.1235.1528.1873.2277l-.2713 1.1541a.3462.3462 0 00.4171.4161l1.153-.2713c.075.0638.151.1255.2279.1863l-.0415 1.1845a.3442.3442 0 00.49.327l1.0761-.49c.087.0486.1741.0951.2622.1407l.1903 1.1662a.3483.3483 0 00.5447.2268l.9587-.6904a9.299 9.299 0 00.2855.087l.414 1.1066a.3452.3452 0 00.5781.1154l.8079-.8656c.0972.0111.1954.0203.2936.0294l.6236 1.0073a.3472.3472 0 00.5892 0l.6236-1.0073c.0982-.0091.1964-.0183.2936-.0294l.8069.8656a.3483.3483 0 00.578-.1154l.4141-1.1066a8.4626 8.4626 0 00.2855-.087l.9587.6904a.3452.3452 0 00.5447-.2268l.1903-1.1662c.088-.0456.1751-.0931.2622-.1407l1.0762.49a.3472.3472 0 00.49-.327l-.0415-1.1845a6.7267 6.7267 0 00.2267-.1863l1.1531.2713a.3472.3472 0 00.4171-.416l-.2713-1.1542c.0628-.0749.1255-.1508.1863-.2278l1.1845.0415a.3442.3442 0 00.328-.49l-.49-1.076c.0475-.0872.0951-.1742.1407-.2623l1.1662-.1893a.3483.3483 0 00.2258-.5447l-.6904-.9587.087-.2855 1.1066-.414a.3462.3462 0 00.1154-.5781l-.8656-.8079c.0101-.0972.0202-.1954.0283-.2936l1.0073-.6236a.3442.3442 0 000-.5892zm-6.7413 8.3551a.7138.7138 0 01.2986-1.396.714.714 0 11-.2997 1.396zm-.3422-2.3142a.649.649 0 00-.7715.5l-.3573 1.6685c-1.1035.501-2.3285.7795-3.6193.7795a8.7368 8.7368 0 01-3.6951-.814l-.3574-1.6684a.648.648 0 00-.7714-.499l-1.473.3158a8.7216 8.7216 0 01-.7613-.898h7.1676c.081 0 .1356-.0141.1356-.088v-2.536c0-.074-.0536-.0881-.1356-.0881h-2.0966v-1.6077h2.2677c.2065 0 1.1065.0587 1.394 1.2088.0901.3533.2875 1.5044.4232 1.8729.1346.413.6833 1.2381 1.2685 1.2381h3.5716a.7492.7492 0 00.1296-.0131 8.7874 8.7874 0 01-.8119.9526zM6.8369 20.024a.714.714 0 11-.2997-1.396.714.714 0 01.2997 1.396zM4.1177 8.9972a.7137.7137 0 11-1.304.5791.7137.7137 0 011.304-.579zm-.8352 1.9813l1.5347-.6824a.65.65 0 00.33-.8585l-.3158-.7147h1.2432v5.6025H3.5669a8.7753 8.7753 0 01-.2834-3.348zm6.7343-.5437V8.7836h2.9601c.153 0 1.0792.1772 1.0792.8697 0 .575-.7107.7815-1.2948.7815zm10.7574 1.4862c0 .2187-.008.4363-.0243.651h-.9c-.09 0-.1265.0586-.1265.1477v.413c0 .973-.5487 1.1846-1.0296 1.2382-.4576.0517-.9648-.1913-1.0275-.4717-.2704-1.5186-.7198-1.8436-1.4305-2.4034.8817-.5599 1.799-1.386 1.799-2.4915 0-1.1936-.819-1.9458-1.3769-2.3153-.7825-.5163-1.6491-.6195-1.883-.6195H5.4682a8.7651 8.7651 0 014.907-2.7699l1.0974 1.151a.648.648 0 00.9182.0213l1.227-1.1743a8.7753 8.7753 0 016.0044 4.2762l-.8403 1.8982a.652.652 0 00.33.8585l1.6178.7188c.0283.2875.0425.577.0425.8717zm-9.3006-9.5993a.7128.7128 0 11.984 1.0316.7137.7137 0 01-.984-1.0316zm8.3389 6.71a.7107.7107 0 01.9395-.3625.7137.7137 0 11-.9405.3635z",
-  cpp: "M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z",
-  python: "M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088",
-  java: "M8.851 18.56s-.917.534.653.714c1.902.218 2.874.187 4.969-.211 0 0 .552.346 1.321.646-4.699 2.013-10.633-.118-6.943-1.149M8.276 15.933s-1.028.761.542.924c2.032.209 3.636.227 6.413-.308 0 0 .384.389.987.602-5.679 1.661-12.007.13-7.942-1.218M13.116 11.475c1.158 1.333-.304 2.533-.304 2.533s2.939-1.518 1.589-3.418c-1.261-1.772-2.228-2.652 3.007-5.688 0-.001-8.216 2.051-4.292 6.573M19.33 20.504s.679.559-.747.991c-2.712.822-11.288 1.069-13.669.033-.856-.373.75-.89 1.254-.998.527-.114.828-.093.828-.093-.953-.671-6.156 1.317-2.643 1.887 9.58 1.553 17.462-.7 14.977-1.82M9.292 13.21s-4.362 1.036-1.544 1.412c1.189.159 3.561.123 5.77-.062 1.806-.152 3.618-.477 3.618-.477s-.637.272-1.098.587c-4.429 1.165-12.986.623-10.522-.568 2.082-1.006 3.776-.892 3.776-.892M17.116 17.584c4.503-2.34 2.421-4.589.968-4.285-.355.074-.515.138-.515.138s.132-.207.385-.297c2.875-1.011 5.086 2.981-.928 4.562 0-.001.07-.062.09-.118M14.401 0s2.494 2.494-2.365 6.33c-3.896 3.077-.888 4.832-.001 6.836-2.274-2.053-3.943-3.858-2.824-5.539 1.644-2.469 6.197-3.665 5.19-7.627M9.734 23.924c4.322.277 10.959-.153 11.116-2.198 0 0-.302.775-3.572 1.391-3.688.694-8.239.613-10.937.168 0-.001.553.457 3.393.639"
+  csharp: ICON_PATHS.csharp,
+  rust: ICON_PATHS.rust,
+  cpp: ICON_PATHS.cpp,
+  python: ICON_PATHS.python,
+  java: ICON_PATHS.java
 };
 
 // ---- copy widths & dock layout ----
@@ -501,14 +595,30 @@ const BTN2_X = BTN1_X + BTN1_W + BTN_GAP;
   }
 }
 const ORBS = [
-  { icon: 'csharp', x: 470, y: 78, r: 19, dur: 27, dl: -3, tint: 0, pts: [[14, -8], [28, 6], [12, 28], [-12, 18]] },
-  { icon: 'rust', x: 704, y: 92, r: 21, dur: 32, dl: -9, tint: 1, pts: [[8, -12], [20, 2], [14, 24], [-8, 22]] },
-  { icon: 'nixos', x: 786, y: 186, r: 23, dur: 30, dl: -15, tint: 0, pts: [[-8, -14], [-18, 4], [-8, 22], [10, 16]] },
-  { icon: 'cpp', x: 774, y: 268, r: 18, dur: 25, dl: -6, tint: 1, pts: [[-12, -10], [-2, -22], [14, -8], [10, 10]] },
-  { icon: 'python', x: 672, y: 312, r: 19, dur: 29, dl: -18, tint: 0, pts: [[12, -6], [22, -18], [2, -28], [-16, -14]] },
-  { icon: 'java', x: 548, y: 312, r: 18, dur: 26, dl: -12, tint: 1, pts: [[-8, -8], [12, -16], [26, -4], [8, 8]] }
+  { icon: 'html', x: 376, y: 58, r: 17, dur: 25, dl: -3, tint: 0, pts: [[6, -4], [12, 4], [5, 12], [-6, 8]] },
+  { icon: 'css', x: 420, y: 45, r: 16, dur: 29, dl: -11, tint: 1, pts: [[-5, -5], [-9, 5], [-2, 10], [6, 5]] },
+  { icon: 'javascript', x: 464, y: 64, r: 18, dur: 33, dl: -17, tint: 0, pts: [[8, -5], [15, 5], [6, 14], [-8, 9]] },
+  { icon: 'typescript', x: 508, y: 45, r: 16, dur: 27, dl: -7, tint: 1, pts: [[-6, -4], [-11, 5], [-3, 12], [7, 6]] },
+  { icon: 'lua', x: 550, y: 74, r: 19, dur: 31, dl: -21, tint: 0, pts: [[7, -6], [14, 5], [5, 14], [-8, 10]] },
+  { icon: 'go', x: 620, y: 44, r: 17, dur: 26, dl: -13, tint: 1, pts: [[-6, -4], [-11, 4], [-3, 10], [6, 6]] },
+  { icon: 'kotlin', x: 690, y: 58, r: 19, dur: 34, dl: -19, tint: 0, pts: [[7, -4], [13, 6], [4, 12], [-7, 7]] },
+  { icon: 'bash', x: 750, y: 123, r: 20, dur: 30, dl: -5, tint: 1, pts: [[-6, -5], [-11, 5], [-4, 11], [6, 7]] },
+  { icon: 'nixos', x: 806, y: 170, r: 21, dur: 32, dl: -15, tint: 0, pts: [[-5, -6], [-9, 5], [-2, 10], [5, 5]] },
+  { icon: 'linux', x: 766, y: 235, r: 19, dur: 28, dl: -9, tint: 1, pts: [[-6, -5], [-10, 4], [-3, 10], [5, 6]] },
+  { icon: 'cachyos', x: 724, y: 300, r: 19, dur: 36, dl: -23, tint: 0, pts: [[6, -4], [11, 4], [4, 8], [-7, 5]] },
+  { icon: 'python', x: 670, y: 314, r: 20, dur: 29, dl: -18, tint: 1, pts: [[4, -4], [9, 3], [4, 7], [-6, 4]] },
+  { icon: 'rust', x: 612, y: 318, r: 18, dur: 26, dl: -12, tint: 0, pts: [[5, -4], [10, 3], [3, 6], [-6, 4]] },
+  { icon: 'java', x: 552, y: 316, r: 19, dur: 35, dl: -8, tint: 1, pts: [[6, -4], [11, 3], [4, 7], [-7, 4]] },
+  { icon: 'sql', x: 552, y: 264, r: 17, dur: 27, dl: -14, tint: 0, pts: [[-5, -4], [-9, 4], [-3, 8], [6, 5]] },
+  { icon: 'cpp', x: 494, y: 296, r: 18, dur: 31, dl: -6, tint: 1, pts: [[-5, -4], [-9, 4], [-2, 8], [6, 5]] },
+  { icon: 'csharp', x: 518, y: 212, r: 18, dur: 25, dl: -3, tint: 0, pts: [[6, -5], [11, 4], [4, 9], [-6, 6]] },
+  { icon: 'blender', x: 432, y: 246, r: 19, dur: 33, dl: -16, tint: 1, pts: [[-6, -5], [-10, 4], [-3, 9], [6, 6]] },
+  { icon: 'figma', x: 420, y: 128, r: 18, dur: 28, dl: -10, tint: 0, pts: [[6, -5], [11, 4], [3, 9], [-6, 5]] },
+  { icon: 'git', x: 466, y: 178, r: 17, dur: 30, dl: -20, tint: 1, pts: [[-5, -4], [-9, 4], [-3, 8], [6, 5]] }
 ];
-const ALL_ICONS = [...CHIPS.map((c) => ({ name: c.name, d: c.icon })), { name: 'nixos', d: NIXOS_PATH }];
+const ALL_ICONS = Object.entries(ICON_PATHS)
+  .filter(([name]) => name !== 'electron')
+  .map(([name, d]) => ({ name, d }));
 const roundPath = (d, nd = 1) => {
   const f = 10 ** nd;
   const arity = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
@@ -579,13 +689,14 @@ const HREF = {
 // ---- glyph defs from shaped outlines ----
 const GLYPHS = new Map();
 const GLYPH_LIST = [];
+const glyphCenti = (d) => d.replace(/-?(?:\d+\.?\d*|\.\d+)/g, (m) => String(Math.round(parseFloat(m) * 100)));
 function glyphId(font, d) {
   const key = `${font}:${d}`;
   let id = GLYPHS.get(key);
   if (!id) {
     id = `g${GLYPH_LIST.length}`;
     GLYPHS.set(key, id);
-    GLYPH_LIST.push({ id, d });
+    GLYPH_LIST.push({ id, d: glyphCenti(d) });
   }
   return id;
 }
@@ -602,16 +713,16 @@ function glyphUses(key, { x = 0, y = 0, size = 1, tracking = 0 }) {
   for (const g of s.glyphs) {
     if (!g.d) continue;
     const xe = g.x + (g.c * tracking) / size;
-    uses += `<use href="#${glyphId(c.font, g.d)}" transform="translate(${fnum(xe, 4)} 0)"/>`;
+    uses += `<use href="#${glyphId(c.font, g.d)}" transform="translate(${fnum(xe * 100, 2)} 0)"/>`;
   }
-  return { uses, transform: `translate(${fnum(x)} ${fnum(y)}) scale(${fnum(size, 2)})` };
+  return { uses, transform: `translate(${fnum(x)} ${fnum(y)}) scale(${fnum(size * 0.01, 4)})` };
 }
 function glyphDefsFor(keys) {
   const m = new Map();
   for (const key of keys) {
     const c = COPY[key];
     for (const g of SHAPES[c.font].shapes[c.text].glyphs) {
-      if (g.d) m.set(glyphId(c.font, g.d), g.d);
+      if (g.d) m.set(glyphId(c.font, g.d), glyphCenti(g.d));
     }
   }
   return [...m].map(([id, d]) => `<path id="${id}" d="${d}"/>`).join('\n');
@@ -623,9 +734,9 @@ function textNode(key, { x, y, size, tracking = 0, fill, opacity = '' }) {
   for (const g of s.glyphs) {
     if (!g.d) continue;
     const xe = g.x + (g.c * tracking) / size;
-    uses += `<use href="#${glyphId(c.font, g.d)}" transform="translate(${fnum(xe, 4)} 0)"/>`;
+    uses += `<use href="#${glyphId(c.font, g.d)}" transform="translate(${fnum(xe * 100, 2)} 0)"/>`;
   }
-  return `<g transform="translate(${fnum(x)} ${fnum(y)}) scale(${fnum(size, 2)})" fill="${fill}"${opacity ? ` opacity="${opacity}"` : ''}>${uses}</g>`;
+  return `<g transform="translate(${fnum(x)} ${fnum(y)}) scale(${fnum(size * 0.01, 4)})" fill="${fill}"${opacity ? ` opacity="${opacity}"` : ''}>${uses}</g>`;
 }
 
 // ---- typing timeline ----
@@ -658,6 +769,15 @@ function blinkKeyframes(sel) {
   return `@keyframes ${sel}{${frames}}`;
 }
 
+// controls share the socials' language: soft pop-in, gentle idle bob, periodic glass glint sweep
+const controlCss = () => `.q-ctl{transform-box:fill-box;transform-origin:center;animation:q-ctl-in 680ms ${POP} both,q-ctl-float var(--fdur,4.8s) ease-in-out infinite alternate;animation-delay:var(--d,0ms),calc(var(--d,0ms) + 720ms)}
+@keyframes q-ctl-in{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes q-ctl-float{from{translate:0 -1.4px}to{translate:0 1.4px}}
+.q-glint{opacity:0;animation:q-glint var(--gs,7.4s) linear infinite;animation-delay:var(--gd,0s)}
+@keyframes q-glint{0%{transform:translateX(-36px);opacity:0}4%{opacity:.8}15%{transform:translateX(var(--gw,240px));opacity:.8}20%,100%{transform:translateX(var(--gw,240px));opacity:0}}
+@media (prefers-reduced-motion:reduce){.q-ctl,.q-glint{animation:none !important}.q-glint{opacity:0 !important}}
+`;
+
 function css() {
   return `
 .q-scene{animation:q-scene 1000ms cubic-bezier(.05,.7,.1,1) both;transform-box:fill-box;transform-origin:center}
@@ -674,6 +794,8 @@ function css() {
 @keyframes q-snow-spin{from{transform:rotate(0deg)}to{transform:rotate(60deg)}}
 .q-float{animation:q-float 7s ease-in-out infinite alternate}
 @keyframes q-float{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+.q-bigflake-spin{transform-box:fill-box;transform-origin:center;animation:q-big-spin 48s linear infinite}
+@keyframes q-big-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .q-halo{animation:q-halo 8s ease-in-out infinite alternate}
 @keyframes q-halo{from{opacity:.55}to{opacity:1}}
 .q-aurora{animation:q-aurora 40s ease-in-out infinite alternate}
@@ -709,6 +831,7 @@ function css() {
 .q-blink{animation:q-blink ${CYCLE}ms step-end infinite}
 ${blinkKeyframes('q-blink')}
 .q-type-static{display:none}
+${controlCss()}
 
 .q-freeze{animation:q-freeze 9s ${EASE} 1100ms infinite alternate both;transform-box:fill-box;transform-origin:center}
 @keyframes q-freeze{0%{opacity:0;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
@@ -954,7 +1077,7 @@ function traySvg(T) {
 }
 
 // ---- liquid-glass controls ----
-function buttonSvg(labelKey, w, T, primary = false) {
+function buttonSvg(labelKey, w, T, primary = false, glint = {}) {
   const id = primary ? 'q-bp' : 'q-bs';
   const fA = primary ? T.btnPFillA : T.btnSFillA;
   const fB = primary ? T.btnPFillB : T.btnSFillB;
@@ -965,6 +1088,7 @@ function buttonSvg(labelKey, w, T, primary = false) {
   const tx = (w - tw) / 2 + 1.2;
   const ty = (BTN_H + 0.7 * BTN_SIZE) / 2;
   const r = BTN_H / 2;
+  const gid = primary ? 'q-bpc' : 'q-bsc';
   return `<defs>
 <linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fA}"/><stop offset="1" stop-color="${fB}"/></linearGradient>
 <linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${eA}"/><stop offset="1" stop-color="${eB}"/></linearGradient>
@@ -976,12 +1100,13 @@ function buttonSvg(labelKey, w, T, primary = false) {
 <rect x="2.5" y="2.5" width="${w - 5}" height="${BTN_H - 5}" rx="${r - 2.5}" fill="none" stroke="${T.ctrlInner}" stroke-width="1"/>
 ${(() => { const g = Math.max(24, Math.round(w * 0.2)); return `<path d="M${g} 3H${g + 20}L${g + 8} 37H${g - 12}Z" fill="${T.gloss}" opacity=".22"/><path d="M${g + 27} 3H${g + 33}L${g + 21} 37H${g + 15}Z" fill="${T.gloss}" opacity=".12"/>`; })()}
 <path d="M${fnum(r * 0.82, 1)} 4H${fnum(w - r * 0.82, 1)}" stroke="url(#${id}s)" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>
-${textNode(labelKey, { x: tx, y: ty, size: BTN_SIZE, tracking: BTN_TRACK, fill: textFill })}`;
+${textNode(labelKey, { x: tx, y: ty, size: BTN_SIZE, tracking: BTN_TRACK, fill: textFill })}
+<g clip-path="url(#${gid})"><g class="q-glint" style="--gw:${w + 80}px;--gd:${glint.gd ?? '0s'};--gs:${glint.gs ?? '7.4s'}"><path d="M-8 0H12L-2 ${BTN_H}H-22Z" fill="url(#q-glint-g)"/></g></g>`;
 }
 
 const chipDefs = (T) => `<linearGradient id="q-cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.chipFillA}"/><stop offset="1" stop-color="${T.chipFillB}"/></linearGradient>
 <linearGradient id="q-ce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.chipRimA}"/><stop offset="1" stop-color="${T.chipRimB}"/></linearGradient>`;
-function chipSvg(c, T) {
+function chipSvg(c, T, glint = {}) {
   const w = c.w;
   const r = CHIP_H / 2;
   const ix = CHIP_PAD_L;
@@ -995,57 +1120,95 @@ function chipSvg(c, T) {
 <path d="M${Math.max(19, Math.round(w * 0.3))} 2.5h13l-7 29H${Math.max(19, Math.round(w * 0.3)) - 7}Z" fill="${T.gloss}" opacity=".24"/>
 <path d="M${fnum(r * 0.8, 1)} 3.4H${fnum(w - r * 0.8, 1)}" stroke="${T.ctrlSheen}" stroke-width="1" stroke-linecap="round" opacity=".5"/>
 <use href="#q-ico-${c.name}" transform="translate(${fnum(ix, 2)} ${fnum(iy, 2)}) scale(${sc.toFixed(4)})" fill="${T.chipIcon}"/>
-${textNode(c.key, { x: tx, y: ty, size: CHIP_SIZE, tracking: CHIP_TRACK, fill: T.chipText })}`;
+${textNode(c.key, { x: tx, y: ty, size: CHIP_SIZE, tracking: CHIP_TRACK, fill: T.chipText })}
+<g clip-path="url(#q-cpc-${c.name})"><g class="q-glint" style="--gw:${w + 84}px;--gd:${glint.gd ?? '0s'};--gs:${glint.gs ?? '7.4s'}"><path d="M-6 0H11L-3 ${CHIP_H}H-20Z" fill="url(#q-glint-g)"/></g></g>`;
 }
 
 // ---- floating glass orbs with language / NixOS glyphs ----
+function orbDefs(T) {
+  const R = (v) => Math.round(v);
+  const radii = [...new Set(ORBS.map((o) => o.r))].sort((a, b) => a - b);
+  return radii.map((r) => {
+    const gx = R(-r * 0.3);
+    const gy = R(-r * 0.46);
+    const back = `<g id="q-orb-b${r}"><ellipse cy="${R(r * 0.86)}" rx="${R(r * 0.74)}" ry="${R(r * 0.2)}" fill="${T.orbShadow}" opacity=".5"/><circle r="${r}" fill="url(#q-orb-body)"/></g>`;
+    const front = `<g id="q-orb-f${r}"><circle r="${r}" fill="url(#q-orb-shade)"/><circle r="${(r - 0.8).toFixed(1)}" fill="none" stroke="url(#q-orb-rim)" stroke-width="${r > 21 ? 1.7 : 1.5}"/><circle r="${(r - 3.6).toFixed(1)}" fill="none" stroke="${T.orbInner}" stroke-width=".9"/><path d="M${R(-r * 0.64)} ${R(r * 0.42)}A${R(r * 0.78)} ${R(r * 0.78)} 0 0 0 ${R(r * 0.52)} ${R(r * 0.62)}" fill="none" stroke="${T.orbCaustic}" stroke-width="1.5" stroke-linecap="round" opacity=".75"/><path d="M${R(-r * 0.56)} ${R(-r * 0.08)}l${R(r * 0.2)} ${R(-r * 0.34)}" fill="none" stroke="${T.orbGlint}" stroke-width="1.3" stroke-linecap="round" opacity=".6"/><ellipse cx="${gx}" cy="${gy}" rx="${R(r * 0.44)}" ry="${R(r * 0.2)}" transform="rotate(-28 ${gx} ${gy})" fill="url(#q-orb-glint)"/><circle cx="${R(r * 0.4)}" cy="${R(r * 0.42)}" r="${fnum(r * 0.075, 1)}" fill="${T.orbSpark}" opacity=".85"/></g>`;
+    return back + front;
+  }).join('');
+}
 function orbSvg(T, o) {
   const { r } = o;
   const ir = r * 0.57;
   const tint = o.tint ? T.orbIcon2 : T.orbIcon;
   const sc = (ir / 12).toFixed(3);
-  const R = (v) => Math.round(v);
-  const gx = R(-r * 0.3);
-  const gy = R(-r * 0.46);
   const vars = `--od:${o.dur}s;--dl:${o.dl}s;` + o.pts.map((p, i) => `--x${i + 1}:${p[0]}px;--y${i + 1}:${p[1]}px`).join(';');
-  return `<g transform="translate(${o.x} ${o.y})"><g class="q-anim q-orb" style="${vars}"><ellipse cy="${R(r * 0.86)}" rx="${R(r * 0.74)}" ry="${R(r * 0.2)}" fill="${T.orbShadow}" opacity=".5"/><circle r="${r}" fill="url(#q-orb-body)"/><use href="#q-ico-${o.icon}" transform="translate(${fnum(-ir, 1)} ${fnum(-ir, 1)}) scale(${sc})" fill="${tint}" opacity=".94"/><circle r="${r}" fill="url(#q-orb-shade)"/><circle r="${(r - 0.8).toFixed(1)}" fill="none" stroke="url(#q-orb-rim)" stroke-width="${r > 21 ? 1.7 : 1.5}"/><circle r="${(r - 3.6).toFixed(1)}" fill="none" stroke="${T.orbInner}" stroke-width=".9"/><path d="M${R(-r * 0.64)} ${R(r * 0.42)}A${R(r * 0.78)} ${R(r * 0.78)} 0 0 0 ${R(r * 0.52)} ${R(r * 0.62)}" fill="none" stroke="${T.orbCaustic}" stroke-width="1.5" stroke-linecap="round" opacity=".75"/><path d="M${R(-r * 0.56)} ${R(-r * 0.08)}l${R(r * 0.2)} ${R(-r * 0.34)}" fill="none" stroke="${T.orbGlint}" stroke-width="1.3" stroke-linecap="round" opacity=".6"/><ellipse cx="${gx}" cy="${gy}" rx="${R(r * 0.44)}" ry="${R(r * 0.2)}" transform="rotate(-28 ${gx} ${gy})" fill="url(#q-orb-glint)"/><circle cx="${R(r * 0.4)}" cy="${R(r * 0.42)}" r="${fnum(r * 0.075, 1)}" fill="${T.orbSpark}" opacity=".85"/></g></g>`;
+  return `<g transform="translate(${o.x} ${o.y})"><g class="q-anim q-orb" style="${vars}"><use href="#q-orb-b${r}"/><use href="#q-ico-${o.icon}" transform="translate(${fnum(-ir, 1)} ${fnum(-ir, 1)}) scale(${sc})" fill="${tint}" opacity=".94"/><use href="#q-orb-f${r}"/></g></g>`;
 }
 function orbsMarkup(T) {
   return ORBS.map((o) => orbSvg(T, o)).join('');
 }
 
+const CTL = {
+  btnProjects: { d: 660, fdur: '5.4s', gd: '-2.2s', gs: '7.2s' },
+  btnContact: { d: 720, fdur: '4.9s', gd: '-4.8s', gs: '7.8s' },
+  chips: [
+    { d: 800, fdur: '4.6s', gd: '-1.1s', gs: '6.9s' },
+    { d: 835, fdur: '5.1s', gd: '-2.9s', gs: '7.4s' },
+    { d: 870, fdur: '4.4s', gd: '-4.3s', gs: '8.0s' },
+    { d: 905, fdur: '4.8s', gd: '-5.7s', gs: '7.1s' },
+    { d: 940, fdur: '5.3s', gd: '-3.6s', gs: '7.6s' }
+  ]
+};
+const controlDefs = (T) => `<linearGradient id="q-glint-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.gloss}" stop-opacity="0"/><stop offset=".5" stop-color="${T.gloss}"/><stop offset="1" stop-color="${T.gloss}" stop-opacity="0"/></linearGradient>
+<clipPath id="q-bpc"><rect width="${BTN1_W}" height="${BTN_H}" rx="${BTN_H / 2}"/></clipPath>
+<clipPath id="q-bsc"><rect width="${BTN2_W}" height="${BTN_H}" rx="${BTN_H / 2}"/></clipPath>
+${CHIPS.map((c) => `<clipPath id="q-cpc-${c.name}"><rect width="${c.w}" height="${CHIP_H}" rx="${CHIP_H / 2}"/></clipPath>`).join('')}`;
+
 function controlsMarkup(T, withLinks = true) {
   const link = (href, inner, label) =>
     withLinks ? `<a href="${esc(href)}" target="_blank" rel="noopener" aria-label="${esc(label)}">${inner}</a>` : inner;
   const btns = [
-    { x: BTN1_X, w: BTN1_W, key: 'btnProjects', primary: true, href: HREF.projects, label: 'View projects', d: 660 },
-    { x: BTN2_X, w: BTN2_W, key: 'btnContact', primary: false, href: HREF.contact, label: 'Contact Qbert', d: 720 }
+    { x: BTN1_X, w: BTN1_W, key: 'btnProjects', primary: true, href: HREF.projects, label: 'View projects' },
+    { x: BTN2_X, w: BTN2_W, key: 'btnContact', primary: false, href: HREF.contact, label: 'Contact Qbert' }
   ]
-    .map((b) => link(b.href, `<g transform="translate(${b.x} ${BTN_Y})"><g class="q-anim q-pop" style="--d:${b.d}ms">${buttonSvg(b.key, b.w, T, b.primary)}</g></g>`, b.label))
+    .map((b) => {
+      const c = CTL[b.key];
+      return link(b.href, `<g transform="translate(${b.x} ${BTN_Y})"><g class="q-anim q-ctl" style="--d:${c.d}ms;--fdur:${c.fdur}">${buttonSvg(b.key, b.w, T, b.primary, { gd: c.gd, gs: c.gs })}</g></g>`, b.label);
+    })
     .join('');
-  const chips = CHIPS.map((c, i) =>
-    link(HREF.chip(c.lang), `<g transform="translate(${c.x} ${CHIP_Y})"><g class="q-anim q-pop" style="--d:${800 + i * 35}ms">${chipSvg(c, T)}</g></g>`, c.label)
-  ).join('');
+  const chips = CHIPS.map((c, i) => {
+    const k = CTL.chips[i];
+    return link(HREF.chip(c.lang), `<g transform="translate(${c.x} ${CHIP_Y})"><g class="q-anim q-ctl" style="--d:${k.d}ms;--fdur:${k.fdur}">${chipSvg(c, T, { gd: k.gd, gs: k.gs })}</g></g>`, c.label);
+  }).join('');
   return btns + chips;
 }
 
-function controlStatic(T, seg) {
+// one animated control for README strip tiles (same entrance / bob / glint as the full banner)
+function controlTile(T, seg) {
   if (seg.kind === 'btnProjects' || seg.kind === 'btnContact') {
     const primary = seg.kind === 'btnProjects';
     const x = primary ? BTN1_X : BTN2_X;
     const w = primary ? BTN1_W : BTN2_W;
-    return `<g transform="translate(${x} ${BTN_Y})">${buttonSvg(seg.kind, w, T, primary)}</g>`;
+    const c = CTL[seg.kind];
+    return `<g transform="translate(${x} ${BTN_Y})"><g class="q-anim q-ctl" style="--d:${c.d}ms;--fdur:${c.fdur}">${buttonSvg(seg.kind, w, T, primary, { gd: c.gd, gs: c.gs })}</g></g>`;
   }
-  const c = CHIPS.find((v) => v.name === seg.chip);
-  return `<g transform="translate(${c.x} ${CHIP_Y})">${chipSvg(c, T)}</g>`;
+  const idx = CHIPS.findIndex((v) => v.name === seg.chip);
+  const c = CHIPS[idx];
+  const k = CTL.chips[idx];
+  return `<g transform="translate(${c.x} ${CHIP_Y})"><g class="q-anim q-ctl" style="--d:${k.d}ms;--fdur:${k.fdur}">${chipSvg(c, T, { gd: k.gd, gs: k.gs })}</g></g>`;
 }
 
 // ---- SMIL typing timeline (proportional shaping) ----
 function inkBounds(d) {
   const tok = d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g) || [];
   let i = 0, x = 0, y = 0, sx = 0, sy = 0, cmd = '', px = 0, py = 0;
-  let x0 = Infinity, x1 = -Infinity;
-  const add = (v) => { if (v < x0) x0 = v; if (v > x1) x1 = v; };
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const add = (ax, ay) => {
+    if (ax < x0) x0 = ax;
+    if (ax > x1) x1 = ax;
+    if (ay < y0) y0 = ay;
+    if (ay > y1) y1 = ay;
+  };
   while (i < tok.length) {
     if (/[a-zA-Z]/.test(tok[i])) cmd = tok[i++];
     const rel = cmd === cmd.toLowerCase();
@@ -1055,16 +1218,16 @@ function inkBounds(d) {
     const a = tok.slice(i, i + n).map(Number);
     i += n;
     const ox = rel ? x : 0, oy = rel ? y : 0;
-    if (c === 'H') { x = rel ? x + a[0] : a[0]; add(x); }
-    else if (c === 'V') { y = rel ? y + a[0] : a[0]; }
-    else if (c === 'M' || c === 'L') { x = ox + a[0]; y = oy + a[1]; if (c === 'M') { sx = x; sy = y; } add(x); }
-    else if (c === 'Q') { add(ox + a[0]); add(ox + a[2]); px = ox + a[0]; py = oy + a[1]; x = ox + a[2]; y = oy + a[3]; add(x); }
-    else if (c === 'T') { const cx = 2 * x - px; add(cx); px = cx; py = 2 * y - py; x = ox + a[0]; y = oy + a[1]; add(x); }
-    else if (c === 'S') { const cx = 2 * x - px; add(cx); add(ox + a[0]); add(ox + a[2]); px = ox + a[0]; py = oy + a[1]; x = ox + a[2]; y = oy + a[3]; add(x); }
-    else if (c === 'C') { add(ox + a[0]); add(ox + a[2]); add(ox + a[4]); px = ox + a[2]; py = oy + a[3]; x = ox + a[4]; y = oy + a[5]; add(x); }
+    if (c === 'H') { x = rel ? x + a[0] : a[0]; add(x, y); }
+    else if (c === 'V') { y = rel ? y + a[0] : a[0]; add(x, y); }
+    else if (c === 'M' || c === 'L') { x = ox + a[0]; y = oy + a[1]; if (c === 'M') { sx = x; sy = y; } add(x, y); }
+    else if (c === 'Q') { add(ox + a[0], oy + a[1]); px = ox + a[0]; py = oy + a[1]; x = ox + a[2]; y = oy + a[3]; add(x, y); }
+    else if (c === 'T') { const cx = 2 * x - px, cy = 2 * y - py; add(cx, cy); px = cx; py = cy; x = ox + a[0]; y = oy + a[1]; add(x, y); }
+    else if (c === 'S') { const cx = 2 * x - px; add(cx, oy + a[1]); add(ox + a[0], oy + a[1]); px = ox + a[0]; py = oy + a[1]; x = ox + a[2]; y = oy + a[3]; add(x, y); }
+    else if (c === 'C') { add(ox + a[0], oy + a[1]); add(ox + a[2], oy + a[3]); px = ox + a[2]; py = oy + a[3]; x = ox + a[4]; y = oy + a[5]; add(x, y); }
     else throw new Error(`inkBounds: unsupported command ${cmd}`);
   }
-  return { x0, x1 };
+  return { x0, x1, y0, y1 };
 }
 
 // ---- SMIL typing timeline (proportional shaping) ----
@@ -1096,6 +1259,19 @@ function buildTyping() {
   };
   const w1 = reveal(s1, x1px, end1);
   const w2 = reveal(s2, x2px, end2);
+  // full ink box per line (descenders like the g in "right" must stay inside the reveal clip)
+  const inkBox = (sh, base) => {
+    let top = Infinity, bot = -Infinity;
+    for (const g of sh.glyphs) {
+      if (!g.d) continue;
+      const b = inkBounds(g.d);
+      top = Math.min(top, base + b.y0 * TYPED_SIZE);
+      bot = Math.max(bot, base + b.y1 * TYPED_SIZE);
+    }
+    return { y: top - 2, h: bot - top + 4 };
+  };
+  const clip1 = inkBox(s1, TYPED_BASE1);
+  const clip2 = inkBox(s2, TYPED_BASE2);
   const events = [];
   events.push({ t: 0, w1: 0, w2: 0, cx: TYPED_X('line1'), cy: top1 });
   events.push({ t: PRE, w1: 0, w2: 0, cx: TYPED_X('line1'), cy: top1 });
@@ -1111,14 +1287,14 @@ function buildTyping() {
   const v2 = events.map((e) => fnum(e.w2, 2)).join(';');
   const cv = events.map((e) => `${fnum(e.cx, 2)} ${fnum(e.cy, 2)}`).join(';');
   const anim = (attr, values) => `<animate attributeName="${attr}" calcMode="discrete" dur="${CYCLE}ms" repeatCount="indefinite" keyTimes="${keyTimes}" values="${values}"/>`;
-  return { keyTimes, v1, v2, cv, anim, top1, top2, end1, end2, endCursorX: TYPED_X('line2') + x2px(LINE2.length) + CURSOR_GAP };
+  return { keyTimes, v1, v2, cv, anim, top1, top2, clip1, clip2, end1, end2, endCursorX: TYPED_X('line2') + x2px(LINE2.length) + CURSOR_GAP };
 }
 
 // ---- defs shared by hero / card ----
 function heroDefs(T) {
   return `${bgDefs(T)}
 <clipPath id="q-avatar-clip"><circle r="${AR}"/></clipPath>
-${iconDefs(ALL_ICONS.map((i) => i.name))}${chipDefs(T)}
+${iconDefs(ALL_ICONS.map((i) => i.name))}${chipDefs(T)}${controlDefs(T)}${orbDefs(T)}
 <clipPath id="q-plate-clip"><rect x="${PLATE.x}" y="${PLATE.y}" width="${PLATE.w}" height="${PLATE.h}" rx="${PLATE.rx}"/></clipPath>
 <clipPath id="q-tray-clip"><rect x="${TRAY.x}" y="${TRAY.y}" width="${TRAY.w}" height="${TRAY.h}" rx="${TRAY.r}"/></clipPath>
 <linearGradient id="q-plate-f" x1="0" y1="0" x2="0.12" y2="1"><stop offset="0" stop-color="${T.plateFillA}"/><stop offset=".5" stop-color="${T.plateFillB}"/><stop offset="1" stop-color="${T.plateFillC}"/></linearGradient>
@@ -1139,6 +1315,7 @@ ${iconDefs(ALL_ICONS.map((i) => i.name))}${chipDefs(T)}
 <linearGradient id="q-avatar-ring" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="${T.avatarRingA}"/><stop offset="1" stop-color="${T.avatarRingB}"/></linearGradient>
 <radialGradient id="q-halo-g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.halo}"/><stop offset="0.55" stop-color="${T.haloMid}"/><stop offset="1" stop-color="${T.halo}" stop-opacity="0"/></radialGradient>
 <radialGradient id="q-avatar-shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.avatarShadow}"/><stop offset="1" stop-color="${T.avatarShadow}" stop-opacity="0"/></radialGradient>
+<linearGradient id="q-bigflake" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.bigFlakeA}"/><stop offset="1" stop-color="${T.bigFlakeB}"/></linearGradient>
 <linearGradient id="q-spec-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.specG}" stop-opacity="0"/><stop offset="0.5" stop-color="${T.specG}" stop-opacity=".85"/><stop offset="1" stop-color="${T.specG}" stop-opacity="0"/></linearGradient>
 <clipPath id="q-spec-clip"><rect x="0" y="0" width="${W}" height="2"/></clipPath>
 ${(() => { const g = glyphUses('name', { x: NAME_X, y: NAME_BASE, size: NAME_SIZE }); return `<g id="q-nw">${g.uses}</g><clipPath id="q-name-clip"><g transform="${g.transform}">${g.uses}</g></clipPath><clipPath id="q-name-top"><rect x="${fnum(NAME_X - 6, 1)}" y="64" width="${fnum(NAME_W + 18, 1)}" height="48"/></clipPath>`; })()}
@@ -1156,6 +1333,7 @@ function avatarMarkup(T) {
 <circle class="q-anim q-halo" r="138" fill="url(#q-halo-g)"/>
 <ellipse cx="0" cy="98" rx="72" ry="12" fill="url(#q-avatar-shadow)" opacity=".75"/>
 <g class="q-anim q-pop" style="--d:540ms"><g class="q-anim q-float">
+<g class="q-anim q-bigflake-spin" opacity="${T.bigFlakeOp}"><path d="${NIXOS_PATH}" transform="translate(${-BIGFLAKE / 2} ${-BIGFLAKE / 2}) scale(${fnum(BIGFLAKE / 24, 4)})" fill="url(#q-bigflake)"/></g>
 <circle class="q-glass" r="${ring}" fill="url(#q-avatar-frame)"/>
 <circle r="${ring}" fill="none" stroke="url(#q-avatar-ring)" stroke-width="1.6"/>
 <circle r="${ring - 5}" fill="none" stroke="${T.innerEdge}" stroke-width="1"/>
@@ -1174,7 +1352,7 @@ function avatarMarkup(T) {
 
 // ---- New Year garland over the name plate ----
 function garlandMarkup(T) {
-  const xs = [40, 138, 236, 334];
+  const xs = [42, 140, 238, 336];
   const y0 = 59;
   const sag = 10;
   const cols = [T.garland1, T.garland2, T.garland3, T.garland4];
@@ -1196,9 +1374,12 @@ function garlandMarkup(T) {
   return `<path d="${d}" fill="none" stroke="${T.garlandWire}" stroke-width="1.2" stroke-linecap="round"/><g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g>${xs.map((x) => `<circle cx="${x}" cy="${y0}" r="2.4" fill="${T.garland2}"/>`).join('')}`;
 }
 
-// ---- Santa hat on the Q ----
+// ---- Santa hat on the Q, striped scarf wrapped around the t ----
 function hatMarkup(T) {
-  return `<g><path d="M63 79C66 58 82 38 118 29C116 44 108 64 108 80C93 73 78 74 63 79Z" fill="url(#q-hat)" stroke="${T.hatRedDark}" stroke-width=".8"/><path d="M70 70C74 55 86 43 103 35" fill="none" stroke="${T.plateShine}" stroke-width="2.6" stroke-linecap="round" opacity=".28"/><ellipse cx="86" cy="79" rx="27" ry="7.5" transform="rotate(-7 86 79)" fill="url(#q-brim)" stroke="${T.snowmanShade}" stroke-width=".9"/><circle cx="61" cy="75" r="4.2" fill="${T.hatFurA}"/><circle cx="111" cy="81" r="4.2" fill="${T.hatFurA}"/><ellipse cx="87" cy="84" rx="18" ry="3" fill="${T.snowmanShade}" opacity=".25"/><circle cx="124" cy="30" r="9" fill="url(#q-sm)" stroke="${T.snowmanShade}" stroke-width=".8"/><path d="M120 27a5 5 0 0 1 5-3" fill="none" stroke="${T.plateShine}" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g>`;
+  return santaHat(T, 63, 26, 64, 58);
+}
+function scarfMarkup(T) {
+  return letterScarf(T, 283, 104, 38, 46, { tailDir: 'left' });
 }
 
 // ---- liquid-glass nickname plate ----
@@ -1239,6 +1420,7 @@ function nameMarkup(T) {
 <g clip-path="url(#q-name-top)"><use href="#q-nw" transform="${g.transform}" fill="none" stroke="${T.nameEdgeIn}" stroke-width=".018" stroke-linejoin="round" opacity=".85"/></g>
 ${garlandMarkup(T)}
 ${hatMarkup(T)}
+${scarfMarkup(T)}
 <g clip-path="url(#q-plate-clip)"><g opacity="0" class="q-anim q-plate-glint"><path d="M${x - 50} ${y + h + 6}L${x + 24} ${y - 6}H${x + 54}L${x - 20} ${y + h + 6}Z" fill="url(#q-plate-s)" opacity=".34"/></g></g>
 </g>`;
 }
@@ -1257,8 +1439,8 @@ ${textNode('role', { x: X - lsb('role', ROLE_SIZE), y: ROLE_BASE, size: ROLE_SIZ
 <g class="q-typed-fade">
 <g class="q-type-anim">
 <defs>
-<clipPath id="q-clip1"><rect x="${fnum(TYPED_X('line1'), 2)}" y="${fnum(TYPING.top1 - 2, 2)}" width="0" height="${CURSOR_H + 6}">${TYPING.anim('width', TYPING.v1)}</rect></clipPath>
-<clipPath id="q-clip2"><rect x="${fnum(TYPED_X('line2'), 2)}" y="${fnum(TYPING.top2 - 2, 2)}" width="0" height="${CURSOR_H + 6}">${TYPING.anim('width', TYPING.v2)}</rect></clipPath>
+<clipPath id="q-clip1"><rect x="${fnum(TYPED_X('line1'), 2)}" y="${fnum(TYPING.clip1.y, 2)}" width="0" height="${fnum(TYPING.clip1.h, 2)}">${TYPING.anim('width', TYPING.v1)}</rect></clipPath>
+<clipPath id="q-clip2"><rect x="${fnum(TYPED_X('line2'), 2)}" y="${fnum(TYPING.clip2.y, 2)}" width="0" height="${fnum(TYPING.clip2.h, 2)}">${TYPING.anim('width', TYPING.v2)}</rect></clipPath>
 </defs>
 <g clip-path="url(#q-clip1)"><use href="#q-txt1"/></g>
 <g clip-path="url(#q-clip2)"><use href="#q-txt2"/></g>
@@ -1272,7 +1454,7 @@ ${textNode('role', { x: X - lsb('role', ROLE_SIZE), y: ROLE_BASE, size: ROLE_SIZ
 </g>
 </g>
 </g>
-<!-- I use NixOS · CachyOS for speed -->
+<!-- I use NixOS btw -->
 <g class="q-anim q-enter" style="--d:380ms">
 <use href="#q-ico-nixos" transform="translate(${fnum(X, 2)} ${fnum(NIX_BASE - 11.5, 2)}) scale(${(NIX_ICON / 24).toFixed(4)})" fill="${T.nixIcon}"/>
 ${textNode('nixos', { x: X + NIX_ICON + NIX_ICON_GAP - lsb('nixos', NIX_SIZE), y: NIX_BASE, size: NIX_SIZE, tracking: NIX_TRACK, fill: T.nixos })}
@@ -1331,6 +1513,46 @@ function snowmanMarkup(T) {
 </g></g>`;
 }
 
+// ---- New Year decor: garland across the top, hanging baubles, shelf of gifts ----
+const SWAG = { x0: 344, x1: 732, y: 5, sag: 10, n: 7 };
+function swagY(x) {
+  const t = (x - SWAG.x0) / (SWAG.x1 - SWAG.x0);
+  return SWAG.y + 4 * SWAG.sag * t * (1 - t);
+}
+function decorMarkup(T) {
+  const innerOf = (s) => {
+    const inner = s.replace(/^<g [^>]*>/, '').replace(/<\/g>$/, '');
+    const m = inner.match(/^<defs>([\s\S]*?)<\/defs>/);
+    return { defs: m ? m[1] : '', body: m ? inner.slice(m[0].length) : inner };
+  };
+  const tree = innerOf(miniTree(T, 0, 0, 1));
+  const hollySvg = innerOf(holly(T, 0, 0, 1));
+  const hang = [[585, 79, 0.62, 'gold'], [655, 73, 0.62, 'moroz']];
+  const strings = hang.map(([x, cy, k]) => {
+    const top = cy - 27 * k + 3;
+    return `<path d="M${x} ${fnum(swagY(x), 1)}V${fnum(top + 4, 1)}" stroke="${T.garlandWire}" stroke-width=".9" opacity=".8"/>`;
+  }).join('');
+  const baubles = hang.map(([x, cy, k, color]) => bauble(T, x, cy, k, { color })).join('');
+  const shelf = [
+    `<use href="#q-dec-tree" transform="translate(200 334) scale(.6)"/>`,
+    giftBox(T, 243, 315, 0.68, { variant: 'red', tilt: -3 }),
+    gingerbread(T, 281, 311, 0.72),
+    giftBox(T, 319, 317, 0.64, { variant: 'ice', tilt: 4 }),
+    candyCane(T, 357, 314, 0.65, { tilt: 9 }),
+    bell(T, 394, 321, 0.64),
+    `<use href="#q-dec-holly" transform="translate(424 323) scale(.66)"/>`
+  ].join('');
+  return `<!-- New Year decor -->
+<g class="q-decor">
+<defs>${tree.defs}${hollySvg.defs}<g id="q-dec-tree">${tree.body}</g><g id="q-dec-holly">${hollySvg.body}</g></defs>
+${garlandSwag(T, SWAG.x0, SWAG.x1, SWAG.y, SWAG.sag, { n: SWAG.n })}
+${strings}${baubles}
+<use href="#q-dec-holly" transform="translate(272 226)"/>
+<use href="#q-dec-tree" transform="translate(24 334) scale(.62)"/>
+${shelf}
+</g>`;
+}
+
 // ---- full hero / README card ----
 const FRAME_BORDER = `<rect x="0.75" y="0.75" width="${W - 1.5}" height="${H - 1.5}" rx="${RX - 0.75}" fill="none" stroke="url(#q-edge)" stroke-width="1.5"/>`;
 
@@ -1368,6 +1590,7 @@ ${iceDust(T)}
 ${snowCap(T)}
 ${copyMarkup(T)}
 ${avatarMarkup(T)}
+${decorMarkup(T)}
 <g class="q-anim q-pop" style="--d:620ms">${orbsMarkup(T)}</g>
 ${full ? traySvg(T) + controlsMarkup(T, true) + trayGlintMarkup(T) : ''}
 <g class="q-anim q-spec-op" clip-path="url(#q-spec-clip)"><g class="q-anim q-spec"><rect x="0" y="0" width="160" height="2" fill="url(#q-spec-g)"/></g></g>
@@ -1420,11 +1643,13 @@ function buildStripTile(T, tile, label) {
 ${bgDefs(T)}
 ${keys.length ? keys.map((k) => glyphDefsFor([k])).join('') : ''}
 ${tile.kind === 'chip' ? iconDefs([tile.chip]) + chipDefs(T) : ''}
+${tile.kind !== 'bg' ? controlDefs(T) : ''}
+${tile.kind !== 'bg' ? `<style><![CDATA[${controlCss()}]]></style>` : ''}
 </defs>
 <g clip-path="url(#q-tile)">
 ${bgStrip(T, tile.x0, tile.x1)}
 ${traySvg(T)}
-${tile.kind !== 'bg' ? controlStatic(T, tile) : ''}
+${tile.kind !== 'bg' ? controlTile(T, tile) : ''}
 ${FRAME_BORDER}
 </g>
 </svg>
@@ -1433,7 +1658,7 @@ ${FRAME_BORDER}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
-const README_VER = '-v82';
+const README_VER = '-v9';
 function readmeImg(name, widthAttr, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${README_VER}.svg"><img src="assets/${name}-dark${README_VER}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }

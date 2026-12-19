@@ -20,6 +20,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FONTS = {
     "golos": {"file": "assets/fonts/GolosText[wght].ttf", "wght": 600, "precision": 2},
+    "fredoka": {
+        "file": "assets/fonts/Fredoka[wdth,wght].ttf",
+        "wght": 600,
+        "wdth": 100,
+        "precision": 2,
+    },
 }
 
 
@@ -31,9 +37,16 @@ def ntos(v):
     return "0" if s in ("-0", "") else s
 
 
-def load_static(path, wght):
+def load_static(path, wght, wdth=None):
     font = TTFont(path)
-    instantiateVariableFont(font, {"wght": wght}, inplace=True)
+    if "fvar" in font:
+        # Pin every axis: wght (and optional wdth) to the requested value,
+        # any remaining axes to their default so the instance is fully static.
+        location = {axis.axisTag: axis.defaultValue for axis in font["fvar"].axes}
+        location["wght"] = wght
+        if wdth is not None:
+            location["wdth"] = wdth
+        instantiateVariableFont(font, location, inplace=True)
     fd, tmp = tempfile.mkstemp(suffix=".ttf")
     os.close(fd)
     font.save(tmp)
@@ -52,7 +65,9 @@ def main():
         if key not in specs:
             continue
         PRECISION = conf["precision"]
-        font, tmp = load_static(os.path.join(ROOT, conf["file"]), conf["wght"])
+        font, tmp = load_static(
+            os.path.join(ROOT, conf["file"]), conf["wght"], conf.get("wdth")
+        )
         try:
             upem = font["head"].unitsPerEm
             glyph_set = font.getGlyphSet()
