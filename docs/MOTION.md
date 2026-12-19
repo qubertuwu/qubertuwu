@@ -368,3 +368,11 @@ The v8 typing cycle, freeze motion, entrance choreography, snow/aurora/ribbon/be
 ## Appendix — Socials strip v10 motion
 
 All v9 social motion is unchanged (scene/background intro, two drifting radial glows, three snowfall layers, accumulating bottom drift, per-pill pop/float/icon bob/label slide, pill snow-cap growth, vertical glint, bokeh drift, two twinkles): **31** animated CSS nodes in full SVGs, **18** per pill tile, **12** per bg/gap tile. The New Year decorations added in v10 are completely static, so node counts do not change. Tile version bumped to `-v10`; reduced-motion still yields 0 running animations in full SVGs and all tiles.
+
+---
+
+## Appendix — Banner v9.1 and Socials v11 motion
+
+- **Counts unchanged:** Banner v9.1 keeps 87 CSS animations on 80 nodes + 3 SMIL = 90 (hero) and 65 + 3 = 68 (card); strip controls remain 3 animations on 2 nodes and bg tiles 0; socials v11 remains 31 CSS animations full, 18 per pill tile and 12 per bg tile. Icon removal and static-band removal added no animations.
+- **Glints:** `.q-glint` sweep is unchanged in timing (7.4 s linear loop, clipped to each control, 12 px button band / 11 px chip band) but peaks at opacity .5 from a -30 px start. `q-plate-glint` and `q-tray-glint` keep their 12 s / 10 s loops with narrower bands and lower peaks (.55 / .5). Socials `q-pglint` keeps the 10 s sweep with a 96 px band at opacity .12 and keyframe peak .7.
+- **New Year items:** nameplate garland bulbs still use the two `.q-garland` twinkle groups; hat, scarf and the top banner swag are static. Reduced-motion still disables every CSS animation and shows the static full tagline/frost; verified 0 running animations in hero, card, strips and socials (dark + light).

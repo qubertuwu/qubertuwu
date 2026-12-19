@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { giftBox, gingerbread, candyCane, holly, bauble, bell, garlandSwag, miniTree, letterScarf, santaHat } from './hero-decor.mjs';
+import { garlandSwag, letterScarf, santaHat } from './hero-decor.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(`${ROOT}${p}`, 'utf8');
@@ -774,7 +774,7 @@ const controlCss = () => `.q-ctl{transform-box:fill-box;transform-origin:center;
 @keyframes q-ctl-in{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes q-ctl-float{from{translate:0 -1.4px}to{translate:0 1.4px}}
 .q-glint{opacity:0;animation:q-glint var(--gs,7.4s) linear infinite;animation-delay:var(--gd,0s)}
-@keyframes q-glint{0%{transform:translateX(-36px);opacity:0}4%{opacity:.8}15%{transform:translateX(var(--gw,240px));opacity:.8}20%,100%{transform:translateX(var(--gw,240px));opacity:0}}
+@keyframes q-glint{0%{transform:translateX(-30px);opacity:0}5%{opacity:.5}16%{transform:translateX(var(--gw,240px));opacity:.5}22%,100%{transform:translateX(var(--gw,240px));opacity:0}}
 @media (prefers-reduced-motion:reduce){.q-ctl,.q-glint{animation:none !important}.q-glint{opacity:0 !important}}
 `;
 
@@ -813,9 +813,9 @@ function css() {
 .q-orb{animation:q-orb var(--od,26s) ease-in-out infinite;animation-delay:var(--dl,0s)}
 @keyframes q-orb{0%,100%{transform:translate(0,0)}20%{transform:translate(var(--x1,4px),var(--y1,4px))}40%{transform:translate(var(--x2,4px),var(--y2,-4px))}60%{transform:translate(var(--x3,-4px),var(--y3,-4px))}80%{transform:translate(var(--x4,-4px),var(--y4,4px))}}
 .q-plate-glint{animation:q-plate-glint 12s linear infinite}
-@keyframes q-plate-glint{0%{transform:translateX(0);opacity:0}7%{opacity:.85}36%{transform:translateX(${Math.round(NAME_W + 180)}px);opacity:.85}44%,100%{transform:translateX(${Math.round(NAME_W + 180)}px);opacity:0}}
+@keyframes q-plate-glint{0%{transform:translateX(0);opacity:0}8%{opacity:.55}36%{transform:translateX(${Math.round(NAME_W + 180)}px);opacity:.55}45%,100%{transform:translateX(${Math.round(NAME_W + 180)}px);opacity:0}}
 .q-tray-glint{animation:q-tray-glint 10s linear infinite;animation-delay:2.4s}
-@keyframes q-tray-glint{0%{transform:translateX(0);opacity:0}6%{opacity:.8}34%{transform:translateX(${TRAY.w + 150}px);opacity:.8}42%,100%{transform:translateX(${TRAY.w + 150}px);opacity:0}}
+@keyframes q-tray-glint{0%{transform:translateX(0);opacity:0}7%{opacity:.5}34%{transform:translateX(${TRAY.w + 150}px);opacity:.5}43%,100%{transform:translateX(${TRAY.w + 150}px);opacity:0}}
 .q-garland{animation:q-garland 1.9s ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
 @keyframes q-garland{from{opacity:.45}to{opacity:1}}
 .q-snowman{transform-box:fill-box;transform-origin:50% 100%;animation:q-bob 6.5s ease-in-out 1200ms infinite alternate}
@@ -1068,7 +1068,7 @@ function traySvg(T) {
 </defs>
 <rect x="0" y="5" width="${w}" height="${h}" rx="${r}" fill="${T.trayShadow}" opacity=".6"/>
 <rect class="q-glass" x="0" y="0" width="${w}" height="${h}" rx="${r}" fill="url(#q-tray-f)"/>
-<g clip-path="url(#q-tray-c)"><path d="M18 ${h} L70 0 L92 0 L40 ${h}Z" fill="${T.gloss}" opacity=".10"/><path d="M${w - 118} ${h} L${w - 66} 0 L${w - 52} 0 L${w - 104} ${h}Z" fill="${T.gloss}" opacity=".08"/><ellipse cx="${w / 2}" cy="0" rx="190" ry="10" fill="${T.gloss}" opacity=".07"/></g>
+<g clip-path="url(#q-tray-c)"><ellipse cx="${w / 2}" cy="0" rx="190" ry="10" fill="${T.gloss}" opacity=".07"/></g>
 <rect x=".75" y=".75" width="${w - 1.5}" height="${h - 1.5}" rx="${r - 0.75}" fill="none" stroke="url(#q-tray-e)" stroke-width="1.5"/>
 <rect x="2.5" y="2.5" width="${w - 5}" height="${h - 5}" rx="${r - 2.5}" fill="none" stroke="${T.trayInner}" stroke-width="1"/>
 <path d="M${r} 2.6H${w - r}" stroke="url(#q-tray-s)" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
@@ -1098,10 +1098,9 @@ function buttonSvg(labelKey, w, T, primary = false, glint = {}) {
 <rect class="q-glass" x="0" y="0" width="${w}" height="${BTN_H}" rx="${r}" fill="url(#${id}f)"/>
 <rect x=".75" y=".75" width="${w - 1.5}" height="${BTN_H - 1.5}" rx="${r - 0.75}" fill="none" stroke="url(#${id}e)" stroke-width="1.5"/>
 <rect x="2.5" y="2.5" width="${w - 5}" height="${BTN_H - 5}" rx="${r - 2.5}" fill="none" stroke="${T.ctrlInner}" stroke-width="1"/>
-${(() => { const g = Math.max(24, Math.round(w * 0.2)); return `<path d="M${g} 3H${g + 20}L${g + 8} 37H${g - 12}Z" fill="${T.gloss}" opacity=".22"/><path d="M${g + 27} 3H${g + 33}L${g + 21} 37H${g + 15}Z" fill="${T.gloss}" opacity=".12"/>`; })()}
 <path d="M${fnum(r * 0.82, 1)} 4H${fnum(w - r * 0.82, 1)}" stroke="url(#${id}s)" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>
 ${textNode(labelKey, { x: tx, y: ty, size: BTN_SIZE, tracking: BTN_TRACK, fill: textFill })}
-<g clip-path="url(#${gid})"><g class="q-glint" style="--gw:${w + 80}px;--gd:${glint.gd ?? '0s'};--gs:${glint.gs ?? '7.4s'}"><path d="M-8 0H12L-2 ${BTN_H}H-22Z" fill="url(#q-glint-g)"/></g></g>`;
+<g clip-path="url(#${gid})"><g class="q-glint" style="--gw:${w + 80}px;--gd:${glint.gd ?? '0s'};--gs:${glint.gs ?? '7.4s'}"><path d="M-8 0H4L-6 ${BTN_H}H-18Z" fill="url(#q-glint-g)"/></g></g>`;
 }
 
 const chipDefs = (T) => `<linearGradient id="q-cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.chipFillA}"/><stop offset="1" stop-color="${T.chipFillB}"/></linearGradient>
@@ -1117,11 +1116,10 @@ function chipSvg(c, T, glint = {}) {
   return `<rect x="0" y="1.5" width="${w}" height="${CHIP_H}" rx="${r}" fill="${T.ctrlShadow}" opacity=".45"/>
 <rect class="q-glass" x="0" y="0" width="${w}" height="${CHIP_H}" rx="${r}" fill="url(#q-cf)"/>
 <rect x=".6" y=".6" width="${w - 1.2}" height="${CHIP_H - 1.2}" rx="${r - 0.6}" fill="none" stroke="url(#q-ce)" stroke-width="1.2"/>
-<path d="M${Math.max(19, Math.round(w * 0.3))} 2.5h13l-7 29H${Math.max(19, Math.round(w * 0.3)) - 7}Z" fill="${T.gloss}" opacity=".24"/>
 <path d="M${fnum(r * 0.8, 1)} 3.4H${fnum(w - r * 0.8, 1)}" stroke="${T.ctrlSheen}" stroke-width="1" stroke-linecap="round" opacity=".5"/>
 <use href="#q-ico-${c.name}" transform="translate(${fnum(ix, 2)} ${fnum(iy, 2)}) scale(${sc.toFixed(4)})" fill="${T.chipIcon}"/>
 ${textNode(c.key, { x: tx, y: ty, size: CHIP_SIZE, tracking: CHIP_TRACK, fill: T.chipText })}
-<g clip-path="url(#q-cpc-${c.name})"><g class="q-glint" style="--gw:${w + 84}px;--gd:${glint.gd ?? '0s'};--gs:${glint.gs ?? '7.4s'}"><path d="M-6 0H11L-3 ${CHIP_H}H-20Z" fill="url(#q-glint-g)"/></g></g>`;
+<g clip-path="url(#q-cpc-${c.name})"><g class="q-glint" style="--gw:${w + 84}px;--gd:${glint.gd ?? '0s'};--gs:${glint.gs ?? '7.4s'}"><path d="M-6 0H5L-5 ${CHIP_H}H-16Z" fill="url(#q-glint-g)"/></g></g>`;
 }
 
 // ---- floating glass orbs with language / NixOS glyphs ----
@@ -1339,7 +1337,7 @@ function avatarMarkup(T) {
 <circle r="${ring - 5}" fill="none" stroke="${T.innerEdge}" stroke-width="1"/>
 <g clip-path="url(#q-avatar-clip)">
 <image href="${AVATAR}" x="${-AR}" y="${-AR}" width="${AR * 2}" height="${AR * 2}" preserveAspectRatio="xMidYMid slice"/>
-<rect x="${-AR}" y="${-AR}" width="${AR * 2}" height="${AR * 2}" fill="${T.avatarSheen}" opacity=".16"/><path d="M-38 ${-AR}L-10 ${-AR}L-64 ${AR}L-92 ${AR}Z" fill="${T.gloss}" opacity=".14"/><path d="M12 ${-AR}L20 ${-AR}L-34 ${AR}L-42 ${AR}Z" fill="${T.gloss}" opacity=".1"/>
+<rect x="${-AR}" y="${-AR}" width="${AR * 2}" height="${AR * 2}" fill="${T.avatarSheen}" opacity=".16"/>
 <circle r="${AR - 0.9}" fill="none" stroke="${T.avatarInner}" stroke-width="1.8"/>
 </g>
 <path d="M${fnum(-ring * 0.71, 1)} ${fnum(-ring * 0.67, 1)} A${ring - 1} ${ring - 1} 0 0 1 ${fnum(ring * 0.3, 1)} ${fnum(-ring * 0.94, 1)}" fill="none" stroke="${T.avatarRingA}" stroke-width="2" stroke-linecap="round" opacity=".85"/>
@@ -1352,34 +1350,28 @@ function avatarMarkup(T) {
 
 // ---- New Year garland over the name plate ----
 function garlandMarkup(T) {
-  const xs = [42, 140, 238, 336];
-  const y0 = 59;
-  const sag = 10;
+  const xa = 122, xb = 304, xm = (xa + xb) / 2;
+  const y0 = 59, sag = 9, n = 6;
   const cols = [T.garland1, T.garland2, T.garland3, T.garland4];
-  let d = '', odd = '', even = '', n = 0;
-  for (let i = 0; i < 3; i++) {
-    const xa = xs[i], xb = xs[i + 1], xm = (xa + xb) / 2;
-    d += `M${xa} ${y0}Q${xm} ${y0 + 2 * sag} ${xb} ${y0}`;
-    for (const t of [0.22, 0.5, 0.78]) {
-      const mt = 1 - t;
-      const bx = mt * mt * xa + 2 * mt * t * xm + t * t * xb;
-      const by = y0 + 2 * mt * t * 2 * sag;
-      const col = cols[n % 4];
-      const bulb = `<circle cx="${fnum(bx, 1)}" cy="${fnum(by + 3.8, 1)}" r="6.6" fill="${col}" opacity=".4"/><rect x="${fnum(bx - 1.3, 1)}" y="${fnum(by, 1)}" width="2.6" height="2.4" rx=".6" fill="${T.garlandWire}"/><circle cx="${fnum(bx, 1)}" cy="${fnum(by + 5.2, 1)}" r="4.1" fill="${col}"/><circle cx="${fnum(bx - 1.2, 1)}" cy="${fnum(by + 4, 1)}" r="1.2" fill="${T.plateShine}" opacity=".9"/>`;
-      if (n % 2) odd += bulb;
-      else even += bulb;
-      n++;
-    }
+  let odd = '', even = '';
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, mt = 1 - t;
+    const bx = mt * mt * xa + 2 * mt * t * xm + t * t * xb;
+    const by = y0 + 2 * mt * t * 2 * sag;
+    const col = cols[i % 4];
+    const bulb = `<circle cx="${fnum(bx, 1)}" cy="${fnum(by + 3.8, 1)}" r="6.6" fill="${col}" opacity=".4"/><rect x="${fnum(bx - 1.3, 1)}" y="${fnum(by, 1)}" width="2.6" height="2.4" rx=".6" fill="${T.garlandWire}"/><circle cx="${fnum(bx, 1)}" cy="${fnum(by + 5.2, 1)}" r="4.1" fill="${col}"/><circle cx="${fnum(bx - 1.2, 1)}" cy="${fnum(by + 4, 1)}" r="1.2" fill="${T.plateShine}" opacity=".9"/>`;
+    if (i % 2) odd += bulb;
+    else even += bulb;
   }
-  return `<path d="${d}" fill="none" stroke="${T.garlandWire}" stroke-width="1.2" stroke-linecap="round"/><g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g>${xs.map((x) => `<circle cx="${x}" cy="${y0}" r="2.4" fill="${T.garland2}"/>`).join('')}`;
+  return `<path d="M${xa} ${y0}Q${xm} ${y0 + 2 * sag} ${xb} ${y0}" fill="none" stroke="${T.garlandWire}" stroke-width="1.2" stroke-linecap="round"/><g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g><circle cx="${xa}" cy="${y0}" r="2.4" fill="${T.garland2}"/><circle cx="${xb}" cy="${y0}" r="2.4" fill="${T.garland2}"/>`;
 }
 
 // ---- Santa hat on the Q, striped scarf wrapped around the t ----
 function hatMarkup(T) {
-  return santaHat(T, 63, 26, 64, 58);
+  return santaHat(T, 58, 30, 66, 58);
 }
 function scarfMarkup(T) {
-  return letterScarf(T, 283, 104, 38, 46, { tailDir: 'left' });
+  return letterScarf(T, 286, 118, 26, 11, { tailDir: 'right' });
 }
 
 // ---- liquid-glass nickname plate ----
@@ -1389,14 +1381,12 @@ function nameMarkup(T) {
   const { x, y, w, h, rx } = PLATE;
   const cx = x + w / 2;
   const e = 0.75;
-  return `<!-- Qbert: liquid-glass plate, New Year garland and Santa hat -->
+  return `<!-- Qbert: liquid-glass plate, Santa hat, garland and scarf -->
 <g class="q-anim q-enter" style="--d:120ms">
 <ellipse cx="${cx}" cy="118" rx="192" ry="66" fill="url(#q-plate-aura)" opacity=".9"/>
 <rect x="${x}" y="${y + 7}" width="${w}" height="${h}" rx="${rx}" fill="${T.plateShadow}" opacity=".72"/>
 <rect class="q-glass" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="url(#q-plate-f)"/>
 <g clip-path="url(#q-plate-clip)">
-<path d="M${x - 12} ${y + h}L${x + 62} ${y}H${x + 92}L${x + 18} ${y + h}Z" fill="${T.plateStreak}"/>
-<path d="M${x + 90} ${y + h}L${x + 164} ${y}H${x + 180}L${x + 106} ${y + h}Z" fill="${T.plateStreak}" opacity=".55"/>
 <ellipse cx="${cx + 40}" cy="${y + h - 6}" rx="112" ry="12" fill="${T.plateSpec}" opacity=".5"/>
 <ellipse cx="${x + 56}" cy="${y + 9}" rx="70" ry="12" fill="${T.plateStreak}"/>
 <circle cx="${x + 26}" cy="${y + 34}" r="3.4" fill="${T.plateShine}" opacity=".6"/>
@@ -1410,8 +1400,6 @@ function nameMarkup(T) {
 <use href="#q-nw" transform="${g.transform}" fill="url(#q-name-g)"/>
 <g clip-path="url(#q-name-clip)">
 <rect x="${fnum(NAME_X - 8, 1)}" y="62" width="${fnum(NAME_W + 16, 1)}" height="102" fill="url(#q-name-spec)"/>
-<path d="M${fnum(NAME_X - 14, 1)} 200L${fnum(NAME_X + 78, 1)} 58H${fnum(NAME_X + 112, 1)}L${fnum(NAME_X + 20, 1)} 200Z" fill="${T.nameStreak}"/>
-<path d="M${fnum(NAME_X + 106, 1)} 200L${fnum(NAME_X + 176, 1)} 58H${fnum(NAME_X + 190, 1)}L${fnum(NAME_X + 120, 1)} 200Z" fill="${T.nameStreak}" opacity=".6"/>
 <ellipse cx="${fnum(NAME_X + NAME_W * 0.56, 1)}" cy="154" rx="${fnum(NAME_W * 0.44, 1)}" ry="9" fill="${T.nameRimB}" opacity=".38"/>
 <circle cx="${fnum(NAME_X + 24, 1)}" cy="100" r="3.2" fill="${T.nameShine}" opacity=".55"/>
 <circle cx="${fnum(NAME_X + 148, 1)}" cy="92" r="2.2" fill="${T.nameShine}" opacity=".5"/>
@@ -1421,7 +1409,7 @@ function nameMarkup(T) {
 ${garlandMarkup(T)}
 ${hatMarkup(T)}
 ${scarfMarkup(T)}
-<g clip-path="url(#q-plate-clip)"><g opacity="0" class="q-anim q-plate-glint"><path d="M${x - 50} ${y + h + 6}L${x + 24} ${y - 6}H${x + 54}L${x - 20} ${y + h + 6}Z" fill="url(#q-plate-s)" opacity=".34"/></g></g>
+<g clip-path="url(#q-plate-clip)"><g opacity="0" class="q-anim q-plate-glint"><path d="M${x - 46} ${y + h + 6}L${x + 28} ${y - 6}H${x + 46}L${x - 28} ${y + h + 6}Z" fill="url(#q-plate-s)" opacity=".26"/></g></g>
 </g>`;
 }
 
@@ -1489,7 +1477,7 @@ function beamMarkup() {
 
 function trayGlintMarkup(T) {
   const { x, y, w, h } = TRAY;
-  return `<g clip-path="url(#q-tray-clip)"><g opacity="0" class="q-anim q-tray-glint"><path d="M${x - 64} ${y + h + 8}L${x + 6} ${y - 8}H${x + 40}L${x - 30} ${y + h + 8}Z" fill="${T.trayGlint}" opacity=".3"/></g></g>`;
+  return `<g clip-path="url(#q-tray-clip)"><g opacity="0" class="q-anim q-tray-glint"><path d="M${x - 58} ${y + h + 8}L${x + 4} ${y - 8}H${x + 24}L${x - 38} ${y + h + 8}Z" fill="${T.trayGlint}" opacity=".2"/></g></g>`;
 }
 
 // ---- snowman mascot hugging the top-right frame corner ----
@@ -1513,44 +1501,11 @@ function snowmanMarkup(T) {
 </g></g>`;
 }
 
-// ---- New Year decor: garland across the top, hanging baubles, shelf of gifts ----
+// ---- New Year top garland (static, single swag across the frame top) ----
 const SWAG = { x0: 344, x1: 732, y: 5, sag: 10, n: 7 };
-function swagY(x) {
-  const t = (x - SWAG.x0) / (SWAG.x1 - SWAG.x0);
-  return SWAG.y + 4 * SWAG.sag * t * (1 - t);
-}
 function decorMarkup(T) {
-  const innerOf = (s) => {
-    const inner = s.replace(/^<g [^>]*>/, '').replace(/<\/g>$/, '');
-    const m = inner.match(/^<defs>([\s\S]*?)<\/defs>/);
-    return { defs: m ? m[1] : '', body: m ? inner.slice(m[0].length) : inner };
-  };
-  const tree = innerOf(miniTree(T, 0, 0, 1));
-  const hollySvg = innerOf(holly(T, 0, 0, 1));
-  const hang = [[585, 79, 0.62, 'gold'], [655, 73, 0.62, 'moroz']];
-  const strings = hang.map(([x, cy, k]) => {
-    const top = cy - 27 * k + 3;
-    return `<path d="M${x} ${fnum(swagY(x), 1)}V${fnum(top + 4, 1)}" stroke="${T.garlandWire}" stroke-width=".9" opacity=".8"/>`;
-  }).join('');
-  const baubles = hang.map(([x, cy, k, color]) => bauble(T, x, cy, k, { color })).join('');
-  const shelf = [
-    `<use href="#q-dec-tree" transform="translate(200 334) scale(.6)"/>`,
-    giftBox(T, 243, 315, 0.68, { variant: 'red', tilt: -3 }),
-    gingerbread(T, 281, 311, 0.72),
-    giftBox(T, 319, 317, 0.64, { variant: 'ice', tilt: 4 }),
-    candyCane(T, 357, 314, 0.65, { tilt: 9 }),
-    bell(T, 394, 321, 0.64),
-    `<use href="#q-dec-holly" transform="translate(424 323) scale(.66)"/>`
-  ].join('');
-  return `<!-- New Year decor -->
-<g class="q-decor">
-<defs>${tree.defs}${hollySvg.defs}<g id="q-dec-tree">${tree.body}</g><g id="q-dec-holly">${hollySvg.body}</g></defs>
-${garlandSwag(T, SWAG.x0, SWAG.x1, SWAG.y, SWAG.sag, { n: SWAG.n })}
-${strings}${baubles}
-<use href="#q-dec-holly" transform="translate(272 226)"/>
-<use href="#q-dec-tree" transform="translate(24 334) scale(.62)"/>
-${shelf}
-</g>`;
+  return `<!-- New Year top garland -->
+<g class="q-decor">${garlandSwag(T, SWAG.x0, SWAG.x1, SWAG.y, SWAG.sag, { n: SWAG.n })}</g>`;
 }
 
 // ---- full hero / README card ----
@@ -1658,7 +1613,7 @@ ${FRAME_BORDER}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
-const README_VER = '-v9';
+const README_VER = '-v91';
 function readmeImg(name, widthAttr, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${README_VER}.svg"><img src="assets/${name}-dark${README_VER}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }

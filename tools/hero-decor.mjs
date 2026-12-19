@@ -105,17 +105,19 @@ export function miniTree(T,x,y,k=1){
   return `<g transform="${tr(x,y,k)}">${defs}${g}</g>`;
 }
 
-// letterScarf(T,x,y,w,h,{tailDir:'left'|'right'|'center'}) — wraps the letter box (x,y,w,h)
+// letterScarf(T,x,y,w,h,{tailDir:'left'|'right'|'center'}) — wraps a letter stem; x,y,w,h is the band box.
 export function letterScarf(T,x,y,w,h,{tailDir='right'}={}){
-  const red=T?.scarf||MO,B=id(),H=id(),K=id(),Cp=id(),bh=r(Math.max(7,h*.17)),by=r(y+h*.66),bx=r(x-5),bw=r(w+10),kx=tailDir==='left'?x+w*.24:tailDir==='center'?x+w*.5:x+w*.76,ky=by+bh/2;
+  const red=T?.scarf||MO,B=id(),H=id(),K=id(),Cp=id();
+  const bx=r(x),by=r(y),bw=r(w),bh=r(h);
+  const kx=tailDir==='left'?bx+bw*.22:tailDir==='center'?bx+bw*.5:bx+bw*.78,ky=by+bh*.58;
   const defs=`<defs>${lg(B,'.2','1',s(0,a(SN,.22))+s(.25,red)+s(1,a(N9,.42)))}${lg(H,'0','1',s(0,a(SN,.42))+s(.45,a(SN,0))+s(1,a(N9,.3)))}${lg(K,'1','1',s(0,MO)+s(1,a(N9,.42)))}<clipPath id="${Cp}">${R(bx,by,bw,bh,bh/2,N9)}</clipPath></defs>`;
   let str='';
-  for(let p=bx-bh;p<bx+bw+bh;p+=Math.max(9,bh*1.25))str+=`<rect x="${r(p)}" y="${r(by-2)}" width="${r(Math.max(2.2,bh*.26))}" height="${r(bh+4)}" transform="rotate(-22 ${r(p)} ${r(by+bh/2)})" fill="${a(SN,.86)}"/>`;
-  const band=R(bx,r(by+2),bw,bh,bh/2,a(N9,.3))+`<g clip-path="url(#${Cp})">${R(bx,by,bw,bh,0,`url(#${B})`)+str+R(bx,by,bw,bh,0,`url(#${H})`)}</g>`+R(bx,by,bw,bh,bh/2,'none',S(a(SN,.38),.8));
-  const tw=r(bh*.72),tl=r(Math.max(16,h*.36)),q=r(tl*.14),fr=yy=>[-.32,-.1,.12,.34].map(j=>R(r((j-.08)*tw),r(yy),r(tw*.15),r(q+2),.8,a(SN,.9))).join('');
-  const tail=rot=>`<g transform="translate(${r(kx)} ${r(ky)}) rotate(${rot})">`+R(r(-tw/2),0,tw,tl,1.6,`url(#${B})`,S(a(N9,.22),.6))+R(r(-tw/2),r(tl-tw*.62),tw,r(tw*.3),0,a(SN,.85))+fr(r(tl))+'</g>';
-  const knot=R(r(kx-bh*.42),r(by-bh*.14),r(bh*.84),r(bh*1.28),r(bh*.34),`url(#${K})`,S(a(SN,.4),.8))+Pn(`M${r(kx-bh*.22)} ${r(by+bh*.08)}Q${r(kx)} ${r(by-bh*.02)} ${r(kx+bh*.22)} ${r(by+bh*.1)}`,a(SN,.55),1.1)+R(r(kx-bh*.42),r(by+bh*.6),r(bh*.84),r(bh*.2),0,a(SN,.75),' opacity=".8"');
-  return `<g class="q-scarf">${defs}${band}${tail(-15)}${tail(17)}${knot}</g>`;
+  for(let p=bx-bh;p<bx+bw+bh;p+=Math.max(7.5,bh*1.05))str+=`<rect x="${r(p)}" y="${r(by-2)}" width="${r(Math.max(2.2,bh*.24))}" height="${r(bh+4)}" transform="rotate(-22 ${r(p)} ${r(by+bh/2)})" fill="${a(SN,.86)}"/>`;
+  const band=R(bx,r(by+1.4),bw,bh,bh/2,a(N9,.3))+`<g clip-path="url(#${Cp})">${R(bx,by,bw,bh,0,`url(#${B})`)+str+R(bx,by,bw,bh,0,`url(#${H})`)}</g>`+R(bx,by,bw,bh,bh/2,'none',S(a(SN,.38),.8));
+  const tw=r(bh*.66),tl=r(bh*2.05),q=r(tl*.16),fr=yy=>[-.32,-.1,.12,.34].map(j=>R(r((j-.08)*tw),r(yy),r(tw*.15),r(q+2),.8,a(SN,.9))).join('');
+  const tail=rot=>`<g transform="translate(${r(kx)} ${r(ky)}) rotate(${rot})">`+R(r(-tw/2),0,tw,tl,1.4,`url(#${B})`,S(a(N9,.22),.55))+R(r(-tw/2),r(tl-tw*.55),tw,r(tw*.3),0,a(SN,.85))+fr(r(tl))+'</g>';
+  const knot=R(r(kx-bh*.42),r(by-bh*.10),r(bh*.84),r(bh*1.28),r(bh*.32),`url(#${K})`,S(a(SN,.4),.8))+Pn(`M${r(kx-bh*.22)} ${r(by+bh*.12)}Q${r(kx)} ${r(by+bh*.02)} ${r(kx+bh*.22)} ${r(by+bh*.14)}`,a(SN,.55),1)+R(r(kx-bh*.42),r(by+bh*.64),r(bh*.84),r(bh*.2),0,a(SN,.75),' opacity=".8"');
+  return `<g class="q-scarf">${defs}${band}${tail(-14)}${tail(11)}${knot}</g>`;
 }
 
 // santaHat(T,x,y,w,h) — sits inside the box (x,y,w,h), e.g. on top of a letter

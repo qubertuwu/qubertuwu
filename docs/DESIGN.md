@@ -509,3 +509,23 @@ v9 structure, pills, snow, glints and animations are unchanged; v10 adds static 
 - **Decor module (in `tools/build-socials.mjs`):** symbol defs `s-gift`, `s-cane`, `s-ginger`, `s-bell`, `s-holly`, `s-ball`; two sagging garland arcs with three bulbs each in the upper corners; left composition (garland, hanging ball, gingerbread, bell, candy cane, holly, gift resting on the bottom drift) and a mirrored right composition without the gingerbread. New theme keys `decoGold`, `decoRed`, `decoLeaf`, `decoBark`, `decoBox`, `decoBoxEdge`, `decoLid`, `decoCord`, `decoGlow` are token/rgba variants only.
 - **Placement & tiles:** decor is emitted only in the full SVG and in the wide tiles (`bg-a`, `gap-discord`), with all geometry inside each tile's x-range (left ≤158 < 162; right ≥682 > 678), so seams stay invisible and pill/10 px gap tiles are not inflated. Gifts sit partly behind the accumulating bottom drift. `TILE_VER = 'v10'`, 14 `socials-*-v10.svg` tiles generated, old v9 tiles removed, `data/readme-socials.html` points at `-v10.svg`.
 - **Budgets (measured):** `socials-dark.svg` 43 381 B, `socials-light.svg` 43 359 B (≤44 KB panel budget; decor adds ≈4.9 KB); tiles 16.6–27.2 KB (pill tiles incl. shared CSS), bg-a 21.4 KB; 31 animated CSS nodes full, 18 per pill tile, 12 per bg/gap tile; static decor adds none; reduced motion 0 animations; XML valid, no live `<text>`, hex from tokens only.
+
+---
+
+## Appendix — Banner v9.1 polish (supersedes Banner v9 decoration and gloss details)
+
+Targeted cleanup after review: the Nickname hat/garland/scarf are fixed, holiday clip-art icons are removed, and static gloss slashes are cleaned up everywhere.
+
+- **Hat + plate garland:** `hatMarkup` now calls `santaHat(T, 58, 30, 66, 58)` so the brim sits on the top of the Q rather than on the plate rim. `garlandMarkup(T)` is a single swag from (122, 59) to (304, 59) with sag 9 and 6 bulbs, split into two alternating `.q-garland` groups plus two anchor dots; it is drawn under the hat so every bulb is visible. The old 3-swag / 9-bulb layout that ran behind the hat is retired.
+- **Scarf on the t:** `letterScarf` in `tools/hero-decor.mjs` now takes the wrapped band box directly. The call is `letterScarf(T, 286, 118, 26, 11, { tailDir: 'right' })`: a compact striped band wrapped around the t stem just below the crossbar, knob on the right, short tails and fringes ending inside the plate (y ≤ ~154). The old 48 px band across the bottom of the letter is gone.
+- **Icon decor removed:** the floating holly, left mini tree, hanging baubles/strings, bottom shelf (tree, gifts, gingerbread, candy cane, bell, holly) and the `q-dec-tree` / `q-dec-holly` defs are removed. `decorMarkup(T)` now emits only the static top garland swag `SWAG = { x0: 344, x1: 732, y: 5, sag: 10, n: 7 }`; no new animation nodes.
+- **Gloss / glint cleanup:** static diagonal gloss stripes on buttons and chips, `plateStreak` bars inside the name plate, `nameStreak` bars across the nickname, tray gloss stripes and the two diagonal avatar overlay stripes are deleted. Soft top ellipse highlights, rims, avatar sheen and spherical orb highlights stay. Animated glints are narrower and subtler: button band 12 px, chip band 11 px, `.q-glint` peak opacity .5; `q-plate-glint` peak .55 with an 18 px band at .26; `q-tray-glint` peak .5 with a 20 px band at .2; `controlCss()` and `controlDefs()` keep the same behaviour inside strip tiles.
+- **Cache-busting & sizes:** `README_VER = '-v91'`; old `-v9` banner copies are deleted. Measured: `hero-dark.svg` 124 407 B, `hero-light.svg` 124 375 B; `hero-card-dark-v91.svg` 111 304 B, `hero-card-light-v91.svg` 111 252 B; strip tiles 6 770–13 612 B (all within budgets). README references 34 existing assets (20 banner + 14 socials), 11 anchors, no `?v=`. Motion counts unchanged (hero 87 incl. 3 SMIL = 90, card 65, strips 3 / 0, socials 31); reduced motion 0 animations.
+
+---
+
+## Appendix — Socials strip v11 (icons removed, softer glint)
+
+- **Decor removed:** all v10 New Year symbols (`s-gift`, `s-cane`, `s-ginger`, `s-bell`, `s-holly`, `s-ball`), garland arcs, `decorDefs` / `decorMarkup`, the `deco*` theme keys and the `decorSide` plumbing in `defs` / `bgMarkup` / `buildTile` are removed. The bar keeps its frost ferns, stars, specks, snow, bottom drift, pill gloss and sheen.
+- **Softer sweep:** `glintMarkup()` now uses a 96 px wide band at opacity .12 and `q-pglint` peaks at .7 (was 130 px / .18, peak 1). Motion counts stay full 31, pill tile 18, bg tile 12.
+- **Tiles & sizes:** `TILE_VER = 'v11'`, 14 tiles regenerated, v10 tiles deleted. Measured `socials-dark.svg` 37 597 B, `socials-light.svg` 37 629 B; tiles 16 652–27 176 B. XML valid, no live `<text>`, forbidden tags or external assets, all hex from tokens.
