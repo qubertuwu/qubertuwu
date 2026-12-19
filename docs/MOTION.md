@@ -394,3 +394,10 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Freeze intact:** `.q-freeze` keeps `q-freeze 12s ease-in-out 300ms infinite both` (`0%` opacity .08/scale 1.1 → `22%` 1/1 → `74%` 1/1 → `100%` .08/scale 1.03). The group is lighter (6 ferns, 10 tufts, 7 stars, side veil 60 px) but measured states are unchanged in Chromium: ~0.4 s opacity .08 / scale 1.10, ~2.8 s opacity 1 / scale 1, ~9 s opacity 1; reduced motion leaves it at opacity 1 / transform none.
 - **Reduced motion:** verified 0 running animations in hero/card dark + light, strips and socials; `.q-type-anim` hides and `.q-type-static` shows the full tagline; glints stay hidden.
 - **Socials v12:** the restored v10 decor is static; full SVG keeps 31 CSS animations, pill tiles 18, bg/gap tiles 12. Softer `q-pglint` (96 px band, peak .7) unchanged from v11.
+
+---
+
+## Appendix — Banner v9.4 motion (no count change; socials v12 unchanged)
+
+- **Counts unchanged:** opaque Santa hat fills and the larger name garland added no animated nodes. Hero: 87 `getAnimations` = 80 CSS nodes + 3 SMIL (limit 90); card: 65 CSS + 3 SMIL = 68 (limit 75); controls strips: 3 animations on 2 nodes; bg strips 0; socials v12: 31 full / 18 pill tile / 12 bg tile. The garland still uses the two alternating `.q-garland` twinkle groups (`--dl:-.95s` odd) with 5 bulbs.
+- **Reduced motion:** unchanged — verified 0 running animations in hero/card dark + light, strips and socials, with `.q-type-static` shown and the freeze layer at opacity 1 / transform none.

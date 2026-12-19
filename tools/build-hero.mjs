@@ -409,9 +409,9 @@ const THEMES = {
     garland3: C['ice-300'],
     garland4: C['cyan-400'],
     hatRed: C.moroz,
-    hatRedDark: 'rgba(150,42,18,.92)',
+    hatRedDark: 'rgb(150,42,18)',
     hatFurA: C.snow,
-    hatFurB: 'rgba(165,228,255,.86)',
+    hatFurB: 'rgb(165,228,255)',
     snowmanA: 'rgba(242,251,255,.98)',
     snowmanB: 'rgba(198,236,255,.92)',
     snowmanC: 'rgba(124,196,236,.82)',
@@ -552,9 +552,9 @@ const THEMES = {
     garland3: C['ice-500'],
     garland4: C['cyan-400'],
     hatRed: C.moroz,
-    hatRedDark: 'rgba(150,42,18,.92)',
+    hatRedDark: 'rgb(150,42,18)',
     hatFurA: C.snow,
-    hatFurB: 'rgba(165,228,255,.9)',
+    hatFurB: 'rgb(165,228,255)',
     snowmanA: 'rgba(255,255,255,1)',
     snowmanB: 'rgba(232,247,255,.98)',
     snowmanC: 'rgba(165,220,250,.94)',
@@ -1368,19 +1368,19 @@ function avatarMarkup(T) {
 function garlandMarkup(T) {
   // endpoints, sag and bulbs stay inside PLATE (x 38..336, y 62..164, rx 30), right of the hat and clear of the Q/b ascenders
   const xa = 190, xb = 316, xm = (xa + xb) / 2;
-  const y0 = 67.2, sag = 4.4, n = 5;
+  const y0 = 65.2, sag = 3.4, n = 5;
   const cols = [T.garland1, T.garland2, T.garland3, T.garland4];
   let odd = '', even = '';
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n, mt = 1 - t;
     const bx = mt * mt * xa + 2 * mt * t * xm + t * t * xb;
-    const by = y0 + 2 * mt * t * 2 * sag;
+    const by = y0 + 2 * mt * t * 2 * sag, gy = by + 5.4;
     const col = cols[i % 4];
-    const bulb = `<circle cx="${fnum(bx, 1)}" cy="${fnum(by + 4.2, 1)}" r="5.8" fill="${col}" opacity=".32"/><rect x="${fnum(bx - 1.1, 1)}" y="${fnum(by, 1)}" width="2.2" height="2.2" rx=".5" fill="${T.garlandWire}"/><circle cx="${fnum(bx, 1)}" cy="${fnum(by + 4.6, 1)}" r="3.4" fill="${col}"/><circle cx="${fnum(bx - 1, 1)}" cy="${fnum(by + 3.6, 1)}" r="1" fill="${T.plateShine}" opacity=".9"/>`;
+    const bulb = `<circle cx="${fnum(bx, 1)}" cy="${fnum(gy, 1)}" r="7.8" fill="${col}" opacity=".30"/><rect x="${fnum(bx - 1.5, 1)}" y="${fnum(by, 1)}" width="3" height="3" rx=".7" fill="${T.garlandWire}"/><circle cx="${fnum(bx, 1)}" cy="${fnum(gy, 1)}" r="4.8" fill="${col}" stroke="${T.plateShadow}" stroke-width=".6" stroke-opacity=".35"/><circle cx="${fnum(bx - 1.6, 1)}" cy="${fnum(gy - 1.7, 1)}" r="1.5" fill="${T.plateShine}" opacity=".92"/><circle cx="${fnum(bx + 1.7, 1)}" cy="${fnum(gy + 1.9, 1)}" r="1" fill="${T.garland2}" opacity=".55"/>`;
     if (i % 2) odd += bulb;
     else even += bulb;
   }
-  return `<path d="M${xa} ${y0}Q${xm} ${fnum(y0 + 2 * sag, 2)} ${xb} ${y0}" fill="none" stroke="${T.garlandWire}" stroke-width="1.15" stroke-linecap="round"/><g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g><circle cx="${xa}" cy="${y0}" r="2.1" fill="${T.garland2}"/><circle cx="${xb}" cy="${y0}" r="2.1" fill="${T.garland2}"/>`;
+  return `<path d="M${xa} ${y0}Q${xm} ${fnum(y0 + 2 * sag, 2)} ${xb} ${y0}" fill="none" stroke="${T.garlandWire}" stroke-width="1.7" stroke-linecap="round"/><g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g><circle cx="${xa}" cy="${y0}" r="2.9" fill="${T.garland2}"/><circle cx="${xb}" cy="${y0}" r="2.9" fill="${T.garland2}"/>`;
 }
 
 // ---- Santa hat perched askew on the Q, striped scarf wrapped around the t ----
@@ -1664,7 +1664,7 @@ ${FRAME_BORDER}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
-const README_VER = '-v93';
+const README_VER = '-v94';
 function readmeImg(name, widthAttr, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${README_VER}.svg"><img src="assets/${name}-dark${README_VER}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }

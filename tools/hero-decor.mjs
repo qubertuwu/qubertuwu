@@ -122,10 +122,11 @@ export function letterScarf(T,x,y,w,h,{tailDir='right'}={}){
 
 // santaHat(T,x,y,w,h,{tilt}) — sits inside the box (x,y,w,h), e.g. on top of a letter; tilt rotates around box centre
 export function santaHat(T,x,y,w,h,{tilt=0}={}){
-  const red=T?.hatRed||MO,fA=T?.hatFurA||SN,fB=T?.hatFurB||a(I3,.9),B=id(),F=id(),P=id(),bh=Math.max(8,h*.24),by=y+h-bh,L=x+w*.07,Rt=x+w*.95,tx=x+w*.84,ty=y+h*.22,pr=Math.min(w*.15,h*.2);
-  const defs=`<defs>${lg(B,'.8','1',s(0,a(SN,.25))+s(.22,red)+s(1,a(N9,.42)))}${lg(F,'0','1',s(0,fA)+s(.6,fA)+s(1,fB))}${rg(P,s(0,fA)+s(.55,fA)+s(1,fB),' cx=".36" cy=".3" r=".78"')}</defs>`;
+  const red=T?.hatRed||MO,redD=T?.hatRedDark||red,fA=T?.hatFurA||SN,fB=T?.hatFurB||I3,B=id(),F=id(),P=id(),bh=Math.max(8,h*.24),by=y+h-bh,L=x+w*.07,Rt=x+w*.95,tx=x+w*.84,ty=y+h*.22,pr=Math.min(w*.15,h*.2);
+  // Opaque fills only: no alpha stops in the red crown, fur band or pompon.
+  const defs=`<defs>${lg(B,'.8','1',s(0,red)+s(.22,red)+s(1,redD))}${lg(F,'0','1',s(0,fA)+s(.6,fA)+s(1,fB))}${rg(P,s(0,fA)+s(.55,fA)+s(1,fB),' cx=".36" cy=".3" r=".78"')}</defs>`;
   const g=Pa(`M${r(L)} ${r(by+2)}C${r(x+w*.08)} ${r(y+h*.48)} ${r(x+w*.42)} ${r(y-h*.04)} ${r(tx)} ${r(ty)}C${r(x+w*.66)} ${r(y+h*.3)} ${r(x+w*.8)} ${r(y+h*.56)} ${r(Rt)} ${r(by+2)}Z`,`url(#${B})`,S(a(N9,.25),.8,' stroke-linejoin="round"'))+
-    Pn(`M${r(L+w*.06)} ${r(by-2)}C${r(x+w*.12)} ${r(y+h*.48)} ${r(x+w*.42)} ${r(y+h*.06)} ${r(tx-w*.04)} ${r(ty+h*.06)}`,a(SN,.4),r(Math.max(1.2,h*.04)))+
+    Pn(`M${r(L+w*.06)} ${r(by-2)}C${r(x+w*.12)} ${r(y+h*.48)} ${r(x+w*.42)} ${r(y+h*.06)} ${r(tx-w*.04)} ${r(ty+h*.06)}`,SN,r(Math.max(1.2,h*.04)),` opacity="${T?.id==='light'?.55:.5}"`)+
     R(r(x),r(by),r(w),r(bh),r(bh/2),`url(#${F})`,S(a(I3,.55),.7))+Pn(`M${r(x+bh*.7)} ${r(by+bh*.28)}H${r(x+w-bh*.9)}`,SN,r(Math.max(1.2,bh*.16)),' opacity=".85"')+
     [[.3,.68],[.58,.62],[.82,.7]].map(([u,v])=>Ci(r(x+w*u),r(by+bh*v),r(bh*.11),a(I3,.55))).join('')+Ci(r(tx),r(ty),r(pr),`url(#${P})`,S(a(I3,.55),.7))+Ci(r(tx-pr*.3),r(ty-pr*.32),r(pr*.3),SN,' opacity=".85"');
   const at=tilt?` transform="rotate(${r(tilt)} ${r(x+w/2)} ${r(y+h/2)})"`:'';
