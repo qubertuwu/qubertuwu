@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { garlandSwag, letterScarf, santaHat } from './hero-decor.mjs';
+import { giftBox, gingerbread, candyCane, holly, bauble, bell, garlandSwag, miniTree, letterScarf, santaHat } from './hero-decor.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(`${ROOT}${p}`, 'utf8');
@@ -908,50 +908,44 @@ function snowNodes(T) {
 function frostLayers(T) {
   const layers = [];
   const add = (x0, x1, y0, y1, svg) => layers.push({ x0, x1, y0, y1, svg });
-  // corner + edge ferns growing inward from the pane corners
+  // corner + top ferns growing inward from the pane corners (sides kept clean)
   const ferns = [
-    { x: 5, y: 5, a: 52, len: 102, seed: 11, w: 1.5 },
-    { x: 835, y: 5, a: 129, len: 142, seed: 23, w: 1.5 },
-    { x: 5, y: 415, a: 310, len: 126, seed: 37, w: 1.45 },
-    { x: 835, y: 415, a: 229, len: 134, seed: 53, w: 1.5 },
-    { x: 556, y: 2, a: 98, len: 50, seed: 61, w: 1.2 },
-    { x: 832, y: 332, a: 174, len: 58, seed: 67, w: 1.2 },
-    { x: 8, y: 96, a: 6, len: 50, seed: 71, w: 1.15 },
-    { x: 8, y: 236, a: 2, len: 50, seed: 73, w: 1.15 },
-    { x: 832, y: 248, a: 178, len: 62, seed: 79, w: 1.2 },
-    { x: 420, y: 3, a: 88, len: 38, seed: 83, w: 1.05 }
+    { x: 5, y: 5, a: 52, len: 88, seed: 11, w: 1.35 },
+    { x: 835, y: 5, a: 129, len: 118, seed: 23, w: 1.35 },
+    { x: 5, y: 415, a: 310, len: 108, seed: 37, w: 1.3 },
+    { x: 835, y: 415, a: 229, len: 114, seed: 53, w: 1.35 },
+    { x: 556, y: 2, a: 98, len: 42, seed: 61, w: 1.1 },
+    { x: 420, y: 3, a: 88, len: 34, seed: 83, w: 1.0 }
   ];
   for (const f of ferns) {
     const lv = fern(f.x, f.y, f.a, f.len, f.seed, 2);
     const r = f.len * 1.1;
-    add(f.x - r, f.x + r, f.y - r, f.y + r, fernSvg(lv, T.fern, f.w, [0.84, 0.7, 0.56]));
+    add(f.x - r, f.x + r, f.y - r, f.y + r, fernSvg(lv, T.fern, f.w, [0.78, 0.62, 0.45]));
   }
   // short frost tufts along the edges (иней от краёв)
   const tufts = [
-    [138, 3, 94, 22, 201], [232, 3, 84, 24, 202], [668, 3, 100, 24, 205],
-    [3, 118, 4, 20, 207], [3, 196, 2, 20, 221], [3, 292, 6, 22, 209],
-    [837, 152, 186, 20, 223], [837, 214, 182, 20, 211], [837, 300, 178, 20, 225],
-    [168, 417, 268, 20, 213], [300, 417, 272, 18, 214], [600, 417, 270, 20, 215], [714, 417, 264, 22, 216]
+    [138, 3, 90, 20, 201], [232, 3, 80, 22, 202], [668, 3, 96, 22, 205],
+    [3, 112, 4, 18, 207], [3, 286, 6, 20, 209],
+    [837, 208, 184, 18, 211],
+    [168, 417, 262, 18, 213], [300, 417, 266, 16, 214], [600, 417, 266, 18, 215], [714, 417, 260, 20, 216]
   ];
   for (const [x, y, a, len, seed] of tufts) {
     const lv = fern(x, y, a, len, seed, 1);
     const r = len * 1.4;
-    add(x - r, x + r, y - r, y + r, fernSvg(lv, T.fern, 1.0, [0.72, 0.6, 0.48]));
+    add(x - r, x + r, y - r, y + r, fernSvg(lv, T.fern, 1.0, [0.62, 0.5, 0.38]));
   }
   // six-armed crystal stars (static; twinkles are layered separately)
   const stars = [
-    { x: 790, y: 315, r: 16, rot: 8, seed: 3, w: 1.2 },
-    { x: 822, y: 138, r: 8, rot: 20, seed: 9, w: .85 },
-    { x: 462, y: 296, r: 11, rot: 5, seed: 17, w: 1 },
-    { x: 438, y: 66, r: 9, rot: 14, seed: 29, w: 0.9 },
-    { x: 40, y: 286, r: 8, rot: 18, seed: 47, w: 0.85 },
-    { x: 812, y: 354, r: 7, rot: 4, seed: 59, w: 0.8 },
-    { x: 610, y: 12, r: 7, rot: 12, seed: 63, w: 0.8 },
-    { x: 796, y: 208, r: 10, rot: 14, seed: 89, w: 1 },
-    { x: 544, y: 24, r: 8, rot: 6, seed: 91, w: .9 }
+    { x: 790, y: 315, r: 14, rot: 8, seed: 3, w: 1.1 },
+    { x: 822, y: 138, r: 7, rot: 20, seed: 9, w: .8 },
+    { x: 462, y: 296, r: 10, rot: 5, seed: 17, w: .95 },
+    { x: 438, y: 66, r: 8, rot: 14, seed: 29, w: .85 },
+    { x: 40, y: 286, r: 7, rot: 18, seed: 47, w: .8 },
+    { x: 812, y: 354, r: 6, rot: 4, seed: 59, w: .75 },
+    { x: 610, y: 12, r: 6, rot: 12, seed: 63, w: .75 }
   ];
   for (const s of stars) {
-    add(s.x - s.r, s.x + s.r, s.y - s.r, s.y + s.r, `<g transform="translate(0 0)" stroke="${T.fern}" stroke-width="${s.w}" stroke-linecap="round" opacity=".76">${crystalStar(s.x, s.y, s.r, s.rot, s.seed)}</g>`);
+    add(s.x - s.r, s.x + s.r, s.y - s.r, s.y + s.r, `<g transform="translate(0 0)" stroke="${T.fern}" stroke-width="${s.w}" stroke-linecap="round" opacity=".7">${crystalStar(s.x, s.y, s.r, s.rot, s.seed)}</g>`);
   }
   return layers;
 }
@@ -1058,10 +1052,10 @@ const frostBottomBloom = (T) => `<rect x="0" y="${H - 110}" width="${W}" height=
 <circle cx="${W}" cy="${H}" r="190" fill="url(#q-frost-corner)"/>`;
 
 const freezeVeil = (T) => `<rect width="${W}" height="${H}" fill="url(#q-ice-veil)"/>
-<rect width="${W}" height="112" fill="url(#q-ice-top)"/>
-<rect y="${H - 108}" width="${W}" height="108" fill="url(#q-ice-bottom)"/>
-<rect width="74" height="${H}" fill="url(#q-ice-left)"/>
-<rect x="${W - 74}" width="74" height="${H}" fill="url(#q-ice-right)"/>`;
+<rect width="${W}" height="108" fill="url(#q-ice-top)"/>
+<rect y="${H - 104}" width="${W}" height="104" fill="url(#q-ice-bottom)"/>
+<rect width="60" height="${H}" fill="url(#q-ice-left)"/>
+<rect x="${W - 60}" width="60" height="${H}" fill="url(#q-ice-right)"/>`;
 
 function bgStrip(T, x0, x1) {
   const layers = frostLayerList(T)
@@ -1370,10 +1364,11 @@ function avatarMarkup(T) {
 </g>`;
 }
 
-// ---- New Year garland over the name plate ----
+// ---- New Year garland inside the name plate (top edge, clear of the hat) ----
 function garlandMarkup(T) {
-  const xa = 112, xb = 306, xm = (xa + xb) / 2;
-  const y0 = 47, sag = 7, n = 6;
+  // endpoints, sag and bulbs stay inside PLATE (x 38..336, y 62..164, rx 30), right of the hat and clear of the Q/b ascenders
+  const xa = 190, xb = 316, xm = (xa + xb) / 2;
+  const y0 = 67.2, sag = 4.4, n = 5;
   const cols = [T.garland1, T.garland2, T.garland3, T.garland4];
   let odd = '', even = '';
   for (let i = 0; i < n; i++) {
@@ -1381,16 +1376,16 @@ function garlandMarkup(T) {
     const bx = mt * mt * xa + 2 * mt * t * xm + t * t * xb;
     const by = y0 + 2 * mt * t * 2 * sag;
     const col = cols[i % 4];
-    const bulb = `<circle cx="${fnum(bx, 1)}" cy="${fnum(by + 3.8, 1)}" r="6.6" fill="${col}" opacity=".4"/><rect x="${fnum(bx - 1.3, 1)}" y="${fnum(by, 1)}" width="2.6" height="2.4" rx=".6" fill="${T.garlandWire}"/><circle cx="${fnum(bx, 1)}" cy="${fnum(by + 5.2, 1)}" r="4.1" fill="${col}"/><circle cx="${fnum(bx - 1.2, 1)}" cy="${fnum(by + 4, 1)}" r="1.2" fill="${T.plateShine}" opacity=".9"/>`;
+    const bulb = `<circle cx="${fnum(bx, 1)}" cy="${fnum(by + 4.2, 1)}" r="5.8" fill="${col}" opacity=".32"/><rect x="${fnum(bx - 1.1, 1)}" y="${fnum(by, 1)}" width="2.2" height="2.2" rx=".5" fill="${T.garlandWire}"/><circle cx="${fnum(bx, 1)}" cy="${fnum(by + 4.6, 1)}" r="3.4" fill="${col}"/><circle cx="${fnum(bx - 1, 1)}" cy="${fnum(by + 3.6, 1)}" r="1" fill="${T.plateShine}" opacity=".9"/>`;
     if (i % 2) odd += bulb;
     else even += bulb;
   }
-  return `<path d="M${xa} ${y0 + 1}V61M${xb} ${y0 + 1}V61" fill="none" stroke="${T.garlandWire}" stroke-width="1.1" stroke-linecap="round" opacity=".8"/><path d="M${xa} ${y0}Q${xm} ${y0 + 2 * sag} ${xb} ${y0}" fill="none" stroke="${T.garlandWire}" stroke-width="1.2" stroke-linecap="round"/><g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g><circle cx="${xa}" cy="${y0}" r="2.4" fill="${T.garland2}"/><circle cx="${xb}" cy="${y0}" r="2.4" fill="${T.garland2}"/>`;
+  return `<path d="M${xa} ${y0}Q${xm} ${fnum(y0 + 2 * sag, 2)} ${xb} ${y0}" fill="none" stroke="${T.garlandWire}" stroke-width="1.15" stroke-linecap="round"/><g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g><circle cx="${xa}" cy="${y0}" r="2.1" fill="${T.garland2}"/><circle cx="${xb}" cy="${y0}" r="2.1" fill="${T.garland2}"/>`;
 }
 
-// ---- Santa hat on the Q, striped scarf wrapped around the t ----
+// ---- Santa hat perched askew on the Q, striped scarf wrapped around the t ----
 function hatMarkup(T) {
-  return santaHat(T, 44, 5, 64, 53);
+  return santaHat(T, 62, 70, 40, 32, { tilt: -15 });
 }
 function scarfMarkup(T) {
   return letterScarf(T, 286, 118, 26, 11, { tailDir: 'right' });
@@ -1523,11 +1518,44 @@ function snowmanMarkup(T) {
 </g></g>`;
 }
 
-// ---- New Year top garland (static, single swag across the frame top) ----
+// ---- New Year decor: garland across the top, hanging baubles, shelf of gifts ----
 const SWAG = { x0: 344, x1: 732, y: 5, sag: 10, n: 7 };
+function swagY(x) {
+  const t = (x - SWAG.x0) / (SWAG.x1 - SWAG.x0);
+  return SWAG.y + 4 * SWAG.sag * t * (1 - t);
+}
 function decorMarkup(T) {
-  return `<!-- New Year top garland -->
-<g class="q-decor">${garlandSwag(T, SWAG.x0, SWAG.x1, SWAG.y, SWAG.sag, { n: SWAG.n })}</g>`;
+  const innerOf = (s) => {
+    const inner = s.replace(/^<g [^>]*>/, '').replace(/<\/g>$/, '');
+    const m = inner.match(/^<defs>([\s\S]*?)<\/defs>/);
+    return { defs: m ? m[1] : '', body: m ? inner.slice(m[0].length) : inner };
+  };
+  const tree = innerOf(miniTree(T, 0, 0, 1));
+  const hollySvg = innerOf(holly(T, 0, 0, 1));
+  const hang = [[585, 79, 0.62, 'gold'], [655, 73, 0.62, 'moroz']];
+  const strings = hang.map(([x, cy, k]) => {
+    const top = cy - 27 * k + 3;
+    return `<path d="M${x} ${fnum(swagY(x), 1)}V${fnum(top + 4, 1)}" stroke="${T.garlandWire}" stroke-width=".9" opacity=".8"/>`;
+  }).join('');
+  const baubles = hang.map(([x, cy, k, color]) => bauble(T, x, cy, k, { color })).join('');
+  // festive shelf under the tagline, kept above the README card seam (y <= 336)
+  const shelf = [
+    `<use href="#q-dec-tree" transform="translate(200 329) scale(.6)"/>`,
+    giftBox(T, 243, 310, 0.68, { variant: 'red', tilt: -3 }),
+    gingerbread(T, 281, 306, 0.72),
+    giftBox(T, 319, 312, 0.64, { variant: 'ice', tilt: 4 }),
+    candyCane(T, 357, 309, 0.65, { tilt: 9 }),
+    bell(T, 394, 316, 0.64),
+    `<use href="#q-dec-holly" transform="translate(424 318) scale(.66)"/>`
+  ].join('');
+  return `<!-- New Year decor -->
+<g class="q-decor">
+<defs>${tree.defs}${hollySvg.defs}<g id="q-dec-tree">${tree.body}</g><g id="q-dec-holly">${hollySvg.body}</g></defs>
+${garlandSwag(T, SWAG.x0, SWAG.x1, SWAG.y, SWAG.sag, { n: SWAG.n })}
+${strings}${baubles}
+<use href="#q-dec-holly" transform="translate(272 226)"/>
+${shelf}
+</g>`;
 }
 
 // ---- full hero / README card ----
@@ -1636,7 +1664,7 @@ ${FRAME_BORDER}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
-const README_VER = '-v92';
+const README_VER = '-v93';
 function readmeImg(name, widthAttr, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${README_VER}.svg"><img src="assets/${name}-dark${README_VER}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }

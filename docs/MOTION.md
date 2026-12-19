@@ -384,3 +384,13 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Freeze cycle:** `.q-freeze` keyframes were retimed from the 9 s fade between 0↔1 with a 1.1 s delay to `q-freeze 12s ease-in-out 300ms infinite both`: `0%` opacity .08 / `scale(1.1)` → `22%` opacity 1 / `scale(1)` → `74%` opacity 1 / `scale(1)` → `100%` opacity .08 / `scale(1.03)`. The frost group (ice veil + edge gradients + 10 ferns / 13 tufts / 9 stars + dust) visibly builds in over about 2.6 s, holds fully frozen for ~6 s, then thaws smoothly and loops.
 - **Measured states (Chromium):** normal motion at ~0.4 s opacity .08 and matrix scale 1.10; at ~2.8 s opacity 1 and scale 1; at ~9 s opacity .96–1. `prefers-reduced-motion: reduce` leaves `.q-freeze` at opacity 1 / transform none and reports 0 running animations across hero/card/strips/socials.
 - **Counts unchanged:** no new animated nodes were added — hero 87 animations on 80 CSS nodes + 3 SMIL (= 90 limit), card 65 CSS + 3 SMIL (= 68), strips 3 (controls) / 0 (bg), socials v11 31 full / 18 pill tile / 12 bg tile.
+
+---
+
+## Appendix — Banner v9.3 + Socials v12 motion
+
+- **Counts unchanged:** no animations were added for the restored decor, the repositioned hat/garland or the calmer frost. Hero: 87 `getAnimations` results = 80 CSS-animated nodes + 3 SMIL (limit 90); card: 65 CSS nodes + 3 SMIL (limit 75); strip controls: 3 animations on 2 nodes, bg tiles 0; socials: 31 CSS nodes full, 18 per pill tile, 12 per bg/gap tile. The restored hero baubles, holly, tree, gifts, gingerbread, candy cane and bell and the restored socials symbols/garlands are static.
+- **Nameplate:** the 5-bulb swag still uses the two `.q-anim q-garland` groups (even/odd, odd delayed −.95 s), so the twinkle stays uneven; the tilted hat and anchor dots are static.
+- **Freeze intact:** `.q-freeze` keeps `q-freeze 12s ease-in-out 300ms infinite both` (`0%` opacity .08/scale 1.1 → `22%` 1/1 → `74%` 1/1 → `100%` .08/scale 1.03). The group is lighter (6 ferns, 10 tufts, 7 stars, side veil 60 px) but measured states are unchanged in Chromium: ~0.4 s opacity .08 / scale 1.10, ~2.8 s opacity 1 / scale 1, ~9 s opacity 1; reduced motion leaves it at opacity 1 / transform none.
+- **Reduced motion:** verified 0 running animations in hero/card dark + light, strips and socials; `.q-type-anim` hides and `.q-type-static` shows the full tagline; glints stay hidden.
+- **Socials v12:** the restored v10 decor is static; full SVG keeps 31 CSS animations, pill tiles 18, bg/gap tiles 12. Softer `q-pglint` (96 px band, peak .7) unchanged from v11.
