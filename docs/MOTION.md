@@ -401,3 +401,11 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 
 - **Counts unchanged:** opaque Santa hat fills and the larger name garland added no animated nodes. Hero: 87 `getAnimations` = 80 CSS nodes + 3 SMIL (limit 90); card: 65 CSS + 3 SMIL = 68 (limit 75); controls strips: 3 animations on 2 nodes; bg strips 0; socials v12: 31 full / 18 pill tile / 12 bg tile. The garland still uses the two alternating `.q-garland` twinkle groups (`--dl:-.95s` odd) with 5 bulbs.
 - **Reduced motion:** unchanged — verified 0 running animations in hero/card dark + light, strips and socials, with `.q-type-static` shown and the freeze layer at opacity 1 / transform none.
+
+---
+
+## Appendix — Banner v9.5 motion (static cleanup, counts unchanged; socials v12 unchanged)
+
+- **Removed decor was static:** deleting the bottom shelf (tree, gifts, gingerbread, candy cane, bell, holly) and tagline holly added no animation in either direction. Top garland swag, hanging baubles, snowman, hat, scarf, name garland, orbs and freeze remain intact in dark and light.
+- **Counts unchanged:** hero 87 `getAnimations` = 80 CSS-animated nodes + 3 SMIL (limit 90); card 65 CSS nodes + 3 SMIL = 68 (limit 75); strip controls 3 animations on 2 nodes, bg strips 0; socials v12 31 full / 18 pill tile / 12 bg/gap tile. Typing/cursor SMIL, snow, aurora, freeze (`q-freeze 12s ease-in-out 300ms infinite both`), glints, glint sweeps and all hover/entrance pulses are untouched.
+- **Reduced motion:** verified 0 running animations in hero/card dark + light, strips and socials; `.q-type-anim` hides, `.q-type-static` shows the full tagline, freeze rests at opacity 1 / transform none. Chromium timing check on hero dark confirmed freeze ramps ~0.08 → 1 and returns, and cursor/typing cycle still advances.

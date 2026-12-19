@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { giftBox, gingerbread, candyCane, holly, bauble, bell, garlandSwag, miniTree, letterScarf, santaHat } from './hero-decor.mjs';
+import { bauble, garlandSwag, letterScarf, santaHat } from './hero-decor.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(`${ROOT}${p}`, 'utf8');
@@ -1518,43 +1518,23 @@ function snowmanMarkup(T) {
 </g></g>`;
 }
 
-// ---- New Year decor: garland across the top, hanging baubles, shelf of gifts ----
+// ---- New Year decor: garland across the top + hanging baubles (v9.5: shelf & tagline holly removed) ----
 const SWAG = { x0: 344, x1: 732, y: 5, sag: 10, n: 7 };
 function swagY(x) {
   const t = (x - SWAG.x0) / (SWAG.x1 - SWAG.x0);
   return SWAG.y + 4 * SWAG.sag * t * (1 - t);
 }
 function decorMarkup(T) {
-  const innerOf = (s) => {
-    const inner = s.replace(/^<g [^>]*>/, '').replace(/<\/g>$/, '');
-    const m = inner.match(/^<defs>([\s\S]*?)<\/defs>/);
-    return { defs: m ? m[1] : '', body: m ? inner.slice(m[0].length) : inner };
-  };
-  const tree = innerOf(miniTree(T, 0, 0, 1));
-  const hollySvg = innerOf(holly(T, 0, 0, 1));
   const hang = [[585, 79, 0.62, 'gold'], [655, 73, 0.62, 'moroz']];
   const strings = hang.map(([x, cy, k]) => {
     const top = cy - 27 * k + 3;
     return `<path d="M${x} ${fnum(swagY(x), 1)}V${fnum(top + 4, 1)}" stroke="${T.garlandWire}" stroke-width=".9" opacity=".8"/>`;
   }).join('');
   const baubles = hang.map(([x, cy, k, color]) => bauble(T, x, cy, k, { color })).join('');
-  // festive shelf under the tagline, kept above the README card seam (y <= 336)
-  const shelf = [
-    `<use href="#q-dec-tree" transform="translate(200 329) scale(.6)"/>`,
-    giftBox(T, 243, 310, 0.68, { variant: 'red', tilt: -3 }),
-    gingerbread(T, 281, 306, 0.72),
-    giftBox(T, 319, 312, 0.64, { variant: 'ice', tilt: 4 }),
-    candyCane(T, 357, 309, 0.65, { tilt: 9 }),
-    bell(T, 394, 316, 0.64),
-    `<use href="#q-dec-holly" transform="translate(424 318) scale(.66)"/>`
-  ].join('');
-  return `<!-- New Year decor -->
+  return `<!-- New Year decor: top garland + hanging baubles -->
 <g class="q-decor">
-<defs>${tree.defs}${hollySvg.defs}<g id="q-dec-tree">${tree.body}</g><g id="q-dec-holly">${hollySvg.body}</g></defs>
 ${garlandSwag(T, SWAG.x0, SWAG.x1, SWAG.y, SWAG.sag, { n: SWAG.n })}
 ${strings}${baubles}
-<use href="#q-dec-holly" transform="translate(272 226)"/>
-${shelf}
 </g>`;
 }
 
@@ -1664,7 +1644,7 @@ ${FRAME_BORDER}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
-const README_VER = '-v94';
+const README_VER = '-v95';
 function readmeImg(name, widthAttr, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${README_VER}.svg"><img src="assets/${name}-dark${README_VER}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }
