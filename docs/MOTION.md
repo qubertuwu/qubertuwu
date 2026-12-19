@@ -336,3 +336,13 @@ The socials bar enters layer by layer (panel, background, pills, bare icons, lab
 - **Ambient:** `.q-drift` moves the bokeh field `(12, −7) px` over 18 s ease-in-out alternate; two `.q-twinkle` sparkles fade opacity .15 → .9 over 4.8 s and 5.6 s (second delayed −2 s). Ferns, stars, dust, snow drift and rim highlights are static; sheen ellipses (radial, rotated −4°) are static.
 - **Reduced motion:** the `prefers-reduced-motion: reduce` rule disables every `q-*` animation, leaving all pills, icons, labels, glows, snow and background in their final static layout; verified 0 running animations in full SVGs and tiles (direct navigation). `prefers-reduced-transparency` rule kept for parity with the banner.
 - **Node count:** 31 animated CSS nodes in `socials-{dark,light}.svg` (verified via `getAnimations`) — scene 1, background entrance 1, glows 2, snow layers 3, drift growth 1, drift specks 1, per pill pop + medallion + iconbob + label + float (5 × 3 = 15), cap growth 3, glint 1, drift 1, twinkles 2 (self-budget ≤ 32 per widget). Each pill tile carries 18; bg/gap tiles carry 12. Reduced motion leaves 0 running animations in full SVGs and tiles.
+
+
+---
+
+## Appendix — Banner v8.2 freeze motion
+
+- **Frost group:** `frostDust(T)` + all 22 `frostLayers(T)` ferns/tufts/crystal stars + `iceDust(T)` are wrapped in `<g class="q-anim q-freeze">`, placed after snow nodes and twinkles and before `snowCap(T)` inside the scene (same for full hero and `hero-card`).
+- **Freeze cycle:** `.q-freeze{animation:q-freeze 9s ease-out 1100ms infinite alternate both;transform-box:fill-box;transform-origin:center}`; `@keyframes q-freeze{0%{opacity:0;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}`. The 1.1 s delay lets the scene entrance land; frost then builds from the edges inward over 9 s (opacity 0 → 1 while scale settles 1.12 → 1) and reverses on alternate cycles, creating a slow freeze/thaw breathing. Background frost gradients, edge haze, top snow cap, snowflakes and twinkles keep their own timing; copy, avatar, plate, orbs and dock are outside the group so nothing overlaps text.
+- **Reduced motion:** the existing `prefers-reduced-motion: reduce` rule sets `animation: none !important` on all `q-*` classes, so `.q-freeze` stays at its natural static state `opacity:1; scale(1)` (full frost visible), verified 0 running animations.
+- **Counts:** +1 CSS node (`q-freeze`). Full `hero-{dark,light}.svg`: 60 animated nodes (57 CSS + 3 SMIL, budget ≤ 60); `hero-card-{dark,light}.svg`: 52 (49 CSS + 3 SMIL); strip tiles remain static crops.

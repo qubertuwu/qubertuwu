@@ -710,6 +710,9 @@ function css() {
 ${blinkKeyframes('q-blink')}
 .q-type-static{display:none}
 
+.q-freeze{animation:q-freeze 9s ${EASE} 1100ms infinite alternate both;transform-box:fill-box;transform-origin:center}
+@keyframes q-freeze{0%{opacity:0;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+
 @media (prefers-reduced-motion:reduce){
   .q-anim,[class^="q-"],[class*=" q-"]{animation:none !important}
   .q-type-anim{display:none !important}
@@ -1355,11 +1358,13 @@ ${bgExtras(T)}
 <circle cx="${W}" cy="0" r="188" fill="url(#q-frost-corner)"/>
 ${edgeHaze(T)}
 ${frostBottomBloom(T)}
-${frostDust(T)}
 ${snowNodes(T)}
 ${twinklesMarkup(T)}
+<g class="q-anim q-freeze">
+${frostDust(T)}
 ${frostLayerList(T).map((l) => l.svg).join('')}
 ${iceDust(T)}
+</g>
 ${snowCap(T)}
 ${copyMarkup(T)}
 ${avatarMarkup(T)}
