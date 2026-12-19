@@ -317,7 +317,7 @@ function iconMarkup(T, name) {
   }
   return `<g transform="translate(2.76 3.66) scale(1.02)" opacity=".78"><use href="#sg-discord" fill="${T.iconShadow}"/></g><g transform="translate(1.76 1.76) scale(1.02)"><use href="#sg-discord" fill="${T.iconFill}" stroke="${T.iconStroke}" stroke-width=".5" paint-order="stroke fill"/></g>`;
 }
-function snowCapMarkup(T, x, w) {
+function snowCapMarkup(T, x, w, i) {
   const y = PILL_Y;
   const p = (t) => x + w * t;
   const n = (v) => fnum(v, 2);
@@ -338,10 +338,10 @@ function snowCapMarkup(T, x, w) {
   const crumbs = [[x + 24, y + 5.6, .65], [x + w - 22, y + 5.5, .6]]
     .map(([cx, cy, r]) => `<circle cx="${n(cx)}" cy="${n(cy)}" r="${r}" fill="${T.snowTop}" opacity=".8"/>`)
     .join('');
-  return `<g><path d="${cap}" transform="translate(0 1.1)" fill="${T.snowShadow}" opacity=".45"/>`
+  return `<g class="q-anim q-capgrow" style="--cd:${650 + i * 120}ms"><g><path d="${cap}" transform="translate(0 1.1)" fill="${T.snowShadow}" opacity=".45"/>`
     + `<path d="${cap}" fill="url(#s-snow)"/>`
     + `<path d="${crest}" fill="none" stroke="${T.snowEdge}" stroke-width=".7" opacity=".75" stroke-linecap="round"/>`
-    + crumbs + `</g>`;
+    + crumbs + `</g></g>`;
 }
 function defs(T, keys, social = null, withPills = false) {
   const pillDefs = (withPills || social)
@@ -465,7 +465,7 @@ function pillSvg(T, s, i) {
 <rect x="${x + 0.75}" y="${PILL_Y + 0.75}" width="${w - 1.5}" height="${PH - 1.5}" rx="${PR - 0.75}" fill="none" stroke="url(#s-prim)" stroke-width="1.3"/>
 <rect x="${x + 2.8}" y="${PILL_Y + 2.8}" width="${w - 5.6}" height="${PH - 5.6}" rx="${PR - 2.8}" fill="none" stroke="${T.pillInner}" stroke-width=".9"/>
 <path d="M${x + 18} ${PILL_Y + 2.6}H${x + w - 18}" fill="none" stroke="url(#s-ptop)" stroke-width="1.4" opacity=".9"/>
-${snowCapMarkup(T, x, w)}
+${snowCapMarkup(T, x, w, i)}
 <g class="q-anim q-medin" style="--d:${200 + i * 80}ms">
 <g transform="translate(${cx} ${cy})"><g class="q-anim q-iconbob" style="--wd:${(2.6 + i * 0.45).toFixed(2)}s;--wl:${(-i * 0.6).toFixed(2)}s"><g transform="translate(-14 -14)">${iconMarkup(T, s.icon)}</g></g></g>
 </g>
@@ -495,6 +495,7 @@ const css = () => `
 .q-snow-a{animation:q-snow-a 8.5s linear infinite}
 .q-snow-b{animation:q-snow-b 13s linear infinite}
 .q-snow-c{animation:q-snow-a 20s linear infinite}
+.q-capgrow{animation:q-capgrow 5.6s cubic-bezier(.22,.8,.25,1) var(--cd,0ms) both;transform-box:fill-box;transform-origin:center bottom}
 .q-driftgrow{animation:q-driftgrow 7s cubic-bezier(.22,.8,.25,1) .2s both;transform-box:fill-box;transform-origin:center bottom}
 .q-driftdots{animation:q-driftdots 7s ease both}
 .q-iconbob{animation:q-iconbob var(--wd,3.1s) ease-in-out var(--wl,0s) infinite alternate;transform-box:fill-box;transform-origin:center}
@@ -504,6 +505,7 @@ const css = () => `
 @keyframes q-rib2{from{transform:translate(18px,3px)}to{transform:translate(-18px,-3px)}}
 @keyframes q-snow-a{0%{transform:translate(0,-96px)}50%{transform:translate(4px,-48px)}100%{transform:translate(0,0)}}
 @keyframes q-snow-b{0%{transform:translate(0,-96px)}50%{transform:translate(-4px,-48px)}100%{transform:translate(0,0)}}
+@keyframes q-capgrow{0%{transform:scaleY(0);opacity:0}10%{opacity:1}100%{transform:scaleY(1);opacity:1}}
 @keyframes q-driftgrow{0%{transform:scaleY(0);opacity:.4}12%{opacity:1}100%{transform:scaleY(1)}}
 @keyframes q-driftdots{0%,35%{opacity:0}80%,100%{opacity:1}}
 @keyframes q-iconbob{from{transform:translateY(-1.2px) rotate(-4deg)}to{transform:translateY(1.2px) rotate(4deg)}}
@@ -554,7 +556,7 @@ ${rimMarkup(T)}
 </svg>`;
 }
 
-const TILE_VER = 'v8';
+const TILE_VER = 'v9';
 
 function readmeImg(name, pct, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light-${TILE_VER}.svg"><img src="assets/${name}-dark-${TILE_VER}.svg" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;
