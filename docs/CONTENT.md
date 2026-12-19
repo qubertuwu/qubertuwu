@@ -164,7 +164,7 @@ Title max 24 characters.
 |---|---|---|
 | titlebar | Qubert OS window titlebar with a blinking garland | Заголовок окна Qubert OS с мигающей гирляндой |
 | hero | Qubert, developer: bots, web and automation, built Linux-first. Linux-native · NixOS · CachyOS | Qubert, разработчик: боты, веб и автоматизация, Linux в основе. Linux-native · NixOS · CachyOS |
-| about | About Qubert: bots, websites, automation, documents and AI setup on NixOS and CachyOS | О Qubert: боты, сайты, автоматизация, документы и настройка нейросетей на NixOS и CachyOS |
+| about | About me: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control. | Обо мне: 18-летний full-stack разработчик. Программы и утилиты для Windows и Linux. Веб-дизайн, 3D-модели, автоматизация и управление ИИ. |
 | stack | Stack: C#, C++, CSS, Java, Rust, Python on Linux, NixOS and CachyOS | Стек: C#, C++, CSS, Java, Rust, Python на Linux, NixOS и CachyOS |
 | project-N | Project {{N}}: {{PROJECT_N.title}} | Проект {{N}}: {{PROJECT_N.title}} |
 | monitor | GitHub activity: {{STAT_COMMITS}} commits in {{YEAR}}, top languages | Активность на GitHub: {{STAT_COMMITS}} коммитов за {{YEAR}}, основные языки |
