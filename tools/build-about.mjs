@@ -552,6 +552,7 @@ function defs(T) {
   out.push(rad('q-moonhalo', T.moonHalo));
   out.push(lin('q-mtnFar', T.mtnFar, 0, 0, 0, 1));
   out.push(lin('q-mtnNear', T.mtnNear, 0, 0, 0, 1));
+  out.push(lin('q-capSnow', [[0, '#ffffff'], [0.55, T.dark ? 'rgba(240,250,255,.97)' : 'rgba(255,255,255,.99)'], [1, T.dark ? 'rgba(174,224,255,.94)' : 'rgba(214,240,255,.97)']], 0, 0, 0, 1));
   out.push(lin('q-pine', T.pine, 0, 0, 0, 1));
   out.push(lin('q-cabinWall', T.cabinWall, 0, 0, 0, 1));
   out.push(lin('q-cabinRoof', T.cabinRoof, 0, 0, 0, 1));
@@ -757,21 +758,85 @@ ${icicles}
 }
 
 // ---- distant snowy ridges, pine forest and two tiny lit cabins (below the glass cards) ----
+// ridge polyline shared by the far mountain fill, its edge and the snow caps
+const FAR = [
+  [0, 310], [28, 298], [52, 304], [78, 292], [100, 281], [124, 296], [146, 291], [172, 304],
+  [198, 295], [224, 276], [246, 289], [270, 300], [296, 290], [322, 302], [346, 283], [370, 292],
+  [396, 304], [420, 292], [444, 285], [470, 301], [494, 293], [520, 304], [548, 292], [574, 279],
+  [600, 292], [628, 282], [654, 300], [680, 292], [706, 303], [730, 294], [756, 304], [780, 287],
+  [802, 296], [824, 285], [840, 294],
+];
+const ridgeD = FAR.map(([x, y], i) => (i ? `L${x} ${y}` : `M${x} ${y}`)).join('');
+
+// A snow cap hugs the ridge: up one side to the peak, down the other, closed
+// with a scalloped drift edge so it reads as settled snow, not a paper triangle.
+function capShape(px, py, lx, ly, rx, ry, t) {
+  const Lx = px + (lx - px) * t, Ly = py + (ly - py) * t;
+  const Rx = px + (rx - px) * t, Ry = py + (ry - py) * t;
+  const dx = Rx - Lx;
+  const prom = Math.min(ly - py, ry - py);
+  const dip = t * prom * 0.72 + 1.1;
+  const base = Math.max(Ly, Ry);
+  const m1x = Lx + dx * 0.55, m1y = base + dip;
+  const bottom =
+    `C${f(Rx - dx * 0.17)} ${f(Ry + dip * 0.95)} ${f(Rx - dx * 0.36)} ${f(m1y)} ${f(m1x)} ${f(m1y)}` +
+    `C${f(Lx + dx * 0.35)} ${f(m1y)} ${f(Lx + dx * 0.15)} ${f(Ly + dip * 0.8)} ${f(Lx)} ${f(Ly)}`;
+  const top = `M${f(Lx)} ${f(Ly)}L${px} ${py}L${f(Rx)} ${f(Ry)}`;
+  return { d: `${top}${bottom}Z`, edge: `M${f(Rx)} ${f(Ry)}${bottom}`, top, Lx, Ly, Rx, Ry, prom, t, dip };
+}
+
+// nearer hills: crest as cubic segments (start point is 0,316)
+const HILL = [
+  [28, 310, 56, 314, 84, 311], [118, 307, 148, 315, 176, 316], [208, 317, 232, 308, 262, 307],
+  [294, 306, 320, 316, 350, 317], [382, 318, 408, 308, 438, 306], [468, 304, 496, 312, 524, 314],
+  [556, 316, 580, 309, 610, 310], [642, 311, 668, 320, 700, 318], [730, 316, 756, 310, 784, 308],
+  [806, 307, 824, 312, 840, 314],
+];
+const nearEdge = `M0 316${HILL.map((s) => `C${s[0]} ${s[1]} ${s[2]} ${s[3]} ${s[4]} ${s[5]}`).join('')}`;
+// snow drift sitting on top of the crest (reads as white against the dark ridge)
+const driftH = (x) => 2.6 + 2.1 * (0.5 + 0.5 * Math.sin(x / 95 + 1.2));
+function driftBand() {
+  let top = `M0 ${f(316 - driftH(0))}`;
+  for (const s of HILL) {
+    top += `C${f(s[0])} ${f(s[1] - driftH(s[0]))} ${f(s[2])} ${f(s[3] - driftH(s[2]))} ${f(s[4])} ${f(s[5] - driftH(s[4]))}`;
+  }
+  let back = '';
+  for (let i = HILL.length - 1; i >= 0; i--) {
+    const s = HILL[i];
+    const sx = i === 0 ? 0 : HILL[i - 1][4];
+    const sy = i === 0 ? 316 : HILL[i - 1][5];
+    back += `C${s[2]} ${s[3]} ${s[0]} ${s[1]} ${sx} ${sy}`;
+  }
+  return `${top}L840 314${back}Z`;
+}
+
 function horizon(T) {
   let out = `<g id="q-horizon">`;
-  const farEdge = 'M0 332V310L28 298 52 304 78 292 100 281 124 296 146 291 172 304 198 295 224 276 246 289 270 300 296 290 322 302 346 283 370 292 396 304 420 292 444 285 470 301 494 293 520 304 548 292 574 279 600 292 628 282 654 300 680 292 706 303 730 294 756 304 780 287 802 296 824 285 840 294V332Z';
-  out += `<path d="${farEdge}" fill="url(#q-mtnFar)" opacity=".96"/>`;
-  out += `<path d="M0 310L28 298 52 304 78 292 100 281 124 296 146 291 172 304 198 295 224 276 246 289 270 300 296 290 322 302 346 283 370 292 396 304 420 292 444 285 470 301 494 293 520 304 548 292 574 279 600 292 628 282 654 300 680 292 706 303 730 294 756 304 780 287 802 296 824 285 840 294" fill="none" stroke="${T.mtnEdge}" stroke-width=".9" stroke-linejoin="round" opacity=".65"/>`;
-  // snow caps on the highest peaks
-  const caps = [[100, 281, 10], [224, 276, 12], [346, 283, 10], [574, 279, 12], [628, 282, 9], [780, 287, 10], [824, 285, 9]];
-  caps.forEach(([x, y, w], i) => {
-    const d = `M${x - w} ${y + w * 0.98}L${x} ${y}L${x + w} ${y + w * 0.9}L${x + w * 0.42} ${y + w * 0.74}L${x + w * 0.08} ${y + w * 1.08}L${x - w * 0.28} ${y + w * 0.78}L${x - w * 0.64} ${y + w * 0.94}Z`;
-    out += `<path d="${d}" fill="${T.mtnSnow}" opacity="${i % 2 ? 0.78 : 0.86}"/>`;
-    out += `<path d="M${x - w * 0.22} ${y + w * 0.72}l${-w * 0.25} ${w * 0.56}M${x + w * 0.24} ${y + w * 0.66}l${w * 0.26} ${w * 0.62}" fill="none" stroke="${T.mtnSnowShade}" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>`;
-  });
+  out += `<path d="${ridgeD}L840 332L0 332Z" fill="url(#q-mtnFar)" opacity=".96"/>`;
+  out += `<path d="${ridgeD}" fill="none" stroke="${T.mtnEdge}" stroke-width=".9" stroke-linejoin="round" opacity=".65"/>`;
+  // snow caps on every prominent peak, hugging the ridge with a drifted edge
+  for (let i = 1; i < FAR.length - 1; i++) {
+    const [px, py] = FAR[i];
+    const [lx, ly] = FAR[i - 1];
+    const [rx, ry] = FAR[i + 1];
+    if (!(py < ly && py < ry)) continue;
+    const prom = Math.min(ly - py, ry - py);
+    if (prom < 9) continue;
+    const cap = capShape(px, py, lx, ly, rx, ry, 0.47 + (i % 3) * 0.045);
+    out += `<path d="${cap.d}" fill="url(#q-capSnow)"/>`;
+    out += `<path d="${cap.edge}" fill="none" stroke="${T.mtnSnowShade}" stroke-width="1" stroke-linecap="round" opacity=".55"/>`;
+    out += `<path d="${cap.top}" fill="none" stroke="rgba(255,255,255,.92)" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // two short crevasse strokes running parallel to the ridge
+    const off = cap.t * cap.prom * 0.42;
+    for (const [sx, sy] of [[cap.Lx, cap.Ly], [cap.Rx, cap.Ry]]) {
+      const ax = sx + (px - sx) * 0.4, ay = sy + (py - sy) * 0.4 + off;
+      out += `<path d="M${f(ax)} ${f(ay)}L${f(ax + (px - sx) * 0.34)} ${f(ay + (py - sy) * 0.34)}" fill="none" stroke="${T.mtnSnowShade}" stroke-width=".9" stroke-linecap="round" opacity=".5"/>`;
+    }
+  }
   // nearer snow hills
-  const nearEdge = 'M0 316C28 310 56 314 84 311C118 307 148 315 176 316C208 317 232 308 262 307C294 306 320 316 350 317C382 318 408 308 438 306C468 304 496 312 524 314C556 316 580 309 610 310C642 311 668 320 700 318C730 316 756 310 784 308C806 307 824 312 840 314';
   out += `<path d="${nearEdge}L840 332H0Z" fill="url(#q-mtnNear)"/>`;
+  out += `<path d="${driftBand()}" fill="${T.mtnSnow}" opacity=".92"/>`;
+  out += `<path d="${driftBand()}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".7" stroke-linejoin="round"/>`;
   out += `<path d="${nearEdge}" fill="none" stroke="${T.mtnSnow}" stroke-width="1.25" stroke-linecap="round" opacity=".82"/>`;
   // pine forest along the ridge
   const pines = [
