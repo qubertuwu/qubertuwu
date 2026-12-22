@@ -1041,7 +1041,7 @@ function pruneDefs(svg) {
   return svg.replace(m[0], `<defs>${defs}</defs>`);
 }
 
-const VER = 'v4';
+const VER = 'v5';
 const ALT = 'About me: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control.';
 const outDir = `${ROOT}assets/`;
 for (const [name, T] of Object.entries(THEMES)) {

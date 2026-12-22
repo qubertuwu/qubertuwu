@@ -1750,11 +1750,12 @@ ${FRAME_BORDER}
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
 const README_VER = '-v97';
-function readmeImg(name, widthAttr, alt) {
-  return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${README_VER}.svg"><img src="assets/${name}-dark${README_VER}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
+const CARD_VER = '-v98';   // cache-bust: hero-card менялся без смены имени
+function readmeImg(name, widthAttr, alt, ver = README_VER) {
+  return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${ver}.svg"><img src="assets/${name}-dark${ver}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }
 function buildReadmeBlock() {
-  const card = `<a href="${esc(HREF.projects)}">${readmeImg('hero-card', '100%', ALT_CARD)}</a>`;
+  const card = `<a href="${esc(HREF.projects)}">${readmeImg('hero-card', '100%', ALT_CARD, CARD_VER)}</a>`;
   const tiles = TILES.map((tile, i) => {
     const label = tile.kind === 'btnProjects' ? 'View projects' : tile.kind === 'btnContact' ? 'Contact Qbert' : tile.kind === 'chip' ? CHIPS.find((c) => c.name === tile.chip).label : '';
     const img = readmeImg(`strip-${tile.name}`, bpToPct(TILE_BP[i]), label);
@@ -1771,7 +1772,7 @@ for (const key of ['dark', 'light']) {
   const T = THEMES[key];
   for (const [name, mode] of [['hero', 'full'], ['hero-card', 'card']]) {
     const svg = compact(buildHero(T, mode));
-    const suffix = name === 'hero-card' ? README_VER : '';
+    const suffix = name === 'hero-card' ? CARD_VER : '';
     writeFileSync(`${ROOT}assets/${name}-${key}${suffix}.svg`, svg);
     console.log(`${name}-${key}${suffix}.svg`, Buffer.byteLength(svg));
   }
@@ -1784,7 +1785,7 @@ for (const key of ['dark', 'light']) {
 // drop obsolete v5 pill assets, unversioned README banner files and stale strips
 const keep = new Set(TILES.flatMap((t) => [`strip-${t.name}-dark${README_VER}.svg`, `strip-${t.name}-light${README_VER}.svg`]));
 for (const f of readdirSync(`${ROOT}assets`)) {
-  if (/^pill-.*\.svg$/.test(f) || /^strip-.*\.svg$/.test(f) && !keep.has(f) || /^hero-card-.*\.svg$/.test(f) && !f.includes(README_VER)) unlinkSync(`${ROOT}assets/${f}`);
+  if (/^pill-.*\.svg$/.test(f) || /^strip-.*\.svg$/.test(f) && !keep.has(f) || /^hero-card-.*\.svg$/.test(f) && !f.includes(CARD_VER)) unlinkSync(`${ROOT}assets/${f}`);
 }
 const block = buildReadmeBlock();
 writeFileSync(`${ROOT}data/readme-banner.html`, block + '\n');
