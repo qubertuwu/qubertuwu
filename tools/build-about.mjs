@@ -570,6 +570,7 @@ function defs(T) {
   out.push(`<clipPath id="q-btnclip"><rect width="480" height="64" rx="22"/></clipPath>`);
   out.push(`<clipPath id="q-plqclip"><rect width="288" height="240" rx="28"/></clipPath>`);
   out.push(`<clipPath id="q-frameclip"><rect width="840" height="332" rx="28"/></clipPath>`);
+  out.push(`<path id="q-snowbtn" d="${SNOW_BTN}"/><path id="q-snowcard" d="${SNOW_CARD}"/>`);
   out.push(decorDefs(T));
   out.push(flakeDef());
   out.push(glyphDefs());
@@ -625,13 +626,27 @@ const CSS = `
 `;
 
 // ---- header, backdrop, buttons ----
-const CAP_BTN = 'M0 7C0 3.2 5 1.2 13 .9C28-.1 46 .3 60 1.5C70 2.4 77 4.2 80 6.8C74 8.9 64 8.3 55 8.8C45 9.4 36 7.4 27 8.4C18 9.4 9 9 3 9.5C0 9.6-1 9 0 7Z';
-const CAP_TL_R = 'M-2 15C-2 8 5 3 16 2C34 0 56 1 72 3C83 4 90 7 93 11C88 14 78 13 70 14C58 16 46 13 34 15C23 16 13 16 7 17C3 18 0 18-2 15Z';
-// v2: fluffier snow drifts for the button caps and fireplace card (replacing the old thin caps)
-const CAP_BTN2 = 'M0 12C.4 8.2 5.6 5.6 12 5.4C15.6 2.4 22.6.8 29.6 1.8C34.4-.6 43-.4 48 2C55 1.4 63 2.8 68 5.8C75 5.6 83 7.2 88 10.4C92 10.8 96 12.4 97.4 14.6C93 15.8 87 15.4 82 14.8C78 16.4 71 16.4 66 15.2C62 16.6 55 16.8 50 15.6C46 16.8 39 16.8 34 15.6C30 16.6 23 16.4 19 15.2C15 16 8 15.8 4 14.6C1 14 0 13.2 0 12Z';
-const CAP_CARD = 'M0 13C2 8.4 8 5.6 15 5.2C19 1.8 27 .2 35 1.2C41-.6 50-.4 56 1.8C64 1 73 2.4 79 5.4C86 5.6 94 7.6 99 11.2C101 12.6 101.6 14.4 100 15.4C96 16.6 90 15.6 86 14.8C82 16.2 75 16.2 71 15C67 16.4 60 16.4 56 15.2C52 16.4 45 16.2 41 15C37 16 30 16 26 14.8C22 15.8 15 15.4 12 14.2C8 14.8 3 14.4 0 13Z';
-const CAP_CENTER = 'M104 7.4C108 3.8 115 1.8 123 2.4C128 .2 136-.4 144 .8C152-.6 161-.2 166 2.2C174 1.8 181 3.8 184 7.4C178 9 170 8.6 164 9.4C159 11 151 11.2 145 10.2C139 11.2 131 11 126 9.6C119 10.4 111 9.6 104 7.4Z';
 const CAP_DRIP = 'rgba(214,240,255,.82)';
+
+// v2.1: a continuous snow blanket hugging the whole top edge of a rounded panel
+// (top line + rounded corners + wavy lower edge), so it no longer looks pasted on.
+function capPath(w, r, { t = 9, amp = 2.2, waves = 8, hang = null } = {}) {
+  const H = hang == null ? r * 0.8 : hang;
+  const R = r + 2, k = 0.5523 * R;
+  let d = `M-2 ${f(H,1)}V${f(r - 2,1)}C-2 ${f(r - 2 - k,1)} ${f(r - 2 - k,1)} -2 ${f(r - 2,1)} -2H${f(w - r + 2,1)}C${f(w - r + 2 + k,1)} -2 ${f(w + 2,1)} ${f(r - 2 - k,1)} ${f(w + 2,1)} ${f(r - 2,1)}V${f(H,1)}`;
+  const xa = w - r * 0.55, xb = r * 0.55, n = waves, step = (xa - xb) / n;
+  d += `C${f(w - 2,1)} ${f(H + 2.4,1)} ${f(xa + 6,1)} ${f(t + 3,1)} ${f(xa,1)} ${f(t + 2,1)}`;
+  for (let i = 0; i < n; i++) {
+    const sx = xa - i * step, ex = xa - (i + 1) * step, mx = (sx + ex) / 2;
+    const dip = i % 2 ? t - amp * 0.6 : t + amp * 0.5;
+    const ctl = i % 2 ? t - amp * 2.1 : t + amp * 2.3;
+    d += `Q${f(mx,1)} ${f(ctl,1)} ${f(ex,1)} ${f(dip,1)}`;
+  }
+  d += `C${f(xb - 6,1)} ${f(t + 3,1)} 2 ${f(H + 2.4,1)} -2 ${f(H,1)}Z`;
+  return d;
+}
+const SNOW_BTN = capPath(480, 22, { t: 9, amp: 2.2, waves: 8, hang: 18 });
+const SNOW_CARD = capPath(288, 28, { t: 10, amp: 2.4, waves: 5, hang: 24 });
 
 function snowLayers(T) {
   const layers = [
@@ -928,10 +943,8 @@ function button(T, i, key, size) {
 <path d="M0 56C70 64 160 64 240 62C330 60 410 63 480 55V64H0Z" fill="${T.btnBotShadow}" opacity=".4"/>
 </g>
 <rect x=".6" y=".6" width="478.8" height="62.8" rx="21.5" fill="none" stroke="url(#q-rim)" stroke-width="1.2"/>
-<path d="M26 2.2H154" fill="none" stroke="${arcTop}" stroke-width="1.4" stroke-linecap="round"/>
-<path d="M326 2.2H454" fill="none" stroke="${arcTop}" stroke-width="1.4" stroke-linecap="round"/>
 <path d="M42 61.8H438" fill="none" stroke="${arcBot}" stroke-width="1.2" stroke-linecap="round"/>
-<g transform="translate(376 -3)"><path d="${CAP_BTN2}" transform="translate(0 4)" fill="url(#q-capsh)" opacity=".8"/><g class="q-anim q-capgrow" style="--cd:${650 + i * 140}ms"><path d="${CAP_BTN2}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1.1"/><circle cx="14" cy="13.4" r="2.6" fill="url(#q-cap)"/><circle cx="31" cy="14.2" r="3" fill="url(#q-cap)"/><circle cx="50" cy="14.6" r="3.2" fill="url(#q-cap)"/><circle cx="69" cy="13.8" r="2.9" fill="url(#q-cap)"/><circle cx="85" cy="12.8" r="2.4" fill="url(#q-cap)"/><path d="M7 10.6C10 7.2 16 5.8 23 6.2C28 3.2 36 2.2 43 3.2C49 1.6 58 2 64 4.4C70 4.6 76 6.2 80 8.8" fill="none" stroke="${T.capHi}" stroke-width="1.5" stroke-linecap="round" opacity=".85"/><circle cx="22" cy="7.6" r="1" fill="${T.capHi}" opacity=".8"/><circle cx="47" cy="5" r=".9" fill="${T.capHi}" opacity=".7"/><circle cx="69" cy="7" r=".9" fill="${T.capHi}" opacity=".7"/><path d="M29 16.6l1.8 4.6 2-4.8M63 16.4l1.8 5 2.1-5" fill="${CAP_DRIP}" opacity=".85"/></g></g>
+<g class="q-anim q-capgrow" style="--cd:${650 + i * 140}ms"><use href="#q-snowbtn" transform="translate(0 3)" fill="url(#q-capsh)" opacity=".55"/><use href="#q-snowbtn" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1.1"/><path d="M22 3.2H458" fill="none" stroke="${T.capHi}" stroke-width="1.5" stroke-linecap="round" opacity=".78"/><path d="M8 9.8C8 6.8 12 4.6 17 4.2" fill="none" stroke="${T.capHi}" stroke-width="1.3" stroke-linecap="round" opacity=".65"/><path d="M102 11.2l2 6.4 2.2-6.6M238 12l2 7.2 2.2-7.2M372 11.4l2 6.2 2.2-6.4" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width=".7" stroke-linejoin="round"/><circle cx="54" cy="5.4" r="1" fill="${T.capHi}" opacity=".85"/><circle cx="176" cy="4.2" r=".9" fill="${T.capHi}" opacity=".75"/><circle cx="306" cy="4.6" r="1" fill="${T.capHi}" opacity=".8"/><circle cx="428" cy="5.6" r=".9" fill="${T.capHi}" opacity=".75"/><path d="M60 11.6Q64 18 72 19M420 11.2Q414 17 405 17.6" fill="none" stroke="${CAP_DRIP}" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>
 <use href="#q-flk" transform="translate(21 32) scale(.9)" color="${T.flake}" opacity=".85"/>
 <circle cx="460" cy="32" r="9" fill="url(#q-twg)"/>
 <g transform="translate(460 32)"><path class="q-anim q-tw" style="--dl:${f(i * 0.5, 1)}s" d="M0-4.2Q.4-.4 4.2 0Q.4.4 0 4.2Q-.4.4-4.2 0Q-.4-.4 0-4.2Z" fill="${T.tw}"/></g>
@@ -943,9 +956,7 @@ function plaque(T) {
   const { wire, bulbs } = garland(T);
   const aG = bez([[26, 12], [98, 40], [190, 40], [262, 12]], 0.07);
   const aI = bez([[26, 12], [98, 40], [190, 40], [262, 12]], 0.93);
-  const capS = `<path d="${CAP_CARD}" transform="translate(0 4)" fill="url(#q-capsh)" opacity=".85"/><g class="q-anim q-capgrow" style="--cd:420ms"><path d="${CAP_CARD}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1"/><circle cx="20" cy="13" r="3.2" fill="url(#q-cap)"/><circle cx="41" cy="13.4" r="3.6" fill="url(#q-cap)"/><circle cx="61" cy="13.2" r="3.3" fill="url(#q-cap)"/><circle cx="80" cy="12.2" r="3" fill="url(#q-cap)"/><circle cx="94" cy="10.4" r="2.3" fill="url(#q-cap)"/><path d="M8 8.6C14 5.4 22 4.2 31 5.2C37 3 46 2.8 52 4.6" fill="none" stroke="${T.capHi}" stroke-width="1.5" stroke-linecap="round" opacity=".88"/><path d="M29 16.4l2 5 2.2-5.2M66 16l1.9 4.4 2.1-4.8" fill="${CAP_DRIP}" opacity=".85"/></g>`;
-  const capS2 = `<path d="${CAP_CARD}" transform="translate(0 4)" fill="url(#q-capsh)" opacity=".85"/><g class="q-anim q-capgrow" style="--cd:520ms"><path d="${CAP_CARD}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1"/><circle cx="20" cy="13" r="3.2" fill="url(#q-cap)"/><circle cx="41" cy="13.4" r="3.6" fill="url(#q-cap)"/><circle cx="61" cy="13.2" r="3.3" fill="url(#q-cap)"/><circle cx="80" cy="12.2" r="3" fill="url(#q-cap)"/><circle cx="94" cy="10.4" r="2.3" fill="url(#q-cap)"/><path d="M8 8.6C14 5.4 22 4.2 31 5.2C37 3 46 2.8 52 4.6" fill="none" stroke="${T.capHi}" stroke-width="1.5" stroke-linecap="round" opacity=".88"/><path d="M29 16.4l2 5 2.2-5.2M66 16l1.9 4.4 2.1-4.8" fill="${CAP_DRIP}" opacity=".85"/></g>`;
-  const capC = `<path d="${CAP_CENTER}" transform="translate(0 4)" fill="url(#q-capsh)" opacity=".7"/><g class="q-anim q-capgrow" style="--cd:600ms"><path d="${CAP_CENTER}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width=".9"/><circle cx="116" cy="9.6" r="2.8" fill="url(#q-cap)"/><circle cx="144" cy="10.8" r="3.4" fill="url(#q-cap)"/><circle cx="172" cy="9.4" r="2.7" fill="url(#q-cap)"/><path d="M112 6.4C122 3.4 136 2.8 148 4.2C158 3 168 3.4 176 5.4" fill="none" stroke="${T.capHi}" stroke-width="1.4" stroke-linecap="round" opacity=".85"/></g>`;
+  const capSnow = `<g class="q-anim q-capgrow" style="--cd:420ms"><use href="#q-snowcard" transform="translate(0 3)" fill="url(#q-capsh)" opacity=".55"/><use href="#q-snowcard" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1"/><path d="M30 3.6H258" fill="none" stroke="${T.capHi}" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><path d="M12 10.6C12 7.4 17 5.2 23 4.8" fill="none" stroke="${T.capHi}" stroke-width="1.4" stroke-linecap="round" opacity=".65"/><path d="M70 12.2l2.1 6.6 2.3-6.8M146 13l2.2 7.6 2.4-7.6M218 12.4l2.1 6.4 2.3-6.6" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width=".7" stroke-linejoin="round"/><circle cx="56" cy="5.6" r="1.1" fill="${T.capHi}" opacity=".85"/><circle cx="112" cy="4.2" r="1" fill="${T.capHi}" opacity=".75"/><circle cx="176" cy="4.4" r="1.1" fill="${T.capHi}" opacity=".8"/><circle cx="236" cy="5.4" r="1" fill="${T.capHi}" opacity=".75"/><path d="M38 12.4Q43 19 52 20M252 12Q247 18 238 18.6" fill="none" stroke="${CAP_DRIP}" stroke-width="2.1" stroke-linecap="round" opacity=".8"/></g>`;
   const flk = [[270, 60, 7.5, 0.82, 0], [22, 88, 6.2, 0.72, 1], [266, 164, 6.8, 0.75, 0], [28, 172, 5.2, 0.65, 1]];
   const twR = [[60, 44, 3.2, 0.85, 0], [224, 48, 3.6, 0.88, 0], [82, 160, 2.8, 0.7, 1], [216, 168, 3.2, 0.8, 1], [22, 132, 2.4, 0.6, 0], [268, 118, 2.8, 0.68, 1], [244, 38, 2.4, 0.6, 1], [144, 32, 2.6, 0.72, 1], [106, 44, 2, 0.6, 0]];
   const dust = [[30, 60, 1.2, 0.35], [258, 84, 1.4, 0.35], [282, 46, 1.2, 0.3], [14, 148, 1, 0.3], [272, 188, 1.5, 0.4], [44, 170, 1.1, 0.3], [260, 224, 1.2, 0.35], [74, 64, 1, 0.28], [100, 28, 1.1, 0.3], [186, 28, 1.2, 0.3], [128, 52, 1, 0.28], [248, 62, 1.1, 0.3]];
@@ -957,7 +968,7 @@ function plaque(T) {
   out += `<g class="q-anim q-pop" style="--d:200ms">${wire}${bulbs}</g>`;
   out += ornament(T, 44, 106, 12, aG, 'ornG') + ornament(T, 244, 105, 10, aI, 'ornI');
   // snow caps sit on the card's top edge and overhang it upwards (user's Figma edit)
-  out += `<g transform="translate(0 -10.6)">${capS}${capC}</g><g transform="translate(288 0) scale(-1 1) translate(0 -10.6)">${capS2}</g>`;
+  out += capSnow;
   let fl = '';
   flk.forEach(([x, y, r, op, alt], i) => {
     const sc = f(r / 5.2, 2);

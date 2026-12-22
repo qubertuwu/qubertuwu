@@ -1395,7 +1395,7 @@ function garlandMarkup(T) {
     `<path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}" transform="translate(0 -1.1)" fill="none" stroke="${T.garlandPineHi}" stroke-width="1.2" stroke-linecap="round" opacity=".72"/>`;
   // needle sprigs along the rope (alternating up/down, static)
   let needles = '', snowDust = '';
-  const N = 34;
+  const N = 28;
   for (let i = 0; i < N; i++) {
     const t = (i + 0.5) / N;
     const [px, py] = pt(t), a = tan(t);
@@ -1549,28 +1549,24 @@ function bgDetails(T) {
   const iceFill = lt ? T.flakeFar : T.snowCapA;
   const iceOp = lt ? '.62' : '.78';
   // icicles hanging from the top snow cap (left of the snowman, clear of the plate and hat)
-  const ICICLES = [[12, 9, 4.2], [23, 15, 5.2], [35, 8, 4], [47, 12, 4.6], [138, 10, 4.8], [153, 19, 5.6], [170, 8, 4.2], [188, 16, 5.4], [205, 11, 4.6], [223, 20, 5.8], [241, 9, 4.4], [259, 17, 5.4], [277, 12, 4.8], [294, 19, 5.6], [311, 9, 4.4], [327, 14, 5]];
+  const ICICLES = [[12, 9, 4.2], [23, 15, 5.2], [35, 8, 4], [47, 12, 4.6], [138, 10, 4.8], [153, 19, 5.6], [170, 8, 4.2], [188, 16, 5.4], [205, 11, 4.6], [241, 9, 4.4], [277, 12, 4.8], [311, 9, 4.4]];
   const icicles = ICICLES.map(([x, len, w]) =>
     `<path d="M${x} 14h${w}l-${(w / 2).toFixed(1)} ${len}Z" fill="${iceFill}" opacity="${iceOp}"/><path d="M${(x + 1).toFixed(1)} 15v${Math.max(2, len - 5).toFixed(1)}" stroke="${T.plateShine}" stroke-width=".8" stroke-linecap="round" opacity=".7"/>`
   ).join('');
   // 4-point star sparks
-  const SPARKS = [[392, 88, 3], [548, 84, 2.6], [508, 128, 2.6], [566, 288, 3], [352, 300, 2.8], [164, 46, 2.4], [286, 50, 2.2], [826, 128, 2.6], [14, 132, 2.8], [18, 288, 2.6], [822, 288, 3]];
+  const SPARKS = [[392, 88, 3], [548, 84, 2.6], [566, 288, 3], [826, 128, 2.6], [14, 132, 2.8], [822, 288, 3]];
   const sparks = SPARKS.map(([x, y, r]) =>
     `<path d="M${x} ${y - r}Q${(x + r * 0.18).toFixed(2)} ${(y - r * 0.18).toFixed(2)} ${x + r} ${y}Q${(x + r * 0.18).toFixed(2)} ${(y + r * 0.18).toFixed(2)} ${x} ${y + r}Q${(x - r * 0.18).toFixed(2)} ${(y + r * 0.18).toFixed(2)} ${x - r} ${y}Q${(x - r * 0.18).toFixed(2)} ${(y - r * 0.18).toFixed(2)} ${x} ${y - r}Z" fill="${T.fern}" opacity=".72"/>`
   ).join('');
   // faint static snowflakes in the free corners
-  const FLAKES_BG = [[28, 180, 18, 0.5], [820, 104, 16, 0.55], [822, 286, 20, 0.5], [144, 24, 10, 0.42]];
+  const FLAKES_BG = [[28, 180, 18, 0.5], [820, 104, 16, 0.55]];
   const flakes = FLAKES_BG.map(([x, y, s, op]) =>
     `<use href="#q-flake" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" color="${T.fern}" opacity="${op}"/>`
   ).join('');
   // snow dust specks (deterministic scatter, away from the warm copy zone)
-  const DUST = [[352, 64, 1], [372, 178, 1.2], [346, 218, 0.9], [404, 170, 0.9], [526, 170, 1.1], [540, 232, 1], [560, 168, 0.8], [726, 66, 1], [740, 132, 1.2], [794, 94, 0.9], [822, 220, 1.1], [734, 268, 0.9], [646, 296, 1], [556, 322, 0.9], [356, 164, 0.8], [826, 164, 0.9], [22, 152, 1], [16, 262, 1.1], [118, 40, 0.9], [586, 30, 0.9], [706, 34, 0.8], [760, 300, 1.1], [788, 326, 0.9], [508, 86, 0.9], [420, 86, 0.8], [246, 40, 1]];
+  const DUST = [[352, 64, 1], [372, 178, 1.2], [526, 170, 1.1], [794, 94, 0.9], [822, 220, 1.1], [646, 296, 1], [22, 152, 1], [586, 30, 0.9]];
   const dust = DUST.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${T.fern}" opacity=".45"/>`).join('');
-  // extra soft bokeh (static, larger and fainter than animated groups)
-  const bokeh = [[96, 26, 22], [364, 290, 16], [790, 18, 14], [836, 340, 18]].map(([x, y, r]) =>
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#q-bokeh)" opacity=".55"/>`
-  ).join('');
-  return `<g class="q-bg-details"><g class="q-icicles">${icicles}</g>${bokeh}${flakes}${sparks}${dust}</g>`;
+  return `<g class="q-bg-details"><g class="q-icicles">${icicles}</g>${flakes}${sparks}${dust}</g>`;
 }
 
 function beamMarkup() {
@@ -1623,6 +1619,28 @@ ${strings}${baubles}
 </g>`;
 }
 
+// ---- v2.1 festive toys in the free bottom corners (static, visible on card + hero) ----
+function toysMarkup(T) {
+  const g1 = T.garland1, g2 = T.garland2, g3 = T.garland3;
+  const pine = T.garlandPine, pineHi = T.garlandPineHi, cap = T.garlandCap, sh = T.plateShine;
+  const gift = (x, y, k, body, rib) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="15" rx="18" ry="3.6" fill="${T.orbShadow}" opacity=".5"/><rect x="-14" y="-9" width="28" height="24" rx="2.6" fill="${body}"/><rect x="-16" y="-15" width="32" height="7.4" rx="2.2" fill="${body}"/><path d="M-3-15h6v30h-6z" fill="${rib}"/><path d="M-16-5.4h32v4.4h-32z" fill="${rib}"/><path d="M0-15c-3-9-12-8.4-10.4-2.6C-9.4-14-3-14.6 0-15Zm0 0c3-9 12-8.4 10.4-2.6C9.4-14 3-14.6 0-15Z" fill="${rib}"/><circle cy="-16" r="2.3" fill="${g2}"/><path d="M-11-7v17" stroke="${sh}" stroke-width="1.2" opacity=".3"/></g>`;
+  const cane = (x, y, k, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -k : k} ${k})"><path d="M0 20V-8a8 8 0 0 1 16 0v9" fill="none" stroke="${sh}" stroke-width="7.6" opacity=".9"/><path d="M0 20V-8a8 8 0 0 1 16 0v9" fill="none" stroke="${g1}" stroke-width="6.4"/><path d="M0 20V-8a8 8 0 0 1 16 0v9" fill="none" stroke="${sh}" stroke-width="6.4" stroke-dasharray="3 6"/></g>`;
+  const holly = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0C-6-2-11-7-11-17-7-15-4-12-2-9-3-13-1-16 0-20 1-16 3-13 2-9 4-12 7-15 11-17 11-7 6-2 0 0Z" fill="${pineHi}"/><circle cx="0" cy="4" r="3.2" fill="${g1}"/><circle cx="-6" cy="3" r="2.8" fill="${g1}"/><circle cx="6" cy="3" r="2.8" fill="${g1}"/><circle cx="-2" cy="3" r=".9" fill="${sh}" opacity=".7"/></g>`;
+  const bell = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-14C7-14 10-6 11 2L14 8H-14L-11 2C-10-6-7-14 0-14Z" fill="${g2}" stroke="${cap}" stroke-width=".8"/><rect x="-15" y="8" width="30" height="4" rx="2" fill="${g2}"/><circle cy="15" r="3" fill="${g1}"/><path d="M-6-8C-8-3-9 2-9 5" stroke="${sh}" stroke-width="1.4" opacity=".55"/><circle cx="-4" cy="-9" r="1" fill="${sh}" opacity=".8"/><path d="M0-14c-3-7-10-7-9.4-1.4C-9-12-4-13 0-14Zm0 0c3-7 10-7 9.4-1.4C9-12 4-13 0-14Z" fill="${g1}"/></g>`;
+  const tree = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="4" rx="24" ry="4.4" fill="${T.orbShadow}" opacity=".5"/><rect x="-2.4" y="-5" width="4.8" height="9" rx="1" fill="${T.twig}"/><path d="M0-58L19-30Q0-24-19-30Z" fill="${pine}"/><path d="M0-44L16-18Q0-13-16-18Z" fill="${pine}"/><path d="M0-30L13-7Q0-2-13-7Z" fill="${pine}"/><path d="M0-58L15-34Q0-29-15-34Z" fill="${pineHi}" opacity=".28"/><path d="M-17-30Q0-25 17-30" stroke="${sh}" stroke-width="1.6" fill="none" opacity=".85"/><path d="M-14-18Q0-14 14-18" stroke="${sh}" stroke-width="1.4" fill="none" opacity=".8"/><path d="M-11-7Q0-4 11-7" stroke="${sh}" stroke-width="1.2" fill="none" opacity=".75"/><circle cx="-7" cy="-33" r="1.8" fill="${g1}"/><circle cx="6" cy="-26" r="1.8" fill="${g2}"/><circle cx="-4" cy="-16" r="1.7" fill="${g3}"/><circle cx="7" cy="-11" r="1.6" fill="${g1}"/><path d="M0-64l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6Z" fill="${g2}"/></g>`;
+  const ball = (x, cy, k, c) => {
+    const top = cy - 24 * k;
+    return `<path d="M${x} ${fnum(swagY(x), 1)}V${fnum(top, 1)}" stroke="${T.garlandWire}" stroke-width=".9" opacity=".8"/><g transform="translate(${x} ${cy}) scale(${k})"><rect x="-3" y="-20" width="6" height="4" rx="1.2" fill="${g2}"/><circle r="9.5" fill="${c}"/><circle r="9.5" fill="none" stroke="${sh}" stroke-width=".8" opacity=".4"/><ellipse cx="-3.4" cy="-3.6" rx="3" ry="1.6" transform="rotate(-34 -3.4 -3.6)" fill="${sh}" opacity=".65"/><circle cx="-2" cy="-6" r=".8" fill="${sh}" opacity=".9"/></g>`;
+  };
+  return `<!-- v2.1 toys: gifts, tree, candy canes, bell, holly, hanging baubles -->
+<g class="q-toys">
+${cane(23, 270, .85, false)}${gift(28, 291, .9, g1, g2)}${holly(9, 305, .75)}
+${tree(300, 330, .92)}${gift(358, 320, .7, g3, g1)}
+${gift(812, 316, .82, g1, g2)}${bell(780, 308, .72)}
+${ball(350, 54, .85, g2)}${ball(726, 50, .8, g3)}
+</g>`;
+}
+
 // ---- full hero / README card ----
 const FRAME_BORDER = `<rect x="0.75" y="0.75" width="${W - 1.5}" height="${H - 1.5}" rx="${RX - 0.75}" fill="none" stroke="url(#q-edge)" stroke-width="1.5"/>`;
 
@@ -1663,6 +1681,7 @@ ${snowCap(T)}
 ${copyMarkup(T)}
 ${avatarMarkup(T)}
 ${decorMarkup(T)}
+${toysMarkup(T)}
 <g class="q-anim q-pop" style="--d:620ms">${orbsMarkup(T)}</g>
 ${full ? traySvg(T) + controlsMarkup(T, true) + trayGlintMarkup(T) : ''}
 <g class="q-anim q-spec-op" clip-path="url(#q-spec-clip)"><g class="q-anim q-spec"><rect x="0" y="0" width="160" height="2" fill="url(#q-spec-g)"/></g></g>
