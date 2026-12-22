@@ -383,9 +383,9 @@ const THEMES = {
     ctrlSheen: 'rgba(242,251,255,.55)',
     ctrlInner: 'rgba(242,251,255,.08)',
     ctrlShadow: 'rgba(0,0,0,.42)',
-    flakeFar: C.frost,
-    flakeMid: C['ice-300'],
-    flakeNear: C.snow,
+    flakeFar: 'rgb(32,62,92)',
+    flakeMid: 'rgb(22,46,74)',
+    flakeNear: 'rgb(10,22,44)',
     twinkle: C['cyan-400'],
     specG: C.snow,
     plateShadow: 'rgba(0,0,0,.52)',
@@ -410,6 +410,9 @@ const THEMES = {
     garland2: C.gold,
     garland3: C['ice-300'],
     garland4: C['cyan-400'],
+    garlandPine: 'rgb(14,74,58)',
+    garlandPineHi: 'rgb(72,170,128)',
+    garlandCap: 'rgb(150,104,36)',
     hatRed: C.moroz,
     hatRedDark: 'rgb(150,42,18)',
     hatFurA: C.snow,
@@ -553,6 +556,9 @@ const THEMES = {
     garland2: C.amber,
     garland3: C['ice-500'],
     garland4: C['cyan-400'],
+    garlandPine: 'rgb(20,104,80)',
+    garlandPineHi: 'rgb(104,186,150)',
+    garlandCap: 'rgb(158,106,28)',
     hatRed: C.moroz,
     hatRedDark: 'rgb(150,42,18)',
     hatFurA: C.snow,
@@ -888,7 +894,7 @@ const FLAKES = [
   { l: 'mid', x: 468, y: 210, d: 19, sw: 10, sx: 3, dl: -4.5 },
   { l: 'mid', x: 776, y: 224, d: 17, sw: 10, sx: 3, dl: -9 },
   { l: 'mid', x: 386, y: 250, d: 20, sw: 10, sx: 3, dl: -13.5 },
-  { l: 'near', x: 430, y: 132, d: 13, sw: 14, sx: 2.4, dl: 0 },
+  { l: 'near', x: 370, y: 116, d: 13, sw: 14, sx: 2.4, dl: 0 },
   { l: 'near', x: 420, y: 296, d: 12, sw: 14, sx: 2.4, dl: -8.6 }
 ];
 const LAYER = {
@@ -1370,29 +1376,66 @@ function avatarMarkup(T) {
 }
 
 // ---- New Year garland inside the name plate (top edge, clear of the hat) ----
+// v2: evergreen rope swag with needle tufts, snow dust, gold/berry beads and five
+// glowing teardrop lamps. Only the two lamp groups keep .q-anim (same 2 animated nodes).
 function garlandMarkup(T) {
-  // Figma-transferred garland: cubic wire with two r2.1 anchors and five elliptical glow/lamp bulbs
+  const x0 = 134, y0 = 64.5, cx = 222, cy = 70.6, x1 = 310, y1 = 64.5;
+  const pt = (t) => {
+    const u = 1 - t;
+    return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1];
+  };
+  const tan = (t) => {
+    const dx = 2 * (1 - t) * (cx - x0) + 2 * t * (x1 - cx);
+    const dy = 2 * (1 - t) * (cy - y0) + 2 * t * (y1 - cy);
+    return (Math.atan2(dy, dx) * 180) / Math.PI;
+  };
+  // pine rope (dark base + soft highlight + shadow lip)
+  let pine = `<path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}" transform="translate(0 1.5)" fill="none" stroke="${T.scarfDark || '#3a1208'}" stroke-width="4.6" stroke-linecap="round" opacity=".28"/>` +
+    `<path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}" fill="none" stroke="${T.garlandPine}" stroke-width="4.4" stroke-linecap="round"/>` +
+    `<path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}" transform="translate(0 -1.1)" fill="none" stroke="${T.garlandPineHi}" stroke-width="1.2" stroke-linecap="round" opacity=".72"/>`;
+  // needle sprigs along the rope (alternating up/down, static)
+  let needles = '', snowDust = '';
+  const N = 34;
+  for (let i = 0; i < N; i++) {
+    const t = (i + 0.5) / N;
+    const [px, py] = pt(t), a = tan(t);
+    const dir = i % 2 ? 1 : -1;
+    const len = 3.6 + ((i * 7) % 5) * 0.32;
+    const spread = (i % 3 - 1) * 5 + dir * 24;
+    const col = i % 3 === 0 ? T.garlandPineHi : T.garlandPine;
+    needles += `<path d="M${px.toFixed(1)} ${py.toFixed(1)}l${(Math.cos((a + spread) * Math.PI / 180) * len).toFixed(1)} ${(Math.sin((a + spread) * Math.PI / 180) * len).toFixed(1)}" stroke="${col}" stroke-width="1.15" stroke-linecap="round" opacity="${i % 3 === 0 ? '.62' : '.95'}"/>`;
+    if (i % 5 === 2) snowDust += `<circle cx="${(px - 0.4).toFixed(1)}" cy="${(py - 1.5).toFixed(1)}" r="0.85" fill="${T.plateShine}" opacity=".82"/>`;
+  }
+  // bulbs: red at both ends, gold and cyan inside, ice in the centre
   const cols = [T.garland1, T.garland2, T.garland3, T.garland4];
-  const bulbs = [
-    [138.3333, 67.3, 17.322, 0],
-    [180.2222, 69.4, 16.7556, 1],
-    [213.5947, 70.1, 17.322, 2],
-    [253.0221, 69.4, 16.7556, 3],
-    [288.856, 67.3, 17.322, 0],
-  ];
+  const bulbDef = [[0.09, 0], [0.28, 1], [0.5, 2], [0.72, 3], [0.91, 0]];
   let odd = '', even = '';
-  bulbs.forEach(([bx, by, w, ci], i) => {
-    const col = cols[ci], wide = w > 17;
-    const capW = wide ? 3.2852 : 3.1778, lightW = wide ? 10.1543 : 9.8222, hiW = wide ? 2.9866 : 2.8889;
-    const cx = bx + w / 2, hiCx = cx - hiW / 2;
-    const bulb = `<ellipse cx="${fnum(cx, 4)}" cy="${fnum(by + 5.8, 2)}" rx="${fnum(w / 2, 4)}" ry="5.8" fill="${col}" opacity=".32"/>` +
-      `<rect x="${fnum(cx - capW / 2, 4)}" y="${fnum(by + 1.6, 2)}" width="${capW}" height="2.2" rx=".5" fill="${T.garlandWire}"/>` +
-      `<ellipse cx="${fnum(cx, 4)}" cy="${fnum(by + 6.2, 2)}" rx="${fnum(lightW / 2, 4)}" ry="3.4" fill="${col}"/>` +
-      `<ellipse cx="${fnum(hiCx, 4)}" cy="${fnum(by + 5.2, 2)}" rx="${fnum(hiW / 2, 4)}" ry="1" fill="${T.plateShine}" opacity=".9"/>`;
-    if (i % 2) odd += bulb;
-    else even += bulb;
+  bulbDef.forEach(([t, ci], i) => {
+    const [px, py] = pt(t);
+    const x = +px.toFixed(2), y = +py.toFixed(2);
+    const col = cols[ci];
+    const capY = y + 0.9, lc = y + 6.7;
+    const lamp = `<ellipse cx="${x}" cy="${lc}" rx="11" ry="8.6" fill="${col}" opacity=".14"/>` +
+      `<ellipse cx="${x}" cy="${lc}" rx="7.4" ry="6.2" fill="${col}" opacity=".2"/>` +
+      `<rect x="${(x - 2.1).toFixed(2)}" y="${capY}" width="4.2" height="3.2" rx="1" fill="${T.garlandCap}"/>` +
+      `<rect x="${(x - 1.6).toFixed(2)}" y="${(capY + 0.5).toFixed(2)}" width="1.2" height="2.2" rx=".6" fill="${T.plateShine}" opacity=".55"/>` +
+      `<path d="M${x} ${(lc - 4.6).toFixed(2)}C${(x + 3.1).toFixed(2)} ${(lc - 3.4).toFixed(2)} ${(x + 4.1).toFixed(2)} ${(lc - 0.4).toFixed(2)} ${(x + 3.6).toFixed(2)} ${(lc + 2.2).toFixed(2)}C${(x + 3).toFixed(2)} ${(lc + 4.6).toFixed(2)} ${(x + 1.4).toFixed(2)} ${(lc + 5.6).toFixed(2)} ${x} ${(lc + 5.6).toFixed(2)}C${(x - 1.4).toFixed(2)} ${(lc + 5.6).toFixed(2)} ${(x - 3).toFixed(2)} ${(lc + 4.6).toFixed(2)} ${(x - 3.6).toFixed(2)} ${(lc + 2.2).toFixed(2)}C${(x - 4.1).toFixed(2)} ${(lc - 0.4).toFixed(2)} ${(x - 3.1).toFixed(2)} ${(lc - 3.4).toFixed(2)} ${x} ${(lc - 4.6).toFixed(2)}Z" fill="${col}"/>` +
+      `<ellipse cx="${(x - 1.3).toFixed(2)}" cy="${(lc - 1.5).toFixed(2)}" rx="1.05" ry="1.9" transform="rotate(-24 ${(x - 1.3).toFixed(2)} ${(lc - 1.5).toFixed(2)})" fill="${T.plateShine}" opacity=".88"/>` +
+      `<circle cx="${(x + 1.5).toFixed(2)}" cy="${(lc + 2.2).toFixed(2)}" r=".7" fill="${T.plateShine}" opacity=".45"/>`;
+    if (i % 2) odd += lamp;
+    else even += lamp;
   });
-  return `<path d="M134 67.1C194.6667 73.7667 255.3333 73.7667 316 67.1" fill="none" stroke="${T.garlandWire}" stroke-width="1.15" stroke-linecap="round"/><g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g><circle cx="133.1" cy="66.1" r="2.1" fill="${T.garland2}"/><circle cx="316" cy="67.2" r="2.1" fill="${T.garland2}"/>`;
+  // beads between lamps: gold and berry alternating
+  let beads = '';
+  [0.185, 0.39, 0.61, 0.815].forEach((t, i) => {
+    const [px, py] = pt(t);
+    const c = i % 2 ? T.garland1 : T.garland2;
+    beads += `<circle cx="${px.toFixed(1)}" cy="${(py + 0.5).toFixed(1)}" r="1.85" fill="${c}" stroke="${T.garlandCap}" stroke-width=".45"/><circle cx="${(px - 0.55).toFixed(1)}" cy="${(py - 0.1).toFixed(1)}" r=".6" fill="${T.plateShine}" opacity=".8"/>`;
+  });
+  const anchors = `<circle cx="${x0 - 0.6}" cy="${y0 - 0.2}" r="2.5" fill="${T.garland2}" stroke="${T.garlandCap}" stroke-width=".5"/><circle cx="${x1 + 0.4}" cy="${y1 - 0.2}" r="2.5" fill="${T.garland2}" stroke="${T.garlandCap}" stroke-width=".5"/>`;
+  const spark4 = (x, y, r, c, o) => `<path d="M${x} ${y - r}Q${(x + r * 0.2).toFixed(2)} ${(y - r * 0.2).toFixed(2)} ${x + r} ${y}Q${(x + r * 0.2).toFixed(2)} ${(y + r * 0.2).toFixed(2)} ${x} ${y + r}Q${(x - r * 0.2).toFixed(2)} ${(y + r * 0.2).toFixed(2)} ${x - r} ${y}Q${(x - r * 0.2).toFixed(2)} ${(y - r * 0.2).toFixed(2)} ${x} ${y - r}Z" fill="${c}" opacity="${o}"/>`;
+  const smallFlakes = spark4(139, 50, 3.2, T.garland2, '.9') + spark4(307, 52, 3.6, T.garland3, '.85') + spark4(224, 57, 2.1, T.plateShine, '.6');
+  return `${smallFlakes}<g class="q-decor-name-garland">${pine}${needles}<g class="q-anim q-garland">${even}</g><g class="q-anim q-garland" style="--dl:-.95s">${odd}</g>${beads}${snowDust}${anchors}</g>`;
 }
 
 // ---- Santa hat perched askew on the Q, striped scarf wrapped around the t ----
@@ -1500,6 +1543,36 @@ function bgExtras(T) {
   return ribbons + bokehA + bokehB;
 }
 
+// ---- v2 static background details: icicles under the snow cap, star sparks, snow dust, soft bokeh ----
+function bgDetails(T) {
+  const lt = T.id === 'light';
+  const iceFill = lt ? T.flakeFar : T.snowCapA;
+  const iceOp = lt ? '.62' : '.78';
+  // icicles hanging from the top snow cap (left of the snowman, clear of the plate and hat)
+  const ICICLES = [[12, 9, 4.2], [23, 15, 5.2], [35, 8, 4], [47, 12, 4.6], [138, 10, 4.8], [153, 19, 5.6], [170, 8, 4.2], [188, 16, 5.4], [205, 11, 4.6], [223, 20, 5.8], [241, 9, 4.4], [259, 17, 5.4], [277, 12, 4.8], [294, 19, 5.6], [311, 9, 4.4], [327, 14, 5]];
+  const icicles = ICICLES.map(([x, len, w]) =>
+    `<path d="M${x} 14h${w}l-${(w / 2).toFixed(1)} ${len}Z" fill="${iceFill}" opacity="${iceOp}"/><path d="M${(x + 1).toFixed(1)} 15v${Math.max(2, len - 5).toFixed(1)}" stroke="${T.plateShine}" stroke-width=".8" stroke-linecap="round" opacity=".7"/>`
+  ).join('');
+  // 4-point star sparks
+  const SPARKS = [[392, 88, 3], [548, 84, 2.6], [508, 128, 2.6], [566, 288, 3], [352, 300, 2.8], [164, 46, 2.4], [286, 50, 2.2], [826, 128, 2.6], [14, 132, 2.8], [18, 288, 2.6], [822, 288, 3]];
+  const sparks = SPARKS.map(([x, y, r]) =>
+    `<path d="M${x} ${y - r}Q${(x + r * 0.18).toFixed(2)} ${(y - r * 0.18).toFixed(2)} ${x + r} ${y}Q${(x + r * 0.18).toFixed(2)} ${(y + r * 0.18).toFixed(2)} ${x} ${y + r}Q${(x - r * 0.18).toFixed(2)} ${(y + r * 0.18).toFixed(2)} ${x - r} ${y}Q${(x - r * 0.18).toFixed(2)} ${(y - r * 0.18).toFixed(2)} ${x} ${y - r}Z" fill="${T.fern}" opacity=".72"/>`
+  ).join('');
+  // faint static snowflakes in the free corners
+  const FLAKES_BG = [[28, 180, 18, 0.5], [820, 104, 16, 0.55], [822, 286, 20, 0.5], [144, 24, 10, 0.42]];
+  const flakes = FLAKES_BG.map(([x, y, s, op]) =>
+    `<use href="#q-flake" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" color="${T.fern}" opacity="${op}"/>`
+  ).join('');
+  // snow dust specks (deterministic scatter, away from the warm copy zone)
+  const DUST = [[352, 64, 1], [372, 178, 1.2], [346, 218, 0.9], [404, 170, 0.9], [526, 170, 1.1], [540, 232, 1], [560, 168, 0.8], [726, 66, 1], [740, 132, 1.2], [794, 94, 0.9], [822, 220, 1.1], [734, 268, 0.9], [646, 296, 1], [556, 322, 0.9], [356, 164, 0.8], [826, 164, 0.9], [22, 152, 1], [16, 262, 1.1], [118, 40, 0.9], [586, 30, 0.9], [706, 34, 0.8], [760, 300, 1.1], [788, 326, 0.9], [508, 86, 0.9], [420, 86, 0.8], [246, 40, 1]];
+  const dust = DUST.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${T.fern}" opacity=".45"/>`).join('');
+  // extra soft bokeh (static, larger and fainter than animated groups)
+  const bokeh = [[96, 26, 22], [364, 290, 16], [790, 18, 14], [836, 340, 18]].map(([x, y, r]) =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#q-bokeh)" opacity=".55"/>`
+  ).join('');
+  return `<g class="q-bg-details"><g class="q-icicles">${icicles}</g>${bokeh}${flakes}${sparks}${dust}</g>`;
+}
+
 function beamMarkup() {
   return `<g transform="rotate(-16 420 210)"><g class="q-anim q-beam"><rect x="-150" y="-340" width="150" height="680" fill="url(#q-beam)"/></g></g>`;
 }
@@ -1537,7 +1610,7 @@ function swagY(x) {
   return SWAG.y + 4 * SWAG.sag * t * (1 - t);
 }
 function decorMarkup(T) {
-  const hang = [[585, 79, 0.62, 'gold'], [655, 73, 0.62, 'moroz']];
+  const hang = [[502, 77, 0.62, 'gold'], [574, 77, 0.62, 'moroz']];
   const strings = hang.map(([x, cy, k]) => {
     const top = cy - 27 * k + 3;
     return `<path d="M${x} ${fnum(swagY(x), 1)}V${fnum(top + 4, 1)}" stroke="${T.garlandWire}" stroke-width=".9" opacity=".8"/>`;
@@ -1571,6 +1644,7 @@ ${heroDefs(T)}
 ${bgBase(T)}
 <g class="q-anim q-aurora"><ellipse cx="600" cy="150" rx="300" ry="168" fill="url(#q-glow-g)"/></g>
 ${bgExtras(T)}
+${bgDetails(T)}
 <g fill="${T.facet}"><path d="M420 0L640 0L840 190L840 250Z"/><path d="M0 210L150 0L210 0L0 290Z"/><path d="M520 336L840 96L840 130L560 336Z"/></g>
 <rect x="0" y="0" width="${W}" height="96" fill="url(#q-frost-top)"/>
 <circle cx="0" cy="0" r="176" fill="url(#q-frost-corner)"/>

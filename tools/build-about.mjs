@@ -474,7 +474,7 @@ function decorDefs(T) {
 <g id="q-bell"><path d="M-4.2 4.4C-4.2-.6-2.3-3.4 0-3.4S4.2-.6 4.2 4.4l1.3 1.7H-5.5Z" fill="${T.decoGold}" stroke="${T.decoBoxEdge}" stroke-width=".5"/><path d="M-4.9 5.4h9.8" stroke="${T.decoBoxEdge}" stroke-width=".5" opacity=".7"/><rect x="-1.5" y="-5" width="3" height="1.8" rx=".9" fill="${T.decoGold}"/><circle cx="0" cy="7" r="1.4" fill="${T.decoGold}" stroke="${T.decoBoxEdge}" stroke-width=".4"/><path d="M-3.1 2.6C-3.1-.6-1.7-2.4 0-2.4" stroke="${T.snowTop}" stroke-width=".75" opacity=".55" fill="none" stroke-linecap="round"/></g>
 <g id="q-holly"><g fill="${T.decoLeaf}" stroke="${T.snowTop}" stroke-width=".4" stroke-opacity=".45"><path d="M0 0C2-2.6 5-2.4 8.4 0 5 2.4 2 2.6 0 0Z" transform="translate(0 2.4) rotate(-152)"/><path d="M0 0C2-2.6 5-2.4 8.4 0 5 2.4 2 2.6 0 0Z" transform="translate(0 2.4) rotate(152)"/><path d="M0 0C2-2.6 5-2.4 8.4 0 5 2.4 2 2.6 0 0Z" transform="translate(0 2.4) rotate(-90)"/></g><circle cx="-1.5" cy="2.7" r="1.6" fill="${T.decoRed}"/><circle cx="1.5" cy="2.7" r="1.6" fill="${T.decoRed}"/><circle cx="0" cy="4.4" r="1.45" fill="${T.decoRed}"/></g>
 <g id="q-ball"><path d="M0-28v21" stroke="${T.decoCord}" stroke-width=".8"/><rect x="-1.5" y="-6.6" width="3" height="2.4" rx=".6" fill="${T.decoGold}"/><circle cy="1.6" r="5.6" fill="${T.twinkle}"/><path d="M0-3.9v11" stroke="${T.decoGold}" stroke-width=".9" opacity=".4"/><path d="M-5-.1a5.6 5.6 0 0 1 2.1-4.6" stroke="${T.snowTop}" stroke-width="1" opacity=".55" fill="none" stroke-linecap="round"/><circle cx="-2.4" cy="-1.2" r="1" fill="${T.snowTop}" opacity=".8"/></g>
-<g id="q-pine"><rect x="-1.4" y="-3" width="2.8" height="6" rx=".8" fill="${T.trunk}"/><path d="M0-26L-7.2-14H7.2Z" fill="url(#q-pine)"/><path d="M0-26L-4.2-19.4Q0-17.6 4.2-19.4Z" fill="${T.pineSnow}" opacity=".9"/><path d="M0-19L-9.4-5H9.4Z" fill="url(#q-pine)"/><path d="M0-19L-5.2-11.6Q0-9.6 5.2-11.6Z" fill="${T.pineSnow}" opacity=".82"/><path d="M0-11L-12 4H12Z" fill="url(#q-pine)"/><path d="M0-11L-6.2-3.2Q0-1.2 6.2-3.2Z" fill="${T.pineSnow}" opacity=".78"/><path d="M-2.2-14.6L-1.2-13.2M2.4-6.4L1.2-4.6M-2.6-1.2L-1.4.4" stroke="${T.snowTop}" stroke-width=".65" stroke-linecap="round" opacity=".65"/></g>`;
+<g id="q-pine"><rect x="-1.4" y="-3" width="2.8" height="6" rx=".8" fill="${T.trunk}"/><path d="M0-26L-7.2-14H7.2Z" fill="url(#q-pineGrad)"/><path d="M0-26L-4.2-19.4Q0-17.6 4.2-19.4Z" fill="${T.pineSnow}" opacity=".9"/><path d="M0-19L-9.4-5H9.4Z" fill="url(#q-pineGrad)"/><path d="M0-19L-5.2-11.6Q0-9.6 5.2-11.6Z" fill="${T.pineSnow}" opacity=".82"/><path d="M0-11L-12 4H12Z" fill="url(#q-pineGrad)"/><path d="M0-11L-6.2-3.2Q0-1.2 6.2-3.2Z" fill="${T.pineSnow}" opacity=".78"/><path d="M-2.2-14.6L-1.2-13.2M2.4-6.4L1.2-4.6M-2.6-1.2L-1.4.4" stroke="${T.snowTop}" stroke-width=".65" stroke-linecap="round" opacity=".65"/></g>`;
 }
 
 // ---- defs + css ----
@@ -553,7 +553,9 @@ function defs(T) {
   out.push(lin('q-mtnFar', T.mtnFar, 0, 0, 0, 1));
   out.push(lin('q-mtnNear', T.mtnNear, 0, 0, 0, 1));
   out.push(lin('q-capSnow', [[0, '#ffffff'], [0.55, T.dark ? 'rgba(240,250,255,.97)' : 'rgba(255,255,255,.99)'], [1, T.dark ? 'rgba(174,224,255,.94)' : 'rgba(214,240,255,.97)']], 0, 0, 0, 1));
-  out.push(lin('q-pine', T.pine, 0, 0, 0, 1));
+  // NB: id must differ from the <g id="q-pine"> symbol — a duplicate id made
+  // <use href="#q-pine"> resolve to this gradient and the whole pine forest vanish in browsers.
+  out.push(lin('q-pineGrad', T.pine, 0, 0, 0, 1));
   out.push(lin('q-cabinWall', T.cabinWall, 0, 0, 0, 1));
   out.push(lin('q-cabinRoof', T.cabinRoof, 0, 0, 0, 1));
   out.push(rad('q-cabinGlow', T.cabinGlow));
@@ -625,6 +627,11 @@ const CSS = `
 // ---- header, backdrop, buttons ----
 const CAP_BTN = 'M0 7C0 3.2 5 1.2 13 .9C28-.1 46 .3 60 1.5C70 2.4 77 4.2 80 6.8C74 8.9 64 8.3 55 8.8C45 9.4 36 7.4 27 8.4C18 9.4 9 9 3 9.5C0 9.6-1 9 0 7Z';
 const CAP_TL_R = 'M-2 15C-2 8 5 3 16 2C34 0 56 1 72 3C83 4 90 7 93 11C88 14 78 13 70 14C58 16 46 13 34 15C23 16 13 16 7 17C3 18 0 18-2 15Z';
+// v2: fluffier snow drifts for the button caps and fireplace card (replacing the old thin caps)
+const CAP_BTN2 = 'M0 12C.4 8.2 5.6 5.6 12 5.4C15.6 2.4 22.6.8 29.6 1.8C34.4-.6 43-.4 48 2C55 1.4 63 2.8 68 5.8C75 5.6 83 7.2 88 10.4C92 10.8 96 12.4 97.4 14.6C93 15.8 87 15.4 82 14.8C78 16.4 71 16.4 66 15.2C62 16.6 55 16.8 50 15.6C46 16.8 39 16.8 34 15.6C30 16.6 23 16.4 19 15.2C15 16 8 15.8 4 14.6C1 14 0 13.2 0 12Z';
+const CAP_CARD = 'M0 13C2 8.4 8 5.6 15 5.2C19 1.8 27 .2 35 1.2C41-.6 50-.4 56 1.8C64 1 73 2.4 79 5.4C86 5.6 94 7.6 99 11.2C101 12.6 101.6 14.4 100 15.4C96 16.6 90 15.6 86 14.8C82 16.2 75 16.2 71 15C67 16.4 60 16.4 56 15.2C52 16.4 45 16.2 41 15C37 16 30 16 26 14.8C22 15.8 15 15.4 12 14.2C8 14.8 3 14.4 0 13Z';
+const CAP_CENTER = 'M104 7.4C108 3.8 115 1.8 123 2.4C128 .2 136-.4 144 .8C152-.6 161-.2 166 2.2C174 1.8 181 3.8 184 7.4C178 9 170 8.6 164 9.4C159 11 151 11.2 145 10.2C139 11.2 131 11 126 9.6C119 10.4 111 9.6 104 7.4Z';
+const CAP_DRIP = 'rgba(214,240,255,.82)';
 
 function snowLayers(T) {
   const layers = [
@@ -660,13 +667,15 @@ function bgGarland(T) {
   // extra hanging charms: a gold star and a crystal snowflake (free spots between bulbs)
   g += `<path d="M361 20.9v8.4" stroke="${T.decoCord}" stroke-width=".8" fill="none"/><g class="q-anim q-tw" style="--td:3.6s;--dl:-.8s"><circle cx="361" cy="35.4" r="6.2" fill="${T.decoGlow}"/><path d="M361 28.6l1.9 4.6 4.9.4-3.7 3.3 1.1 4.8-4.2-2.6-4.2 2.6 1.1-4.8-3.7-3.3 4.9-.4Z" fill="${T.starGold}" stroke="${T.decoBoxEdge}" stroke-width=".45" stroke-linejoin="round"/></g>`;
   g += `<path d="M607 23.6v10.4" stroke="${T.decoCord}" stroke-width=".8" fill="none"/><g class="q-anim q-tw" style="--td:4.4s;--dl:-2.1s"><circle cx="607" cy="40" r="6.4" fill="${T.decoGlow}"/><use href="#q-flk" transform="translate(607 40) scale(1.45)" color="${T.snowTop}" opacity=".92"/></g>`;
-  g += `<use href="#q-ball" transform="translate(282 43)"/><use href="#q-ball" transform="translate(740 43)"/></g>`;
+  g += `<use href="#q-ball" transform="translate(282 43)"/><use href="#q-ball" transform="translate(740 43)"/>`;
+  // v2: a pair of golden bells in the centre of the arc
+  g += `<path d="M466 23.4v9M552 23.4v9" stroke="${T.decoCord}" stroke-width=".8" fill="none"/><g class="q-anim q-tw" style="--td:5s;--dl:-1.4s"><circle cx="466" cy="37.4" r="6.4" fill="${T.decoGlow}"/><use href="#q-bell" transform="translate(466 37.4) scale(1.15)"/><circle cx="552" cy="37.4" r="6.4" fill="${T.decoGlow}"/><use href="#q-bell" transform="translate(552 37.4) scale(1.15)"/></g></g>`;
   return g;
 }
 
 function bgClusters(T) {
-  const L = `<g class="q-anim q-pop" style="--d:480ms"><use href="#q-ginger" transform="translate(42 292)"/><use href="#q-bell" transform="translate(64 304) scale(1.05)"/><use href="#q-gift" transform="translate(83 303) scale(1.1)"/><use href="#q-holly" transform="translate(116 306) scale(.95)"/><use href="#q-cane" transform="translate(132 290) scale(.95)"/></g>`;
-  const R = `<g class="q-anim q-pop" style="--d:560ms"><use href="#q-gift" transform="translate(660 304) scale(1.05)"/><use href="#q-cane" transform="translate(680 291) scale(.95)"/><use href="#q-holly" transform="translate(704 306) scale(.95)"/><use href="#q-bell" transform="translate(724 304) scale(1.05)"/><use href="#q-ginger" transform="translate(746 294) scale(.95)"/></g>`;
+  const L = `<g class="q-anim q-pop" style="--d:480ms"><use href="#q-ginger" transform="translate(42 292)"/><use href="#q-bell" transform="translate(64 304) scale(1.05)"/><use href="#q-gift" transform="translate(83 303) scale(1.1)"/><use href="#q-holly" transform="translate(116 306) scale(.95)"/><use href="#q-cane" transform="translate(132 290) scale(.95)"/><use href="#q-pine" transform="translate(162 306) scale(1.05)"/></g>`;
+  const R = `<g class="q-anim q-pop" style="--d:560ms"><use href="#q-gift" transform="translate(660 304) scale(1.05)"/><use href="#q-cane" transform="translate(680 291) scale(.95)"/><use href="#q-holly" transform="translate(704 306) scale(.95)"/><use href="#q-bell" transform="translate(724 304) scale(1.05)"/><use href="#q-ginger" transform="translate(746 294) scale(.95)"/><use href="#q-pine" transform="translate(632 306) scale(1)"/></g>`;
   return `<g id="q-bg-decor">${L}${R}</g>`;
 }
 
@@ -698,6 +707,7 @@ function skyDetails(T) {
     [238, 24, 2.4, 0], [290, 44, 1.8, 1], [332, 34, 2.2, 0], [398, 12, 1.7, 0],
     [438, 34, 2.6, 0], [486, 14, 1.8, 0], [540, 40, 2.2, 0], [596, 14, 1.7, 0],
     [642, 39, 2.5, 0], [762, 43, 2.0, 1], [792, 26, 2.3, 0], [822, 24, 1.8, 0],
+    [180, 22, 2.0, 0], [500, 56, 2.1, 0], [578, 30, 1.7, 0], [710, 20, 2.0, 0],
   ];
   sparkles.forEach(([x, y, s, live], i) => {
     const d = starD(s);
@@ -724,6 +734,7 @@ function skyDetails(T) {
   const flakes = [
     [256, 42, 1.25, 0, 0.34], [444, 10, 0.95, 1, 0.3], [556, 46, 1.35, 0, 0.32],
     [820, 16, 0.9, 1, 0.36], [12, 154, 1.15, 0, 0.34], [830, 166, 1.2, 1, 0.36],
+    [168, 30, 0.9, 0, 0.3], [504, 60, 1.0, 1, 0.28],
   ];
   flakes.forEach(([x, y, s, alt, op]) => {
     out += `<use href="#q-flk" transform="translate(${x} ${y}) scale(${s})" color="${alt ? T.flakeAlt : T.flake}" opacity="${op}"/>`;
@@ -883,7 +894,9 @@ function header(T) {
     const a = (k * Math.PI) / 6;
     petals += `<circle cx="${f(38 + Math.cos(a) * 9.6)}" cy="${f(26 + Math.sin(a) * 9.6)}" r="5.4"/>`;
   }
-  return `<g id="q-heading">
+  // v4.1: heading nudged right/down (user's Figma edit) so the seal clears the
+  // rounded top-left corner and sits on the same optical line as the plaques.
+  return `<g id="q-heading"><g transform="translate(11 4)">
 <circle cx="38" cy="26" r="26" fill="url(#q-sealglow)"/>
 <g class="q-anim q-medin">
 <g fill="url(#q-seal)">${petals}<circle cx="38" cy="26" r="12.6"/></g>
@@ -893,6 +906,7 @@ function header(T) {
 <path d="M28.6 21.2A11 11 0 0 1 37.4 15.2" fill="none" stroke="${T.sealHi}" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
 </g>
 <g transform="translate(62 ${f(26 + 0.35 * 26, 1)}) scale(26)"><g class="q-anim q-tin" style="--d:120ms" fill="${T.title}">${textUses(TITLE, 26)}</g></g>
+</g>
 <g transform="translate(804 26)"><path class="q-anim q-tw" style="--dl:-.3s" d="M0-3.6Q.4-.4 3.6 0Q.4.4 0 3.6Q-.4.4-3.6 0Q-.4-.4 0-3.6Z" fill="${T.tw}"/></g>
 </g>`;
 }
@@ -917,7 +931,7 @@ function button(T, i, key, size) {
 <path d="M26 2.2H154" fill="none" stroke="${arcTop}" stroke-width="1.4" stroke-linecap="round"/>
 <path d="M326 2.2H454" fill="none" stroke="${arcTop}" stroke-width="1.4" stroke-linecap="round"/>
 <path d="M42 61.8H438" fill="none" stroke="${arcBot}" stroke-width="1.2" stroke-linecap="round"/>
-<g transform="translate(391 -1) scale(.6)"><path d="${CAP_BTN}" transform="translate(0 2)" fill="url(#q-capsh)" opacity=".8"/><g class="q-anim q-capgrow" style="--cd:${650 + i * 140}ms"><path d="${CAP_BTN}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1.2"/><path d="M12 4.6C26 1.8 46 1.8 62 3.4" fill="none" stroke="${T.capHi}" stroke-width="1.5" stroke-linecap="round" opacity=".82"/></g></g>
+<g transform="translate(376 -3)"><path d="${CAP_BTN2}" transform="translate(0 4)" fill="url(#q-capsh)" opacity=".8"/><g class="q-anim q-capgrow" style="--cd:${650 + i * 140}ms"><path d="${CAP_BTN2}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1.1"/><circle cx="14" cy="13.4" r="2.6" fill="url(#q-cap)"/><circle cx="31" cy="14.2" r="3" fill="url(#q-cap)"/><circle cx="50" cy="14.6" r="3.2" fill="url(#q-cap)"/><circle cx="69" cy="13.8" r="2.9" fill="url(#q-cap)"/><circle cx="85" cy="12.8" r="2.4" fill="url(#q-cap)"/><path d="M7 10.6C10 7.2 16 5.8 23 6.2C28 3.2 36 2.2 43 3.2C49 1.6 58 2 64 4.4C70 4.6 76 6.2 80 8.8" fill="none" stroke="${T.capHi}" stroke-width="1.5" stroke-linecap="round" opacity=".85"/><circle cx="22" cy="7.6" r="1" fill="${T.capHi}" opacity=".8"/><circle cx="47" cy="5" r=".9" fill="${T.capHi}" opacity=".7"/><circle cx="69" cy="7" r=".9" fill="${T.capHi}" opacity=".7"/><path d="M29 16.6l1.8 4.6 2-4.8M63 16.4l1.8 5 2.1-5" fill="${CAP_DRIP}" opacity=".85"/></g></g>
 <use href="#q-flk" transform="translate(21 32) scale(.9)" color="${T.flake}" opacity=".85"/>
 <circle cx="460" cy="32" r="9" fill="url(#q-twg)"/>
 <g transform="translate(460 32)"><path class="q-anim q-tw" style="--dl:${f(i * 0.5, 1)}s" d="M0-4.2Q.4-.4 4.2 0Q.4.4 0 4.2Q-.4.4-4.2 0Q-.4-.4 0-4.2Z" fill="${T.tw}"/></g>
@@ -929,17 +943,21 @@ function plaque(T) {
   const { wire, bulbs } = garland(T);
   const aG = bez([[26, 12], [98, 40], [190, 40], [262, 12]], 0.07);
   const aI = bez([[26, 12], [98, 40], [190, 40], [262, 12]], 0.93);
-  const capS = `<path d="${CAP_TL_R}" transform="translate(0 4)" fill="url(#q-capsh)"/><g class="q-anim q-capgrow" style="--cd:420ms"><path d="${CAP_TL_R}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1"/><path d="M10 8C24 4.5 44 4.2 62 6" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.5" stroke-linecap="round"/></g>`;
-  const capS2 = `<path d="${CAP_TL_R}" transform="translate(0 4)" fill="url(#q-capsh)"/><g class="q-anim q-capgrow" style="--cd:520ms"><path d="${CAP_TL_R}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1"/><path d="M10 8C24 4.5 44 4.2 62 6" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.5" stroke-linecap="round"/></g>`;
+  const capS = `<path d="${CAP_CARD}" transform="translate(0 4)" fill="url(#q-capsh)" opacity=".85"/><g class="q-anim q-capgrow" style="--cd:420ms"><path d="${CAP_CARD}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1"/><circle cx="20" cy="13" r="3.2" fill="url(#q-cap)"/><circle cx="41" cy="13.4" r="3.6" fill="url(#q-cap)"/><circle cx="61" cy="13.2" r="3.3" fill="url(#q-cap)"/><circle cx="80" cy="12.2" r="3" fill="url(#q-cap)"/><circle cx="94" cy="10.4" r="2.3" fill="url(#q-cap)"/><path d="M8 8.6C14 5.4 22 4.2 31 5.2C37 3 46 2.8 52 4.6" fill="none" stroke="${T.capHi}" stroke-width="1.5" stroke-linecap="round" opacity=".88"/><path d="M29 16.4l2 5 2.2-5.2M66 16l1.9 4.4 2.1-4.8" fill="${CAP_DRIP}" opacity=".85"/></g>`;
+  const capS2 = `<path d="${CAP_CARD}" transform="translate(0 4)" fill="url(#q-capsh)" opacity=".85"/><g class="q-anim q-capgrow" style="--cd:520ms"><path d="${CAP_CARD}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1"/><circle cx="20" cy="13" r="3.2" fill="url(#q-cap)"/><circle cx="41" cy="13.4" r="3.6" fill="url(#q-cap)"/><circle cx="61" cy="13.2" r="3.3" fill="url(#q-cap)"/><circle cx="80" cy="12.2" r="3" fill="url(#q-cap)"/><circle cx="94" cy="10.4" r="2.3" fill="url(#q-cap)"/><path d="M8 8.6C14 5.4 22 4.2 31 5.2C37 3 46 2.8 52 4.6" fill="none" stroke="${T.capHi}" stroke-width="1.5" stroke-linecap="round" opacity=".88"/><path d="M29 16.4l2 5 2.2-5.2M66 16l1.9 4.4 2.1-4.8" fill="${CAP_DRIP}" opacity=".85"/></g>`;
+  const capC = `<path d="${CAP_CENTER}" transform="translate(0 4)" fill="url(#q-capsh)" opacity=".7"/><g class="q-anim q-capgrow" style="--cd:600ms"><path d="${CAP_CENTER}" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width=".9"/><circle cx="116" cy="9.6" r="2.8" fill="url(#q-cap)"/><circle cx="144" cy="10.8" r="3.4" fill="url(#q-cap)"/><circle cx="172" cy="9.4" r="2.7" fill="url(#q-cap)"/><path d="M112 6.4C122 3.4 136 2.8 148 4.2C158 3 168 3.4 176 5.4" fill="none" stroke="${T.capHi}" stroke-width="1.4" stroke-linecap="round" opacity=".85"/></g>`;
   const flk = [[270, 60, 7.5, 0.82, 0], [22, 88, 6.2, 0.72, 1], [266, 164, 6.8, 0.75, 0], [28, 172, 5.2, 0.65, 1]];
-  const twR = [[60, 44, 3.2, 0.85, 0], [224, 48, 3.6, 0.88, 0], [82, 160, 2.8, 0.7, 1], [216, 168, 3.2, 0.8, 1], [22, 132, 2.4, 0.6, 0], [268, 118, 2.8, 0.68, 1], [244, 38, 2.4, 0.6, 1]];
-  const dust = [[30, 60, 1.2, 0.35], [258, 84, 1.4, 0.35], [282, 46, 1.2, 0.3], [14, 148, 1, 0.3], [272, 188, 1.5, 0.4], [44, 170, 1.1, 0.3], [260, 224, 1.2, 0.35], [74, 64, 1, 0.28]];
+  const twR = [[60, 44, 3.2, 0.85, 0], [224, 48, 3.6, 0.88, 0], [82, 160, 2.8, 0.7, 1], [216, 168, 3.2, 0.8, 1], [22, 132, 2.4, 0.6, 0], [268, 118, 2.8, 0.68, 1], [244, 38, 2.4, 0.6, 1], [144, 32, 2.6, 0.72, 1], [106, 44, 2, 0.6, 0]];
+  const dust = [[30, 60, 1.2, 0.35], [258, 84, 1.4, 0.35], [282, 46, 1.2, 0.3], [14, 148, 1, 0.3], [272, 188, 1.5, 0.4], [44, 170, 1.1, 0.3], [260, 224, 1.2, 0.35], [74, 64, 1, 0.28], [100, 28, 1.1, 0.3], [186, 28, 1.2, 0.3], [128, 52, 1, 0.28], [248, 62, 1.1, 0.3]];
   const sheen = `<path d="M0 104L126 0H180L0 142Z" fill="url(#q-sheenA)"/><path d="M0 168L214 0H228L0 185Z" fill="url(#q-sheenB)"/><path d="M180 240L288 176V240Z" fill="url(#q-iceRefl)"/>`;
   const rim = `<rect x=".55" y=".55" width="286.9" height="238.9" rx="27.5" fill="none" stroke="url(#q-rim)" stroke-width="1.1"/><path d="M104 3.4H184" fill="none" stroke="url(#q-arcL)" stroke-width="1.4" stroke-linecap="round"/><path d="M56 236.6H232" fill="none" stroke="url(#q-bot)" stroke-width="1.3" stroke-linecap="round"/>`;
-  let out = `<g transform="translate(528 54)"><g class="q-anim q-pop" style="--d:150ms"><rect y="6" width="288" height="240" rx="28" fill="${T.plqShadow}" opacity=".5"/><rect width="288" height="240" rx="28" fill="url(#q-pfill)"/><g clip-path="url(#q-plqclip)">${sheen}${fireplace(T)}</g>${rim}</g>`;
+  // v4.1: the glass card was scaled down ~0.94 and re-anchored (user's Figma edit)
+  // to open up margins on the right and bottom edges; content scales with it.
+  let out = `<g transform="translate(526 49) scale(0.9425)"><g class="q-anim q-pop" style="--d:150ms"><rect y="6" width="288" height="240" rx="28" fill="${T.plqShadow}" opacity=".5"/><rect width="288" height="240" rx="28" fill="url(#q-pfill)"/><g clip-path="url(#q-plqclip)">${sheen}${fireplace(T)}</g>${rim}</g>`;
   out += `<g class="q-anim q-pop" style="--d:200ms">${wire}${bulbs}</g>`;
   out += ornament(T, 44, 106, 12, aG, 'ornG') + ornament(T, 244, 105, 10, aI, 'ornI');
-  out += `<g>${capS}</g><g transform="translate(288 0) scale(-1 1)">${capS2}</g>`;
+  // snow caps sit on the card's top edge and overhang it upwards (user's Figma edit)
+  out += `<g transform="translate(0 -10.6)">${capS}${capC}</g><g transform="translate(288 0) scale(-1 1) translate(0 -10.6)">${capS2}</g>`;
   let fl = '';
   flk.forEach(([x, y, r, op, alt], i) => {
     const sc = f(r / 5.2, 2);
