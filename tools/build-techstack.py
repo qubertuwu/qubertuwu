@@ -606,6 +606,7 @@ def main():
         }
         print(theme, stats, fn)
     readme = (
+        '<br>\n'
         '<div align="center">\n'
         '<picture><source media="(prefers-color-scheme: light)" srcset="assets/techstack-light-%s.svg">'
         '<img src="assets/techstack-dark-%s.svg" width="100%%" align="top" alt="%s"></picture>\n'
