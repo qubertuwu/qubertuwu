@@ -26,7 +26,7 @@ NS = 'http://www.w3.org/2000/svg'
 N = '{' + NS + '}'
 ET.register_namespace('', NS)
 
-VER = 'v2'
+VER = 'v3'
 ALT = ('Tech stack: C#, C++, Python, Rust, Java; Electron, Lua, CSS, Bash; Linux, CachyOS, NixOS; '
        'Gemini 4 Neon, Carbon, Helium; Git, GitHub Actions, Figma, Blender. '
        'Animated winter banner with falling snow, glowing ornaments and a shining tree star.')
@@ -305,9 +305,11 @@ def build(theme):
         ]))
 
     # ------------------------------------------------------------- root
+    # 10px transparent strip above the frame gives the README the same
+    # breathing gap as the built-in transparent margins of the first banners.
     root = ET.Element(N + 'svg', {
-        'width': '840', 'height': '440',
-        'viewBox': '%d 40 840 440' % ox,
+        'width': '840', 'height': '450',
+        'viewBox': '%d 30 840 450' % ox,
         'fill': 'none', 'role': 'img', 'aria-labelledby': 'q-title q-desc',
     })
     root.append(q('title', {'id': 'q-title'}, text=TITLE))
@@ -606,7 +608,6 @@ def main():
         }
         print(theme, stats, fn)
     readme = (
-        '<br>\n'
         '<div align="center">\n'
         '<picture><source media="(prefers-color-scheme: light)" srcset="assets/techstack-light-%s.svg">'
         '<img src="assets/techstack-dark-%s.svg" width="100%%" align="top" alt="%s"></picture>\n'
