@@ -26,7 +26,7 @@ NS = 'http://www.w3.org/2000/svg'
 N = '{' + NS + '}'
 ET.register_namespace('', NS)
 
-VER = 'v1'
+VER = 'v2'
 ALT = ('Tech stack: C#, C++, Python, Rust, Java; Electron, Lua, CSS, Bash; Linux, CachyOS, NixOS; '
        'Gemini 4 Neon, Carbon, Helium; Git, GitHub Actions, Figma, Blender. '
        'Animated winter banner with falling snow, glowing ornaments and a shining tree star.')
@@ -102,14 +102,32 @@ def rr_path(x, y, w, h, r):
     ))
 
 
-def chip_rings_path(ox):
-    parts = []
-    for (x, y, w, h) in CHIP_RECTS:
-        X = x + ox
-        parts.append(rr_path(X, y, w, h, h / 2))
-        inset = 2.2
-        parts.append(rr_path(X + inset, y + inset, w - 2 * inset, h - 2 * inset, max(1.0, h / 2 - inset)))
-    return ''.join(parts)
+GLINT_ROWS = [
+    ([0, 1, 2, 3, 4], '0s'),
+    ([5, 6, 7, 8], '-1.15s'),
+    ([9], '-2.3s'),
+    ([10, 11], '-3.45s'),
+    ([12, 13, 14], '-4.6s'),
+    ([15, 16, 17, 18], '-5.75s'),
+]
+
+
+def glint_row_geometry(ox, idxs):
+    """Return clip path, slanted gleam path and travel distance for a chip row."""
+    rects = [CHIP_RECTS[k] for k in idxs]
+    xs = [x + ox for x, y, w, h in rects]
+    ys = [y for x, y, w, h in rects]
+    x0 = min(xs)
+    x1 = max(x + w for (x, y, w, h), x in zip(rects, xs))
+    y0 = min(ys) - 2
+    y1 = max(y + h for x, y, w, h in rects) + 2
+    clip_d = ''.join(rr_path(x + ox, y, w, h, h / 2) for x, y, w, h in rects)
+    bx = x0 - 34
+    # wider slanted parallelogram: a 34px gradient span gives a soft diagonal sheen
+    band = 'M%s %sH%sL%s %sH%sZ' % (
+        fnum(bx, 1), fnum(y0, 1), fnum(bx + 18, 1),
+        fnum(bx + 2, 1), fnum(y1, 1), fnum(bx - 16, 1))
+    return clip_d, band, int(math.ceil(x1 - x0 + 52))
 
 
 def flake_path():
@@ -155,29 +173,32 @@ CSS = (
     '.q-snow-a{animation:q-snow-a 11s linear infinite}'
     '.q-snow-b{animation:q-snow-b 16s linear infinite}'
     '.q-snow-c{animation:q-snow-c 24s linear infinite}'
+    '.q-snow-d{animation:q-snow-d 32s linear infinite}'
     '.q-fall{animation:q-fall var(--fd,12s) linear var(--dl,0s) infinite}'
     '.q-pop{animation:q-pop .62s cubic-bezier(.22,.8,.24,1) var(--d,0ms) both}'
     '.q-tin{animation:q-tin .5s ease-out var(--d,0ms) both}'
     '.q-medin{animation:q-medin .55s cubic-bezier(.22,.8,.24,1) 80ms both;transform-box:fill-box;transform-origin:50% 100%}'
     '.q-chip{animation:q-pop .62s cubic-bezier(.22,.8,.24,1) var(--d,0ms) both,q-chipfloat var(--ff,5.4s) ease-in-out calc(var(--d,0ms) + .9s) infinite alternate;transform-box:fill-box;transform-origin:50% 50%}'
+    '.q-glint{opacity:0;animation:q-glint 7.4s linear var(--gs,0s) infinite;animation-delay:var(--gd,0s)}'
+    '.q-bauble{animation:q-sway var(--td,4.6s) ease-in-out var(--dl,0s) infinite alternate,q-glow var(--gd,3.8s) ease-in-out var(--gl,0s) infinite alternate;transform-box:fill-box;transform-origin:50% 0%}'
     '.q-tw{animation:q-tw var(--td,2.8s) ease-in-out var(--dl,0s) infinite alternate}'
     '.q-twinkle{animation:q-twinkle var(--td,4.8s) ease-in-out var(--dl,0s) infinite alternate}'
     '.q-blink{animation:q-blink var(--td,2.9s) ease-in-out var(--dl,0s) infinite}'
     '.q-fairy{animation:q-fairy var(--td,3.4s) ease-in-out var(--dl,0s) infinite}'
     '.q-glow{animation:q-glow var(--td,3.8s) ease-in-out var(--dl,0s) infinite alternate}'
     '.q-halo{animation:q-halo var(--td,2.9s) ease-in-out var(--dl,0s) infinite alternate}'
-    '.q-sway{animation:q-sway var(--td,4.6s) ease-in-out var(--dl,0s) infinite alternate;transform-box:fill-box;transform-origin:50% 0%}'
     '.q-star{animation:q-star var(--td,2.6s) ease-in-out var(--dl,-.5s) infinite alternate;transform-box:fill-box;transform-origin:50% 50%}'
-    '.q-sheen{animation:q-sheen 7.2s linear infinite}'
     '@keyframes q-bgin{from{opacity:0}to{opacity:1}}'
     '@keyframes q-scenein{from{opacity:0}to{opacity:1}}'
     '@keyframes q-freeze{0%,100%{opacity:.4}30%,62%{opacity:1}}'
-    '@keyframes q-snow-a{0%{transform:translate(0,0)}50%{transform:translate(-4px,-220px)}100%{transform:translate(0,-440px)}}'
-    '@keyframes q-snow-b{0%{transform:translate(0,0)}50%{transform:translate(5px,-220px)}100%{transform:translate(0,-440px)}}'
-    '@keyframes q-snow-c{0%{transform:translate(0,0)}50%{transform:translate(-3px,-220px)}100%{transform:translate(0,-440px)}}'
+    '@keyframes q-snow-a{0%{transform:translate(0,-440px)}50%{transform:translate(-4px,-220px)}100%{transform:translate(0,0)}}'
+    '@keyframes q-snow-b{0%{transform:translate(0,-440px)}50%{transform:translate(5px,-220px)}100%{transform:translate(0,0)}}'
+    '@keyframes q-snow-c{0%{transform:translate(0,-440px)}50%{transform:translate(-3px,-220px)}100%{transform:translate(0,0)}}'
+    '@keyframes q-snow-d{0%{transform:translate(0,-440px)}50%{transform:translate(-6px,-220px)}100%{transform:translate(0,0)}}'
     '@keyframes q-fall{0%{opacity:0;transform:translate(-8px,0)}8%{opacity:.85}50%{opacity:.7;transform:translate(8px,236px)}92%{opacity:.7}100%{opacity:0;transform:translate(-5px,470px)}}'
     '@keyframes q-pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}'
     '@keyframes q-chipfloat{from{transform:translateY(0)}to{transform:translateY(-1.4px)}}'
+    '@keyframes q-glint{0%{opacity:0;transform:translateX(0)}4%{opacity:.42}18%{opacity:.42;transform:translateX(var(--gw,300px))}24%,100%{opacity:0;transform:translateX(var(--gw,300px))}}'
     '@keyframes q-medin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}'
     '@keyframes q-tin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}'
     '@keyframes q-tw{from{opacity:.32}to{opacity:1}}'
@@ -188,7 +209,6 @@ CSS = (
     '@keyframes q-halo{from{opacity:.45}to{opacity:1}}'
     '@keyframes q-sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}'
     '@keyframes q-star{from{opacity:.72;transform:scale(.94)}to{opacity:1;transform:scale(1.07)}}'
-    '@keyframes q-sheen{0%,50%{transform:translateX(0);opacity:0}53%{opacity:.72}86%{transform:translateX(480px);opacity:.6}100%{transform:translateX(580px);opacity:0}}'
     '@media (prefers-reduced-motion:reduce){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}'
 )
 
@@ -223,6 +243,23 @@ def build(theme):
     fg = [g for g in frost if g.tag == N + 'g' and g.get('clip-path')][0]
     fg_children = list(fg)
 
+    # Detailed elements (text glyphs, chip pills/icons, ornaments, frost) keep
+    # 2-decimal coordinates so small contours stay smooth; large backdrop art
+    # is rounded to integers.  The temporary attribute survives deep copies.
+    def protect(el):
+        for x in el.iter():
+            x.set('data-keep', '2')
+    for t in T:
+        protect(t)
+    for idx in (list(range(283, 313)) + list(range(348, 446)) + list(range(607, 727)) +
+                list(range(730, 1009)) + list(range(1262, 1333)) + list(range(1334, 1373))):
+        protect(K[idx])
+    keep_frost = []
+    for c in fg_children:
+        cc = copy.deepcopy(c)
+        protect(cc)
+        keep_frost.append(cc)
+
     def anim(cls, children, style=None, **attrs):
         a = {'class': 'q-anim ' + cls}
         if style:
@@ -254,18 +291,18 @@ def build(theme):
                         'stroke-width': '.95', 'stroke-linecap': 'round'}, [
         q('path', {'d': flake_path()})
     ]))
-    # chip rim clip (evenodd ring for all 19 chips, frame coords)
-    defs.append(q('clipPath', {'id': 'q-chiprims', 'clipPathUnits': 'userSpaceOnUse'}, [
-        q('path', {'d': chip_rings_path(ox), 'clip-rule': 'evenodd'})
+    # diagonal glint gradient + one pill-union clip path per chip row
+    glint_col = '#fff' if dark else '#62C6EE'
+    defs.append(q('linearGradient', {'id': 'q-glint-g', 'x1': '0', 'y1': '0', 'x2': '1', 'y2': '0'}, [
+        q('stop', {'offset': '0', 'stop-color': glint_col, 'stop-opacity': '0'}),
+        q('stop', {'offset': '.5', 'stop-color': glint_col, 'stop-opacity': '1'}),
+        q('stop', {'offset': '1', 'stop-color': glint_col, 'stop-opacity': '0'}),
     ]))
-    # sheen gradient
-    defs.append(q('linearGradient', {'id': 'q-sheengrad', 'x1': '0', 'y1': '0', 'x2': '1', 'y2': '0'}, [
-        q('stop', {'offset': '0', 'stop-color': '#fff', 'stop-opacity': '0'}),
-        q('stop', {'offset': '.35', 'stop-color': '#fff', 'stop-opacity': '.35'}),
-        q('stop', {'offset': '.55', 'stop-color': '#fff', 'stop-opacity': '.8'}),
-        q('stop', {'offset': '.75', 'stop-color': '#fff', 'stop-opacity': '.35'}),
-        q('stop', {'offset': '1', 'stop-color': '#fff', 'stop-opacity': '0'}),
-    ]))
+    for r, (idxs, _gd) in enumerate(GLINT_ROWS):
+        clip_d, _band, _gw = glint_row_geometry(ox, idxs)
+        defs.append(q('clipPath', {'id': 'q-glintclip-%d' % r, 'clipPathUnits': 'userSpaceOnUse'}, [
+            q('path', {'d': clip_d, 'data-keep': '2'})
+        ]))
 
     # ------------------------------------------------------------- root
     root = ET.Element(N + 'svg', {
@@ -286,8 +323,16 @@ def build(theme):
     # 2) scene layer
     scene_children = []
 
-    # 2a) scene static 4..167
-    for i in range(4, 168):
+    # 2a) sky: moon halo glow, twinkling star fields; rest static up to the garland
+    for i in range(4, 10):
+        scene_children.append(K[i])
+    K[10].set('class', 'q-anim q-glow')
+    K[10].set('style', '--td:4.2s;--dl:-.9s')
+    for i in range(11, 15):
+        scene_children.append(K[i])
+    scene_children.append(anim('q-twinkle', [K[i] for i in range(15, 23)], '--td:4.2s;--dl:-.4s'))
+    scene_children.append(anim('q-twinkle', [K[i] for i in range(23, 31)], '--td:5.1s;--dl:-1.7s'))
+    for i in range(31, 168):
         scene_children.append(K[i])
 
     # 2b) garland bulbs grouped by every third bulb (three blink groups)
@@ -301,18 +346,15 @@ def build(theme):
         td = ['3.1s', '2.7s', '3.5s'][phase]
         scene_children.append(anim('q-blink', bulb_children, '--dl:%s;--td:%s' % (dl, td)))
 
-    # 2c) hanging baubles 243..282: sway wrapper + orb glow
+    # 2c) hanging baubles 243..282: one wrapper combining sway + glow pulse
     for k in range(8):
         s = 243 + 5 * k
-        orb = K[s + 3]
-        orb_dl = '-' + fnum(0.2 + k * 0.43, 2) + 's'
-        orb_td = fnum(3.0 + (k % 4) * 0.35, 2) + 's'
-        orb.set('class', 'q-anim q-glow')
-        orb.set('style', '--dl:%s;--td:%s' % (orb_dl, orb_td))
-        bob = K[s + 1:s + 5]
         sw_td = fnum(4.2 + (k % 4) * 0.38, 2) + 's'
         sw_dl = '-' + fnum(0.3 + k * 0.57, 2) + 's'
-        scene_children.append(anim('q-sway', [K[s]] + bob, '--td:%s;--dl:%s' % (sw_td, sw_dl)))
+        gl_td = fnum(3.0 + (k % 4) * 0.35, 2) + 's'
+        gl_dl = '-' + fnum(0.2 + k * 0.43, 2) + 's'
+        scene_children.append(anim('q-bauble', [K[j] for j in range(s, s + 5)],
+                                   '--td:%s;--dl:%s;--gd:%s;--gl:%s' % (sw_td, sw_dl, gl_td, gl_dl)))
 
     # 2d) candy canes & pendants
     for i in range(283, 289):
@@ -320,7 +362,9 @@ def build(theme):
     scene_children.append(anim('q-tw', [K[i] for i in range(289, 291)], '--td:3.3s;--dl:-.8s'))
     scene_children.append(anim('q-tw', [K[i] for i in range(291, 293)], '--td:2.9s;--dl:-1.6s'))
     scene_children.append(anim('q-tw', [K[i] for i in range(293, 295)], '--td:3.7s;--dl:-2.1s'))
-    scene_children.append(anim('q-pop', [K[i] for i in range(295, 312)], '--d:120ms'))
+    scene_children.append(anim('q-pop', [
+        anim('q-twinkle', [K[i] for i in range(295, 307)], '--td:2.4s;--dl:-.2s')
+    ] + [K[i] for i in range(307, 312)], '--d:120ms'))
     scene_children.append(anim('q-tw', [K[312]], '--td:3.0s;--dl:-.5s'))
     for i in range(313, 348):
         scene_children.append(K[i])
@@ -354,24 +398,30 @@ def build(theme):
     # star sparkles
     tree_children.append(anim('q-twinkle', [K[i] for i in range(998, 1003)], '--td:3.8s;--dl:-1.1s'))
     # snowflake ornaments
-    tree_children.append(anim('q-tw', [K[i] for i in range(1003, 1006)], '--td:4.2s;--dl:-.8s'))
-    tree_children.append(anim('q-tw', [K[i] for i in range(1006, 1009)], '--td:4.6s;--dl:-2.4s'))
+    for (a, b), st in [((1003, 1005), '--td:4.2s;--dl:-.8s'),
+                       ((1005, 1007), '--td:4.6s;--dl:-2.4s'),
+                       ((1007, 1009), '--td:5.0s;--dl:-1.5s')]:
+        tree_children.append(anim('q-tw', [K[i] for i in range(a, b)], st))
     scene_children.append(anim('q-medin', tree_children))
 
-    # 2f) rest of scene static, window halos get classes
+    # 2f) rest of scene; window halos glow, icicle rows shimmer in two halves
     halo_dl = {'1045': '-.4s', '1062': '-1.5s', '1079': '-2.3s'}
-    for i in range(1009, 1373):
+    i = 1009
+    while i < 1373:
+        if i == 1262:
+            scene_children.append(anim('q-glow', [K[j] for j in range(1262, 1298)], '--td:4.8s;--dl:-1.1s'))
+            scene_children.append(anim('q-glow', [K[j] for j in range(1298, 1332)], '--td:5.6s;--dl:-2.9s'))
+            i = 1332
+            continue
         el = K[i]
         if str(i) in halo_dl:
             el.set('class', 'q-anim q-halo')
             el.set('style', '--dl:%s;--td:2.9s' % halo_dl[str(i)])
         scene_children.append(el)
+        i += 1
 
     # 2g) approved v7 frost overlay appended inside the scene (under text/chips)
-    freeze_children = []
-    for c in fg_children:
-        cc = copy.deepcopy(c)
-        freeze_children.append(cc)
+    freeze_children = keep_frost
     scene_children.append(q('g', {'transform': 'translate(%d 40)' % ox}, [
         anim('q-freeze', freeze_children)
     ]))
@@ -386,7 +436,8 @@ def build(theme):
     for layer, (seed, n, rmin, rmax, op0, op1, cls, dur) in enumerate([
             (4101 if dark else 4201, 26, 0.7, 1.4, 0.3, 0.68, 'q-snow-a', '11s'),
             (4102 if dark else 4202, 18, 1.1, 2.0, 0.26, 0.58, 'q-snow-b', '16s'),
-            (4103 if dark else 4203, 10, 1.7, 2.8, 0.2, 0.46, 'q-snow-c', '24s')]):
+            (4103 if dark else 4203, 10, 1.7, 2.8, 0.2, 0.46, 'q-snow-c', '24s'),
+            (4104 if dark else 4204, 7, 2.2, 3.4, 0.14, 0.30, 'q-snow-d', '32s')]):
         rnd = mulberry(seed)
         dots = []
         for i in range(n):
@@ -398,7 +449,7 @@ def build(theme):
                                      'fill': snow_fill, 'opacity': fnum(op, 2)}))
             dots.append(q('circle', {'cx': fnum(x, 1), 'cy': fnum(y + 440, 1), 'r': fnum(r, 2),
                                      'fill': snow_fill, 'opacity': fnum(op, 2)}))
-        dl = ['0s', '-6s', '-13s'][layer]
+        dl = ['0s', '-6s', '-13s', '-22s'][layer]
         snow_dots.append(anim(cls, dots, '--dl:%s' % dl))
     # falling crystals
     flake_specs = [
@@ -408,6 +459,10 @@ def build(theme):
         (ox + 650, 0.9, '17s', '-9.2s', 3),
         (ox + 720, 1.25, '15s', '-5.0s', 4),
         (ox + 824, 1.05, '13s', '-8.1s', 5),
+        (ox + 96, 0.95, '12.5s', '-7.3s', 3),
+        (ox + 340, 1.1, '16s', '-10.4s', 2),
+        (ox + 436, 0.85, '13.5s', '-2.1s', 5),
+        (ox + 790, 1.3, '18s', '-12.6s', 0),
     ]
     for (fx, sc, fd, dl, ci) in flake_specs:
         use = q('use', {'href': '#q-flk', 'transform': 'scale(%s)' % fnum(sc, 2),
@@ -429,15 +484,13 @@ def build(theme):
         chips_group.append(anim('q-chip', items, '--d:%dms;--ff:%s' % (delay, ff)))
     frame.append(chips_group)
 
-    # 4b) rim sheen clipped to the chip rings only (never crosses label interiors)
-    sheen = q('g', {'clip-path': 'url(#q-chiprims)'}, [
-        anim('q-sheen', [
-            q('g', {'transform': 'skewX(-16)'}, [
-                q('rect', {'x': '60', 'y': '110', 'width': '80', 'height': '330', 'fill': 'url(#q-sheengrad)'})
-            ])
-        ])
-    ])
-    frame.append(sheen)
+    # 4b) diagonal glint sweeps: one slanted gleam per chip row, staggered, clipped to pills
+    for r, (idxs, gd) in enumerate(GLINT_ROWS):
+        clip_d, band, gw = glint_row_geometry(ox, idxs)
+        frame.append(q('g', {'clip-path': 'url(#q-glintclip-%d)' % r}, [
+            anim('q-glint', [q('path', {'d': band, 'fill': 'url(#q-glint-g)'})],
+                 '--gw:%dpx;--gd:%s' % (gw, gd))
+        ]))
 
     # 5) header text (outlined): title + labels with staggered rise
     frame.append(anim('q-tin', [T[0]], '--d:240ms'))
@@ -498,22 +551,23 @@ def build(theme):
                 defs.remove(d)
                 changed = True
 
-    # round all path data numbers to ROUND_DIGITS (keeps XML small)
+    # round path data: integers for backdrop art, 2 decimals for protected detail
     num_re = re.compile(r'-?(?:\d+\.\d+|\d+|\.\d+)')
-    def rnum(m):
-        v = round(float(m.group(0)), ROUND_DIGITS)
-        if v == 0:
-            return '0'
-        if v == int(v):
-            return str(int(v))
-        return ('%.*f' % (ROUND_DIGITS, v)).rstrip('0').rstrip('.')
+    def round_str(d, digits):
+        def rnum(m):
+            v = round(float(m.group(0)), digits)
+            if v == 0:
+                return '0'
+            if v == int(v):
+                return str(int(v))
+            return ('%.*f' % (digits, v)).rstrip('0').rstrip('.')
+        return num_re.sub(rnum, d)
 
-    for el in defs.iter():
+    for el in root.iter():
         if el.tag == N + 'path' and 'd' in el.attrib:
-            el.set('d', num_re.sub(rnum, el.get('d')))
-    for el in frame.iter():
-        if el.tag == N + 'path' and 'd' in el.attrib:
-            el.set('d', num_re.sub(rnum, el.get('d')))
+            el.set('d', round_str(el.get('d'), int(el.attrib.get('data-keep', ROUND_DIGITS))))
+    for el in root.iter():
+        el.attrib.pop('data-keep', None)
 
     # serialize, inject CDATA style
     xml = ET.tostring(root, encoding='unicode', short_empty_elements=True)
