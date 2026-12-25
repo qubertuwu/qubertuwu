@@ -122,7 +122,7 @@ const STRIP_H = H - SPLIT;
 
 // left column (optical left edge x = X)
 const X = 52;
-const NAME_SIZE = 100;
+const NAME_SIZE = 84;
 const ROLE_SIZE = 22;
 const ROLE_TRACK = 3.6;
 const TYPED_SIZE = 34;
@@ -173,9 +173,9 @@ const textW = (key, size, tracking = 0) => {
   const s = shape(key);
   return s.width * size + (s.text.length - 1) * tracking;
 };
-const NAME_X = X - lsb('name', NAME_SIZE);
-const NAME_W = textW('name', NAME_SIZE);
 const PLATE = { x: 38, y: 62, w: 298, h: 102, rx: 30 };
+const NAME_W = textW('name', NAME_SIZE);
+const NAME_X = PLATE.x + (PLATE.w - NAME_W) / 2;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const fnum = (n, p = 3) => {
   const s = Number(n).toFixed(p).replace(/0+$/, '').replace(/\.$/, '');
@@ -1440,10 +1440,10 @@ function garlandMarkup(T) {
 
 // ---- Santa hat perched askew on the Q, striped scarf wrapped around the t ----
 function hatMarkup(T) {
-  return santaHat(T, 58, 38, 71, 62);
+  return `<g transform="translate(64 46) scale(.82)">${santaHat(T, 0, 0, 71, 62)}</g>`;
 }
 function scarfMarkup(T) {
-  return letterScarf(T, 286, 118, 26, 11, { tailDir: 'right' });
+  return letterScarf(T, 266, 122, 28, 12, { tailDir: 'right' });
 }
 
 // ---- liquid-glass nickname plate ----
@@ -1750,7 +1750,7 @@ ${FRAME_BORDER}
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
 const README_VER = '-v97';
-const CARD_VER = '-v98';   // cache-bust: hero-card менялся без смены имени
+const CARD_VER = '-v99';   // cache-bust: hero-card менялся без смены имени
 function readmeImg(name, widthAttr, alt, ver = README_VER) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${ver}.svg"><img src="assets/${name}-dark${ver}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }

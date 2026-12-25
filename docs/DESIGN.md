@@ -641,3 +641,14 @@ Feedback pass for the Projects slot: match the neighbouring winter/village banne
 - **Motion (CSS only, 240 animated nodes/theme):** `p-bg` 1, `p-card` 2, `p-chip` 7, `p-fairy` 34, `p-fall` 32, `p-freeze` 1, `p-glow` 7, `p-pop` 3, `p-shim` 21, `p-snow-a/b/c/d` 4, `p-star` 4, `p-steam` 6, `p-sway` 2, `p-twinkle` 116. The `prefers-reduced-motion` rule stops all of them and hides the glint.
 - **OpenPencil sync:** static-importable copies (style/animation wrappers removed, glint sweep dropped) imported as editable vector frames `Projects — dark (v4)` id `2122380712:943` at (0,1150) and `Projects — light (v4)` id `2122380712:2582` at (920,1150) on page `README — banners` (`1483548565:4`) of `qubert-banners.fig` (tab-cc0974-2); exported PNGs at 840×450 match the resvg renders. Frame default fill is white, so the 10 px transparent top strip reads white inside the OpenPencil frame only; README assets keep it transparent.
 - **Checks:** both files parse as XML; `resvg` renders without warnings except the expected `@media` skip; alpha trim `840x440+0+10`; text widths from the shaper fit every card/pill/chip (max description 335.8 px inside 340 px card text box, longest chip 81.5 px).
+
+---
+
+## Appendix — Hero banner fix (2026-12-25)
+
+First-banner legibility fix (`Qbert` appeared clipped/garbled and the scarf sat on top of the final `t`).
+
+- **Cause:** `NAME_SIZE = 100` produced a 272 px word inside the 298 px liquid-glass plate (38..336) with only 12 px side margin; `letterScarf(T, 286, 118, 26, 11)` overlapped the stem of `t`.
+- **Fix in `tools/build-hero.mjs`:** `NAME_SIZE = 84`, `NAME_W ≈ 228.48`, `NAME_X = PLATE.x + (PLATE.w − NAME_W) / 2 ≈ 72.76` (ink 74.3..301.2, ~33 px plate padding, baseline 148 unchanged); Santa hat wrapped in `translate(64 46) scale(.82)`; scarf moved/resized to `letterScarf(T, 266, 122, 28, 12, { tailDir: 'right' })`.
+- **Cache-bust & assets:** `CARD_VER = '-v99'` (`hero-card-dark-v99.svg` 132 308 B, `hero-card-light-v99.svg` 132 086 B); strip tiles remain `-v97`; full hero regenerated (`hero-dark.svg` 145 415 B, `hero-light.svg` 145 209 B). `README.md` and `data/readme-banner.html` reference the v99 cards.
+- **Verified:** dark and light themes rendered in Chromium at 840×336 and via live GitHub layout — name fits with breathing room, scarf no longer hides `t`, hat proportionate, role/tagline/NixOS lines and avatar untouched.
