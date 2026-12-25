@@ -8,5 +8,8 @@
 <picture><source media="(prefers-color-scheme: light)" srcset="assets/about-light-v5.svg"><img src="assets/about-dark-v5.svg" width="100%" align="top" alt="About me: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control."></picture>
 </div>
 <div align="center">
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/projects-light-v4.svg"><img src="assets/projects-dark-v4.svg" width="100%" align="top" alt="Projects: qubertuwu/whitelist — HTML · ★ 9 — Проверенные VPN-конфиги vless/vmess/trojan/ss с TCP-проверкой и автообновлением каждый час. qubertuwu/shlyuz — Python · ★ 0 — Native desktop VPN & tunnel client for OpenCode — Cloudflare WARP & VLESS/Reality. Animated winter banner with snow, frost, tinsel and a snowy village."></picture>
+</div>
+<div align="center">
 <picture><source media="(prefers-color-scheme: light)" srcset="assets/techstack-light-v3.svg"><img src="assets/techstack-dark-v3.svg" width="100%" align="top" alt="Tech stack: C#, C++, Python, Rust, Java; Electron, Lua, CSS, Bash; Linux, CachyOS, NixOS; Gemini 4 Neon, Carbon, Helium; Git, GitHub Actions, Figma, Blender. Animated winter banner with falling snow, glowing ornaments and a shining tree star."></picture>
 </div>
