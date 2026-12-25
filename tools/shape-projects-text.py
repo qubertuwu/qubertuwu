@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Shape Projects banner copy into SVG path outlines.
 
-Reads TTF variable fonts (Unbounded, Golos Text, JetBrains Mono) from FONT_DIR
+Reads TTF variable fonts (Golos Text SemiBold 600, JetBrains Mono) from FONT_DIR
 (default /tmp/opencode/fonts, override with env FONT_DIR) and writes
 data/projects-text-shapes.json.  Needs fonttools + uharfbuzz (venv at
 /tmp/opencode/fontenv).  The build script tools/build-projects.py only reads
@@ -21,17 +21,17 @@ FONT_DIR = os.environ.get("FONT_DIR", "/tmp/opencode/fonts")
 
 FONTS = {
     "unbounded": {"file": "Unbounded.ttf", "wght": 600},
-    "golos": {"file": "GolosText.ttf", "wght": 500},
+    "golos": {"file": "GolosText.ttf", "wght": 600},
     "mono": {"file": "JetBrainsMono.ttf", "wght": 600},
 }
 
 STYLES = {
-    "title": {"font": "unbounded", "size": 31, "tracking": 0, "wght": 600},
-    "repo": {"font": "unbounded", "size": 19.5, "tracking": 0, "wght": 600},
+    "title": {"font": "golos", "size": 31, "tracking": 0, "wght": 600},
+    "repo": {"font": "golos", "size": 20, "tracking": 0, "wght": 600},
     "owner": {"font": "mono", "size": 9, "tracking": 0.55, "wght": 600},
     "pill": {"font": "mono", "size": 10.5, "tracking": 0.9, "wght": 700},
     "count": {"font": "mono", "size": 11, "tracking": 0, "wght": 700},
-    "body": {"font": "golos", "size": 13.4, "tracking": 0, "wght": 500},
+    "body": {"font": "golos", "size": 13.2, "tracking": 0, "wght": 600},
     "chip": {"font": "mono", "size": 8.2, "tracking": 0.55, "wght": 600},
     "link": {"font": "mono", "size": 7.8, "tracking": 0.25, "wght": 500},
 }
