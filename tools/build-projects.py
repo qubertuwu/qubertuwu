@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the animated Projects README banner (dark + light, v11).
+"""Build the animated Projects README banner (dark + light, v12).
 
 Redesign in the About me v5 / Tech stack v3 language: 840x450 canvas with a
 10px transparent strip on top (iced glass window 840x440, r28), deep winter
@@ -24,13 +24,18 @@ bottom accent glow bar.
 v11 polish: side-edge fairy-light strings wrapping both card flanks, a soft
 snowbank drift across the card bottom, animated rim sparkles, and accent gold /
 violet halos glowing behind the cards.
+v12 micro details: gold beads along the garland cord, holly sprigs on the snow
+caps, crystal drop charms at the side cord ends, tiny scroll filigree in both
+bottom corners, micro snowflakes / ice dots / diamonds in the glass, a bead
+quartet and diamond on the bottom accent bar, and tiny twinkling stars in the
+gap between the two cards.
 All text is outline paths from data/projects-text-shapes.json (Golos Text
 SemiBold 600 for headings/repo names/body; JetBrains Mono for small meta,
 chips and links) shaped by tools/shape-projects-text.py.  Village defs
 (q-horizon, q-bg-decor, q-pine, q-gift, ...) are reused from the generated
 About v5 asset of the same theme so both banners stay pixel-consistent.
 
-Writes assets/projects-{dark,light}-v11.svg and data/readme-projects.html.
+Writes assets/projects-{dark,light}-v12.svg and data/readme-projects.html.
 CSS keyframes only; no fonts, scripts, SMIL or external resources.
 """
 import json
@@ -42,7 +47,7 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "assets")
-VER = "v11"
+VER = "v12"
 TEXT = json.load(open(os.path.join(ROOT, "data/projects-text-shapes.json"), encoding="utf-8"))
 ABOUT = {t: open(os.path.join(OUT, "about-%s-v5.svg" % t), encoding="utf-8").read()
          for t in ("dark", "light")}
@@ -51,15 +56,16 @@ TITLE = "Qubert — Projects"
 ALT = ("Projects: qubertuwu/exCode — Rust · ★ 0 — eXCode — desktop fork of OpenCode, rewritten in Rust + Rune "
        "with Liquid Glass, Material You (M3) and 34 built-in themes. qubertuwu/shlyuz — Python · ★ 0 — Native "
        "desktop VPN & tunnel client for OpenCode — Cloudflare WARP & VLESS/Reality. Animated festive winter "
-       "showcase with two square glass cards side by side wrapped in fairy lights, garlands, big snowflakes, "
-       "sparkles, rime, frost and a snowy village.")
+       "showcase with two square glass cards side by side wrapped in fairy lights, garlands, big and micro "
+       "snowflakes, holly sprigs, gold beads, corner filigree, sparkles, rime, frost and a snowy village.")
 DESC = ("Animated Projects banner in the About me winter style: two festive square frosted glass cards side by "
         "side — exCode (Rust, 0 stars) in gold and shlyuz (Python, 0 stars) in violet — each framed with "
         "fairy-light strings on top and both sides, twinkling bulbs, hanging star or snowflake charm, baubles, "
         "accent rim, dotted inner frame, big snowflakes, sparkle stars, snowbank drift, snow cap with icicles, "
         "rimed edges, frost ferns, ice crystals, frozen cracks and droplets; gold and violet halos glow behind "
         "the cards, a hanging garland above, falling snow over a snowy village of pines, lit cabins, snowmen and "
-        "gifts.")
+        "gifts; micro details include gold beads on the cords, holly sprigs, crystal drop charms, tiny filigree "
+        "flourishes, micro snowflakes and ice dots, and twinkling stars in the gap between the cards.")
 
 # ---------------------------------------------------------------------------
 # palettes (About v5 tokens, see tools/build-about.mjs palette())
@@ -496,11 +502,27 @@ def backdrop(p, rng):
     # tiny static starfield plus signs
     plus = []
     for x, y in ((30, 34), (60, 74), (128, 26), (240, 58), (312, 24), (404, 42), (498, 22), (604, 40),
-                 (694, 22), (772, 58), (812, 30), (14, 304), (826, 302), (14, 214), (828, 206)):
+                 (694, 22), (772, 58), (812, 30), (14, 304), (826, 302), (14, 214), (828, 206),
+                 (190, 50), (704, 52)):
         r = rng.uniform(1.5, 2.6)
         plus.append("M%s %sH%sM%s %sV%s" % (f(x - r), f(y), f(x + r), f(x), f(y - r), f(y + r)))
     s.append('<path d="%s" fill="none" stroke="%s" stroke-width=".8" stroke-linecap="round" opacity="%s"/>' % (
         "".join(plus), "rgba(242,251,255,.46)" if dark else "rgba(18,28,51,.30)", ".58" if dark else ".52"))
+    # tiny four-point stars twinkling in the gap between the two cards
+    gap_stars = ((420, 142, 2.3, "#FFE59A" if dark else "#B87400", True),
+                 (420, 232, 1.8, "#D9CCFF" if dark else "#6C4BE0", False),
+                 (420, 318, 2.4, "#FFE59A" if dark else "#B87400", True),
+                 (420, 188, 1.2, p["snowDot"] if dark else "#4F9ED8", False),
+                 (420, 278, 1.3, p["snowDot"] if dark else "#4F9ED8", False),
+                 (420, 358, 1.1, "#D9CCFF" if dark else "#6C4BE0", False))
+    for i, (sx_, sy_, sr_, scol, anim) in enumerate(gap_stars):
+        if anim:
+            s.append('<g class="j-star" style="--td:%ss;--dl:%ss"><path d="%s" transform="translate(%s %s)" fill="%s" opacity=".9"/></g>' % (
+                f(2.2 + i * 0.4, 2), f(-i * 0.7, 2), sparkle_d(sr_), f(sx_), f(sy_), scol))
+        elif sr_ > 1.4:
+            s.append('<path d="%s" transform="translate(%s %s)" fill="%s" opacity=".75"/>' % (sparkle_d(sr_), f(sx_), f(sy_), scol))
+        else:
+            s.append('<circle cx="%s" cy="%s" r="%s" fill="%s" opacity=".75"/>' % (f(sx_), f(sy_), f(sr_, 2), scol))
     for i in range(15):
         x = rng.uniform(16, 824)
         y = rng.uniform(16, 392)
@@ -718,6 +740,18 @@ def card(p, c, rng):
     for sx_, sy_, sr in ((x0 + 304, y0 + 152, 0.9), (x0 + 300, y0 + 178, 0.7), (x0 + 286, y0 + 208, 0.8),
                          (x0 + 60, y0 + 118, 0.8), (x0 + 52, y0 + 214, 0.7), (x0 + 290, y0 + 110, 0.7)):
         s.append('<circle cx="%s" cy="%s" r="%s" fill="%s" opacity=".7"/>' % (f(sx_), f(sy_), f(sr, 2), glass_flake))
+    # micro snowflakes + tiny ice dots scattered in the glass (v12)
+    for fx, fy, fr in ((x0 + 302, y0 + 190, 3.0), (x0 + 283, y0 + 148, 2.4), (x0 + 84, y0 + 196, 2.7),
+                       (x0 + 66, y0 + 252, 2.2), (x0 + 262, y0 + 272, 2.5), (x0 + 104, y0 + 272, 2.1)):
+        s.append('<path d="%s" transform="translate(%s %s)" stroke="%s" stroke-width=".62" stroke-linecap="round" fill="none" opacity="%s"/>' % (
+            flake_d(fr), f(fx), f(fy), glass_flake if fx - x0 > 90 else acc_flake, ".48" if dark else ".55"))
+    for dx_, dy_, rr_ in ((282, 140, 0.75), (306, 168, 0.6), (74, 182, 0.7), (92, 208, 0.55),
+                          (256, 264, 0.7), (274, 280, 0.55), (112, 262, 0.6), (196, 276, 0.65)):
+        s.append('<circle cx="%s" cy="%s" r="%s" fill="%s" opacity="%s"/>' % (
+            f(x0 + dx_), f(y0 + dy_), f(rr_, 2), glass_flake, ".9" if dark else ".7"))
+    for dx_, dy_, sz_ in ((268, 204, 1.9), (58, 172, 1.7), (288, 264, 1.8)):
+        s.append('<path d="M%s %sl%s %s-%s %s-%s-%sZ" fill="%s" opacity=".8"/>' % (
+            f(x0 + dx_), f(y0 + dy_ - sz_), f(sz_), f(sz_), f(sz_), f(-sz_), f(sz_), f(-sz_), acc_hi))
 
     # ---- freezing effect inside the glass: rime glaze, frost ferns, crystals,
     # frozen cracks, frost vines and droplets (fades in after the card lands)
@@ -786,6 +820,18 @@ def card(p, c, rng):
         f(x0 + 2.6), f(y0 + 2.6), f(w - 5.2), f(h - 5.2)))
     s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="20" fill="none" stroke="#FFFFFF" stroke-width=".7" opacity="%s"/>' % (
         f(x0 + 4), f(y0 + 4), f(w - 8), f(h - 8), ".38" if dark else ".7"))
+    # micro jewellery: bead quartet + tiny diamond on the bottom accent bar,
+    # and tiny scroll flourishes in both bottom corners (v12)
+    for dx_ in (86, 114, 206, 234):
+        s.append('<circle cx="%s" cy="%s" r="1.05" fill="%s" stroke="rgba(255,255,255,.6)" stroke-width=".3" opacity=".95"/>' % (
+            f(x0 + dx_), f(y0 + 311.4), acc_hi))
+    s.append('<path d="M%s %sl2.5 2.5-2.5 2.5-2.5-2.5Z" fill="%s" stroke="rgba(255,255,255,.65)" stroke-width=".4"/>' % (
+        f(x0 + 160), f(y0 + 309.8), acc_hi))
+    flour = "M0 0C4 -5 10 -5 12 -1C13.5 2 11 4 8.5 2.5C7 1.5 7.5 -1 9.5 -1.5"
+    for fx0, fsc in ((x0 + 15, 1), (x0 + w - 15, -1)):
+        s.append('<g transform="translate(%s %s) scale(%s 1)" fill="none" stroke="%s" stroke-width=".85" stroke-linecap="round" opacity="%s">'
+                 '<path d="%s"/><circle cx="0" cy="0" r="1.1" fill="%s" stroke="none"/></g>' % (
+                     f(fx0), f(y0 + 295), f(fsc), acc_hi, ".72" if dark else ".7", flour, acc_hi))
     # twinkling sparkles sitting on the accent rim
     for i, (sx_, sy_, sr_, col) in enumerate(((x0 + 1, y0 + 176, 2.4, acc_hi), (x0 + w - 1, y0 + 182, 2.2, p["spark"]),
                                                (x0 + 1, y0 + 96, 1.9, p["spark"]), (x0 + w - 1, y0 + 262, 2.3, acc_hi))):
@@ -821,6 +867,14 @@ def card(p, c, rng):
     for dx, dy, r, col in ((80, 7.2, 1.5, "#EF4444"), (188, 7.0, 1.4, acc_hi), (240, 6.4, 1.3, "#EF4444")):
         s.append('<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="rgba(255,255,255,.5)" stroke-width=".4"/>' % (
             f(x0 + dx), f(y0 + dy), f(r, 2), col))
+    # tiny holly sprigs tucked into the snow cap (v12)
+    for hx, hy, flip in ((112, 5.4, 1), (208, 5.2, -1)):
+        s.append('<g transform="translate(%s %s) scale(%s 1)" fill="#2E8B5A" opacity=".92">'
+                 '<path d="M0 0C3.2 -2.4 6.6 -2.2 9 0C6.6 2.2 3.2 2.4 0 0Z"/>'
+                 '<path d="M1.6 -.6C4.2 -4 7.2 -4.6 9.6 -3.4C7.6 -1.2 4.6 .2 1.6 -.6Z"/>'
+                 '<circle cx="7.6" cy="1" r="1.55" fill="#E43D30" stroke="rgba(255,255,255,.55)" stroke-width=".4"/>'
+                 '<circle cx="5.2" cy="-1.9" r="1.15" fill="#F05242" stroke="rgba(255,255,255,.5)" stroke-width=".35"/></g>' % (
+                     f(x0 + hx), f(y0 + hy), f(flip)))
     s.append('</g>')
 
     # ---- festive dressing over the snow cap: draped fairy-light garland,
@@ -828,6 +882,11 @@ def card(p, c, rng):
     gx0, gy0, gx1, gy1, gcx, gcy = x0 + 14, y0 + 11, x0 + w - 14, y0 + 11, x0 + w / 2, y0 + 38
     s.append('<path d="M%s %sQ%s %s %s %s" fill="none" stroke="%s" stroke-width="1.05"/>' % (
         f(gx0), f(gy0), f(gcx), f(gcy), f(gx1), f(gy1), cord))
+    # tiny gold beads threaded between the bulbs
+    for t in (0.115, 0.215, 0.32, 0.68, 0.78, 0.885):
+        bx, by = qpt(gx0, gy0, gcx, gcy, gx1, gy1, t)
+        s.append('<circle cx="%s" cy="%s" r=".95" fill="%s" stroke="rgba(255,255,255,.65)" stroke-width=".3" opacity=".95"/>' % (
+            f(bx), f(by), acc_hi))
     bulb_cols = (["#EF4444", "#FFD166", "#22D3EE", "#FFD166", "#A5E4FF", "#FFD166", "#EF4444", "#22D3EE"] if gold
                  else ["#FFD166", "#22D3EE", "#EF4444", "#C4B5FD", "#FFD166", "#EF4444", "#22D3EE", "#FFD166"])
     for i, t in enumerate((0.07, 0.165, 0.27, 0.37, 0.63, 0.73, 0.835, 0.93)):
@@ -885,6 +944,18 @@ def card(p, c, rng):
                      '<circle cx="%s" cy="%s" r=".72" fill="#FFFFFF" opacity=".92"/></g>' % (
                          f(2.3 + ((j + side_i) % 4) * 0.42, 2), f(-((j * 2 + side_i) % 5) * 0.46, 2),
                          f(bx), f(y0 + dy), f(bx), f(y0 + dy), col, f(bx - 0.7), f(y0 + dy - 0.7)))
+    # crystal drop charms with gold beads at both ends of the side cords
+    drop_cols = ("#22D3EE", "#FFD166") if gold else ("#FFD166", "#C4B5FD")
+    for side_k, ex in enumerate((x0 + 10, x0 + w - 10)):
+        ey = y0 + 256
+        s.append('<g class="j-tw" style="--td:%ss;--dl:%ss">'
+                 '<circle cx="%s" cy="%s" r="1.8" fill="%s" stroke="rgba(255,255,255,.7)" stroke-width=".4"/>'
+                 '<path d="M%s %sl2.1 3.2-2.1 3.2-2.1-3.2Z" fill="%s" stroke="rgba(255,255,255,.65)" stroke-width=".45"/>'
+                 '<circle cx="%s" cy="%s" r=".7" fill="#FFFFFF" opacity=".9"/></g>' % (
+                     f(3.6 + side_k * 0.5, 2), f(-1.2 - side_k * 0.6, 2),
+                     f(ex), f(ey + 1.2), acc_hi, f(ex), f(ey + 2.6), drop_cols[side_k],
+                     f(ex - 0.7), f(ey + 5.1)))
+        s.append('<circle cx="%s" cy="%s" r="1.5" fill="%s" opacity=".9"/>' % (f(ex), f(y0 + 21.4), acc_hi))
 
     # ---- content ------------------------------------------------------------
     tx, ty = x0 + 24, y0 + 38

@@ -757,3 +757,14 @@ Feedback: «Чего то не хватает езе подделай». Polish 
 - **Snow:** two extra foreground falling flakes (`j-fall`) in front of the cards (8 total in `falling_snow()`).
 - **Motion:** still 17 `@keyframes`; Chromium direct-SVG: 161 animations normal → 0 under `prefers-reduced-motion: reduce` (static frame keeps bulbs, charms, flakes, snowbank and frost).
 - **README/data:** `data/readme-projects.html` and `README.md` point to `projects-{dark,light}-v11.svg` with festive ALT.
+
+## Appendix — Projects v12 (micro details: beads, holly, drop charms, filigree, gap stars)
+
+Feedback: «еще мелких деалей добавь». Micro-detail pass over v11; layout, copy and glass stay the same.
+
+- **Assets:** `assets/projects-{dark,light}-v12.svg` (252 140 / 252 217 B, `VER='v12'`, text shapes unchanged); `projects-*-v11.svg` removed.
+- **Garland & charms:** 6 tiny gold beads threaded on the garland cord between bulbs; 2 tiny holly sprigs (two green leaves + two red berries) tucked into each snow cap; gold bead + crystal drop tassel at both ends of the side light cords (left/right flanks), plus small bead caps at the cord tops.
+- **Glass micro details:** 6 micro snowflakes (`flake_d` 2.1–3.0, accent/frost colours, opacity ~.5), 8 extra ice dots, 3 tiny diamond glints; a bead quartet + small diamond on the bottom accent bar; tiny scroll filigree flourish in each bottom corner (accent colour).
+- **Backdrop:** tiny four-point star cluster in the 32 px gap between the cards (two animated `j-star`, one static sparkle), extra plus-sign stars near the header, 2 more static plus signs.
+- **Motion:** still 17 `@keyframes`; Chromium direct-SVG check: 167 animations normal → 0 under `prefers-reduced-motion: reduce`, static frame keeps every micro detail.
+- **Validation:** XML ok; 73 unique ids, 0 missing/duplicates; no forbidden tags/SMIL/external URLs.
