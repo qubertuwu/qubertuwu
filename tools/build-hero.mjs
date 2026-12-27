@@ -1326,7 +1326,7 @@ ${iconDefs(ALL_ICONS.map((i) => i.name))}${chipDefs(T)}${controlDefs(T)}${orbDef
 <linearGradient id="q-plate-e" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="${T.plateRimA}"/><stop offset=".55" stop-color="${T.plateRimA}" stop-opacity=".35"/><stop offset="1" stop-color="${T.plateRimB}"/></linearGradient>
 <linearGradient id="q-plate-s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.plateShine}" stop-opacity="0"/><stop offset=".5" stop-color="${T.plateShine}"/><stop offset="1" stop-color="${T.plateShine}" stop-opacity="0"/></linearGradient>
 <radialGradient id="q-plate-aura" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.plateSpec}"/><stop offset="1" stop-color="${T.plateSpec}" stop-opacity="0"/></radialGradient>
-<linearGradient id="q-name-g" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="${T.nameGlassTop}"/><stop offset="0.55" stop-color="${T.nameGlassMid}"/><stop offset="1" stop-color="${T.nameGlassBot}"/></linearGradient>
+<linearGradient id="q-name-g" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="${T.nameA}"/><stop offset="0.55" stop-color="${T.nameA}"/><stop offset="1" stop-color="${T.nameB}"/></linearGradient>
 <linearGradient id="q-name-rim" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="${T.nameRimA}"/><stop offset="0.55" stop-color="${T.nameRimA}" stop-opacity=".35"/><stop offset="1" stop-color="${T.nameRimB}"/></linearGradient>
 <linearGradient id="q-name-spec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.nameShine}" stop-opacity=".58"/><stop offset="0.45" stop-color="${T.nameShine}" stop-opacity="0"/><stop offset="0.78" stop-color="${T.nameShine}" stop-opacity="0"/><stop offset="1" stop-color="${T.nameRimB}" stop-opacity=".4"/></linearGradient>
 <radialGradient id="q-sm" cx="0.35" cy="0.28" r="0.8"><stop offset="0" stop-color="${T.snowmanA}"/><stop offset=".6" stop-color="${T.snowmanB}"/><stop offset="1" stop-color="${T.snowmanC}"/></radialGradient>
@@ -1750,7 +1750,7 @@ ${FRAME_BORDER}
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
 const README_VER = '-v97';
-const CARD_VER = '-v99';   // cache-bust: hero-card менялся без смены имени
+const CARD_VER = '-v100';  // cache-bust: hero-card title fill fixed (opaque name gradient)
 function readmeImg(name, widthAttr, alt, ver = README_VER) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${ver}.svg"><img src="assets/${name}-dark${ver}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }

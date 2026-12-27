@@ -27,13 +27,13 @@ FONTS = {
 
 STYLES = {
     "title": {"font": "golos", "size": 31, "tracking": 0, "wght": 600},
-    "repo": {"font": "golos", "size": 20, "tracking": 0, "wght": 600},
-    "owner": {"font": "mono", "size": 9, "tracking": 0.55, "wght": 600},
+    "repo": {"font": "golos", "size": 20.5, "tracking": 0, "wght": 600},
+    "owner": {"font": "mono", "size": 9.3, "tracking": 0.55, "wght": 600},
     "pill": {"font": "mono", "size": 10.5, "tracking": 0.9, "wght": 700},
     "count": {"font": "mono", "size": 11, "tracking": 0, "wght": 700},
     "body": {"font": "golos", "size": 13.2, "tracking": 0, "wght": 600},
-    "chip": {"font": "mono", "size": 8.2, "tracking": 0.55, "wght": 600},
-    "link": {"font": "mono", "size": 7.8, "tracking": 0.25, "wght": 500},
+    "chip": {"font": "mono", "size": 8.6, "tracking": 0.55, "wght": 600},
+    "link": {"font": "mono", "size": 8.4, "tracking": 0.25, "wght": 500},
 }
 
 TEXTS = {
