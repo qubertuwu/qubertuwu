@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the animated Projects README banner (dark + light, v9).
+"""Build the animated Projects README banner (dark + light, v10).
 
 Redesign in the About me v5 / Tech stack v3 language: 840x450 canvas with a
 10px transparent strip on top (iced glass window 840x440, r28), deep winter
@@ -16,13 +16,18 @@ tools/build-about.mjs) with icicles and highlights.
 Freezing effect: rime glaze creeping along the card edges, window frost edges,
 frost ferns, ice crystals, frozen cracks, frozen droplets, a rime fade-in
 animation and an edge frost overlay over the whole window.
+Festive card dressing (v10): accent-coloured gold/violet rims and inner dotted
+frames, a draped fairy-light garland on every card with twinkling bulbs, a
+hanging star (exCode) or crystal snowflake (shlyuz) charm, side baubles, big
+accent-tinted snowflakes, twinkling sparkle stars, frost vine curls and a
+bottom accent glow bar.
 All text is outline paths from data/projects-text-shapes.json (Golos Text
 SemiBold 600 for headings/repo names/body; JetBrains Mono for small meta,
 chips and links) shaped by tools/shape-projects-text.py.  Village defs
 (q-horizon, q-bg-decor, q-pine, q-gift, ...) are reused from the generated
 About v5 asset of the same theme so both banners stay pixel-consistent.
 
-Writes assets/projects-{dark,light}-v9.svg and data/readme-projects.html.
+Writes assets/projects-{dark,light}-v10.svg and data/readme-projects.html.
 CSS keyframes only; no fonts, scripts, SMIL or external resources.
 """
 import json
@@ -34,7 +39,7 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "assets")
-VER = "v9"
+VER = "v10"
 TEXT = json.load(open(os.path.join(ROOT, "data/projects-text-shapes.json"), encoding="utf-8"))
 ABOUT = {t: open(os.path.join(OUT, "about-%s-v5.svg" % t), encoding="utf-8").read()
          for t in ("dark", "light")}
@@ -42,13 +47,15 @@ ABOUT = {t: open(os.path.join(OUT, "about-%s-v5.svg" % t), encoding="utf-8").rea
 TITLE = "Qubert — Projects"
 ALT = ("Projects: qubertuwu/exCode — Rust · ★ 0 — eXCode — desktop fork of OpenCode, rewritten in Rust + Rune "
        "with Liquid Glass, Material You (M3) and 34 built-in themes. qubertuwu/shlyuz — Python · ★ 0 — Native "
-       "desktop VPN & tunnel client for OpenCode — Cloudflare WARP & VLESS/Reality. Animated winter showcase with "
-       "two square glass cards side by side, rime, frost and a snowy village.")
-DESC = ("Animated Projects banner in the About me winter style: two square frosted glass showcase cards side by "
-        "side — exCode (Rust, 0 stars) and shlyuz (Python, 0 stars) — each under a continuous snow cap with "
-        "icicles, rimed edges, frost ferns, ice crystals, frozen cracks and droplets; a hanging garland, icy "
-        "outline folder and shield icons, falling snow above a snowy village of pines, lit cabins, snowmen and "
-        "gifts.")
+       "desktop VPN & tunnel client for OpenCode — Cloudflare WARP & VLESS/Reality. Animated festive winter "
+       "showcase with two square glass cards side by side, fairy-light garlands, big snowflakes, sparkles, rime, "
+       "frost and a snowy village.")
+DESC = ("Animated Projects banner in the About me winter style: two festive square frosted glass cards side by "
+        "side — exCode (Rust, 0 stars) in gold and shlyuz (Python, 0 stars) in violet — each with a draped "
+        "fairy-light garland, twinkling bulbs, hanging star or snowflake charm, baubles, accent rim, dotted inner "
+        "frame, big snowflakes, sparkle stars, snow cap with icicles, rimed edges, frost ferns, ice crystals, "
+        "frozen cracks and droplets; a hanging garland, icy outline folder and shield icons, falling snow above a "
+        "snowy village of pines, lit cabins, snowmen and gifts.")
 
 # ---------------------------------------------------------------------------
 # palettes (About v5 tokens, see tools/build-about.mjs palette())
@@ -357,14 +364,29 @@ def defs(p, theme):
     if theme == "dark":
         a(lin("j-card", [(0, "rgba(190,228,255,.26)"), (0.22, "rgba(100,165,230,.16)"),
                          (0.55, "rgba(32,62,110,.58)"), (1, "rgba(12,24,46,.88)")]))
-        a(rad("j-tintGold", [(0, "rgba(255,209,102,.20)"), (0.55, "rgba(255,209,102,.06)"), (1, "rgba(255,209,102,0)")]))
-        a(rad("j-tintViolet", [(0, "rgba(139,124,255,.24)"), (0.55, "rgba(139,124,255,.07)"), (1, "rgba(139,124,255,0)")]))
+        a(rad("j-tintGold", [(0, "rgba(255,209,102,.30)"), (0.55, "rgba(255,209,102,.10)"), (1, "rgba(255,209,102,0)")]))
+        a(rad("j-tintViolet", [(0, "rgba(139,124,255,.34)"), (0.55, "rgba(139,124,255,.11)"), (1, "rgba(139,124,255,0)")]))
     else:
         a(lin("j-card", [(0, "rgba(255,255,255,.98)"), (0.3, "rgba(246,252,255,.93)"),
                          (0.68, "rgba(226,244,255,.88)"), (1, "rgba(204,235,252,.82)")]))
-        a(rad("j-tintGold", [(0, "rgba(255,224,160,.50)"), (0.55, "rgba(255,232,186,.18)"), (1, "rgba(255,236,200,0)")]))
-        a(rad("j-tintViolet", [(0, "rgba(206,192,255,.46)"), (0.55, "rgba(220,210,255,.16)"), (1, "rgba(230,224,255,0)")]))
+        a(rad("j-tintGold", [(0, "rgba(255,214,130,.62)"), (0.55, "rgba(255,232,186,.22)"), (1, "rgba(255,236,200,0)")]))
+        a(rad("j-tintViolet", [(0, "rgba(196,178,255,.58)"), (0.55, "rgba(220,210,255,.20)"), (1, "rgba(230,224,255,0)")]))
     a(lin("j-rim", [(0, p["rim"][0]), (0.2, p["rim"][1]), (0.46, p["rim"][2]), (0.72, p["rim"][3]), (1, p["rim"][4])], 0, 0, 1, 1))
+    # festive accent rims, halos and bars (stronger gold / violet contrast)
+    if theme == "dark":
+        rimGold = [(0, "#FFF9E3"), (0.32, "#FFD166"), (0.68, "#D99A1E"), (1, "#FFE8A6")]
+        rimViolet = [(0, "#F8F3FF"), (0.32, "#CDBBFF"), (0.68, "#8A6CF0"), (1, "#E7DEFF")]
+        barGold = [(0, "rgba(255,209,102,0)"), (0.5, "rgba(255,209,102,.95)"), (1, "rgba(255,209,102,0)")]
+        barViolet = [(0, "rgba(180,156,255,0)"), (0.5, "rgba(180,156,255,.95)"), (1, "rgba(180,156,255,0)")]
+    else:
+        rimGold = [(0, "#FFE9AE"), (0.32, "#F0A915"), (0.68, "#B87400"), (1, "#FFD166")]
+        rimViolet = [(0, "#E9DFFF"), (0.32, "#9B7CF0"), (0.68, "#5B36C9"), (1, "#D7C8FF")]
+        barGold = [(0, "rgba(224,138,0,0)"), (0.5, "rgba(224,138,0,.9)"), (1, "rgba(224,138,0,0)")]
+        barViolet = [(0, "rgba(108,75,224,0)"), (0.5, "rgba(108,75,224,.9)"), (1, "rgba(108,75,224,0)")]
+    a(lin("j-rimGold", rimGold, 0, 0, 1, 1))
+    a(lin("j-rimViolet", rimViolet, 0, 0, 1, 1))
+    a(lin("j-barGold", barGold, 0, 0, 1, 0))
+    a(lin("j-barViolet", barViolet, 0, 0, 1, 0))
     a(lin("j-sheenA", [(0, "rgba(242,251,255,.17)" if theme == "dark" else "rgba(255,255,255,.9)"),
                        (0.62, "rgba(242,251,255,.045)" if theme == "dark" else "rgba(255,255,255,.2)"),
                        (1, "rgba(242,251,255,0)")], 0, 0, 0.4, 1))
@@ -610,13 +632,33 @@ def rime_top(x, y, w):
     return d + "Z"
 
 
+def frost_vine(x, y, sgn, col, op, sw=0.9):
+    """Small curling frost vine along a card side edge (flipped by sgn)."""
+    d = ("M0 0C8 6 11 14 7 22C3 30 8 38 3 46"
+         "M6 11C11 8 13 3 15 -1M7 22C12 22 15 25 16 30M5 35C10 37 12 41 13 46")
+    return ('<g transform="translate(%s %s) scale(%s 1)" fill="none" stroke="%s" stroke-width="%s" '
+            'stroke-linecap="round" opacity="%s"><path d="%s"/><circle cx="0" cy="0" r="1.4" fill="%s" stroke="none"/></g>' % (
+                f(x), f(y), f(sgn), col, f(sw, 2), f(op, 2), d, col))
+
+
 def card(p, c, rng):
     x0, y0, w, h = c["x"], c["y"], CARD, CARD
     dark = p["theme"] == "dark"
+    gold = c["accent"] == "gold"
     frostd = p["frost"]
     fern = p["fernOp"]
+    rim_id = "j-rimGold" if gold else "j-rimViolet"
+    bar_id = "j-barGold" if gold else "j-barViolet"
+    acc_hi = "#FFD166" if gold else "#C4B5FD"
+    acc_soft = "#FFE9B0" if gold else "#D9CCFF"
+    acc_flake = ("#FFE4A0" if dark else "#D99A1E") if gold else ("#D9CCFF" if dark else "#8A6CF0")
+    glass_flake = "#EAF7FF" if dark else "#5FA8DA"
+    cord = "rgba(255,236,190,.62)" if dark else "rgba(138,90,11,.42)"
     s = []
     s.append('<g class="j-card" style="--d:%sms">' % c["delay"])
+    # soft accent halo around the whole card
+    s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="25" fill="none" stroke="url(#%s)" stroke-width="1.6" opacity="%s"/>' % (
+        f(x0 - 3.4), f(y0 - 3.4), f(w + 6.8), f(h + 6.8), rim_id, ".42" if dark else ".60"))
     # soft drop shadow under the glass card
     s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="22" fill="%s" opacity=".55"/>' % (
         f(x0), f(y0 + 7), f(w), f(h), p["pillShadow"]))
@@ -626,6 +668,9 @@ def card(p, c, rng):
     s.append('<g clip-path="url(#%s)">' % c["clip"])
     s.append('<ellipse cx="%s" cy="%s" rx="196" ry="172" fill="url(#%s)"/>' % (
         f(x0 + 84), f(y0 + 76), c["tint"]))
+    # second accent pool glowing from the lower-right corner
+    s.append('<ellipse cx="%s" cy="%s" rx="156" ry="140" fill="url(#%s)" opacity="%s"/>' % (
+        f(x0 + w - 56), f(y0 + h - 86), c["tint"], ".72" if dark else ".62"))
     s.append('<path d="M%s %sL%s %sH%sL%s %sZ" fill="url(#j-sheenA)"/>' % (
         f(x0 - 8), f(y0 + 56), f(x0 + 118), f(y0 - 12), f(x0 + 178), f(x0 - 8), f(y0 + 148)))
     s.append('<path d="M%s %sL%s %sH%sL%s %sZ" fill="url(#j-sheenB)"/>' % (
@@ -633,18 +678,36 @@ def card(p, c, rng):
     s.append('<path d="M%s %sL%s %sV%sZ" fill="url(#j-iceRefl)"/>' % (
         f(x0 + w - 92), f(y0 + h - 4), f(x0 + w), f(y0 + h - 46), f(y0 + h)))
     s.append('<ellipse cx="%s" cy="%s" rx="168" ry="11" fill="url(#j-bot)"/>' % (f(x0 + w / 2), f(y0 + h + 3)))
-    # static glass snowflakes / sparkles (kept clear of copy)
-    for fx, fy, fr, op in ((x0 + 290, y0 + 136, 5.0, 0.20), (x0 + 270, y0 + 158, 3.4, 0.15),
-                           (x0 + 294, y0 + 244, 4.0, 0.16), (x0 + 36, y0 + 266, 3.4, 0.14)):
-        s.append('<g class="j-shim" style="--td:5.4s;--dl:%ss"><path d="%s" transform="translate(%s %s)" stroke="%s" stroke-width=".85" stroke-linecap="round" fill="none" opacity="%s"/></g>' % (
-            f(-fr * 0.25, 2), flake_d(fr), f(fx), f(fy), frostd if dark else "#5FA8DA",
-            f(op * (2.2 if dark else 2.6), 2)))
-    for px_, py_, pr in ((x0 + 288, y0 + 118, 1.9), (x0 + 262, y0 + 246, 1.5), (x0 + 296, y0 + 194, 1.5),
-                         (x0 + 48, y0 + 196, 1.4)):
-        s.append('<path d="%s" transform="translate(%s %s)" fill="%s" opacity=".5"/>' % (sparkle_d(pr), f(px_), f(py_), p["spark"]))
+    # inner dotted festive frame in the card accent colour
+    s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="17" fill="none" stroke="url(#%s)" stroke-width=".9" stroke-dasharray="1.6 5.4" opacity="%s"/>' % (
+        f(x0 + 6.5), f(y0 + 6.5), f(w - 13), f(h - 13), rim_id, ".58" if dark else ".62"))
+    # accent glow bar along the bottom inner edge
+    s.append('<rect x="%s" y="%s" width="%s" height="2.2" rx="1.1" fill="url(#%s)" opacity=".92"/>' % (
+        f(x0 + 46), f(y0 + h - 4.4), f(w - 92), bar_id))
+    # glass snowflakes (bigger, accent-tinted) and twinkling sparkle stars
+    for fx, fy, fr, op, col in ((x0 + w - 26, y0 + 128, 11.5, 0.30, acc_flake),
+                                (x0 + w - 50, y0 + 158, 6.0, 0.22, glass_flake),
+                                (x0 + w - 30, y0 + 236, 8.5, 0.26, glass_flake),
+                                (x0 + 35, y0 + 252, 5.5, 0.20, acc_flake)):
+        s.append('<g class="j-shim" style="--td:5.4s;--dl:%ss"><path d="%s" transform="translate(%s %s)" stroke="%s" stroke-width="1" stroke-linecap="round" fill="none" opacity="%s"/></g>' % (
+            f(-(fr % 7) * 0.3, 2), flake_d(fr), f(fx), f(fy), col,
+            f(op * (2.2 if dark else 2.4), 2)))
+    for i, (px_, py_, pr, col) in enumerate((
+            (x0 + 294, y0 + 122, 2.7, acc_hi), (x0 + 292, y0 + 174, 2.1, p["spark"]),
+            (x0 + 294, y0 + 226, 2.4, acc_hi), (x0 + 48, y0 + 198, 2.2, p["spark"]),
+            (x0 + 220, y0 + 252, 2.3, acc_soft))):
+        s.append('<g class="j-star" style="--td:%ss;--dl:%ss"><path d="%s" transform="translate(%s %s)" fill="%s" opacity=".92"/></g>' % (
+            f(2.4 + (i % 4) * 0.45, 2), f(-(i % 5) * 0.6, 2), sparkle_d(pr), f(px_), f(py_), col))
+    for px_, py_, pr, op in ((x0 + 302, y0 + 200, 1.2, .7), (x0 + 34, y0 + 118, 1.1, .6),
+                             (x0 + 236, y0 + 104, 1.0, .55), (x0 + 306, y0 + 98, 1.0, .55)):
+        s.append('<path d="%s" transform="translate(%s %s)" fill="%s" opacity="%s"/>' % (
+            sparkle_d(pr), f(px_), f(py_), p["spark"] if dark else "#4F9ED8", f(op, 2)))
+    for sx_, sy_, sr in ((x0 + 304, y0 + 152, 0.9), (x0 + 300, y0 + 178, 0.7), (x0 + 286, y0 + 208, 0.8),
+                         (x0 + 60, y0 + 118, 0.8), (x0 + 52, y0 + 214, 0.7), (x0 + 290, y0 + 110, 0.7)):
+        s.append('<circle cx="%s" cy="%s" r="%s" fill="%s" opacity=".7"/>' % (f(sx_), f(sy_), f(sr, 2), glass_flake))
 
     # ---- freezing effect inside the glass: rime glaze, frost ferns, crystals,
-    # frozen cracks and droplets (fades in after the card lands)
+    # frozen cracks, frost vines and droplets (fades in after the card lands)
     s.append('<g class="j-freeze" style="--d:%sms">' % (c["delay"] + 380))
     # edge frost creeping inward from all four sides of the glass
     s.append('<rect x="%s" y="%s" width="18" height="%s" fill="url(#j-frostL)" opacity="%s"/>' % (
@@ -664,6 +727,9 @@ def card(p, c, rng):
         f(x0 + w), f(y0 + h), f(y0 + h - 18), f(x0 + w - 14), f(y0 + h - 15), f(x0 + w - 28), f(y0 + h - 8),
         f(x0 + w - 42), f(y0 + h - 12), f(x0 + w - 52), f(y0 + h - 14), f(x0 + w - 58), f(y0 + h - 7),
         f(x0 + w - 66), f(y0 + h), ".9" if dark else ".96"))
+    # frost vines curling along the left and right inner edges
+    s.append(frost_vine(x0 + 7, y0 + 114, 1, frostd, fern * 0.62, 0.85))
+    s.append(frost_vine(x0 + w - 7, y0 + 114, -1, frostd, fern * 0.62, 0.85))
     for fx, fy, rot, sc, op, swd in (
             (x0 + 10, y0 + h - 11, 12, 0.68, fern * 0.72, 0.95),
             (x0 + w - 8, y0 + h - 11, 166, 0.70, fern * 0.76, 1.0),
@@ -691,11 +757,13 @@ def card(p, c, rng):
             f(x0 + dx - rr * 0.3), f(y0 + dy - rr * 0.3), f(rr * 0.34, 2)))
     s.append('</g>')
     s.append('</g>')
-    # glass rim + inner hairline
-    s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="22" fill="none" stroke="url(#j-rim)" stroke-width="1.2"/>' % (
-        f(x0 + 0.6), f(y0 + 0.6), f(w - 1.2), f(h - 1.2)))
-    s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="21" fill="none" stroke="#FFFFFF" stroke-width=".8" opacity=".5"/>' % (
-        f(x0 + 2.4), f(y0 + 2.4), f(w - 4.8), f(h - 4.8)))
+    # accent rim + inner hairline
+    s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="22" fill="none" stroke="url(#%s)" stroke-width="1.9"/>' % (
+        f(x0 + 0.9), f(y0 + 0.9), f(w - 1.8), f(h - 1.8), rim_id))
+    s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="20.5" fill="none" stroke="url(#j-rim)" stroke-width=".7" opacity=".65"/>' % (
+        f(x0 + 2.6), f(y0 + 2.6), f(w - 5.2), f(h - 5.2)))
+    s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="20" fill="none" stroke="#FFFFFF" stroke-width=".7" opacity="%s"/>' % (
+        f(x0 + 4), f(y0 + 4), f(w - 8), f(h - 8), ".38" if dark else ".7"))
     # continuous snow cap across the card
     s.append('<g class="j-cap" style="--cd:%sms">' % (c["delay"] + 60))
     s.append('<use href="#j-capCard" transform="translate(%s %s)" fill="url(#j-capSh)" opacity=".55"/>' % (f(x0), f(y0 + 3)))
@@ -718,12 +786,64 @@ def card(p, c, rng):
         parts_d = dgd.split(" ", 1)
         s.append('<path d="M%s %s" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" opacity=".8"/>' % (
             f(x0 + int(parts_d[0][1:])), parts_d[1], "rgba(214,240,255,.82)" if dark else "rgba(150,210,248,.82)"))
+    # festive doodles on the snow cap: twinkling mini stars + berry dots
+    for i, (dx, dy, r, col) in enumerate(((58, 8.2, 2.2, "#FFFFFF"), (104, 10.2, 1.8, acc_hi), (160, 7.4, 2.1, "#FFFFFF"),
+                                          (214, 9.6, 1.8, acc_hi), (264, 8.0, 2.0, "#FFFFFF"))):
+        s.append('<g class="j-tw" style="--td:%ss;--dl:%ss"><path d="%s" transform="translate(%s %s)" fill="%s" opacity=".92"/></g>' % (
+            f(2.6 + (i % 3) * 0.5, 2), f(-(i % 4) * 0.4, 2), sparkle_d(r), f(x0 + dx), f(y0 + dy), col))
+    for dx, dy, r, col in ((80, 7.2, 1.5, "#EF4444"), (188, 7.0, 1.4, acc_hi), (240, 6.4, 1.3, "#EF4444")):
+        s.append('<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="rgba(255,255,255,.5)" stroke-width=".4"/>' % (
+            f(x0 + dx), f(y0 + dy), f(r, 2), col))
     s.append('</g>')
+
+    # ---- festive dressing over the snow cap: draped fairy-light garland,
+    # hanging star / crystal charm, side baubles ------------------------------
+    gx0, gy0, gx1, gy1, gcx, gcy = x0 + 14, y0 + 11, x0 + w - 14, y0 + 11, x0 + w / 2, y0 + 38
+    s.append('<path d="M%s %sQ%s %s %s %s" fill="none" stroke="%s" stroke-width="1.05"/>' % (
+        f(gx0), f(gy0), f(gcx), f(gcy), f(gx1), f(gy1), cord))
+    bulb_cols = (["#EF4444", "#FFD166", "#22D3EE", "#FFD166", "#A5E4FF", "#FFD166", "#EF4444", "#22D3EE"] if gold
+                 else ["#FFD166", "#22D3EE", "#EF4444", "#C4B5FD", "#FFD166", "#EF4444", "#22D3EE", "#FFD166"])
+    for i, t in enumerate((0.07, 0.165, 0.27, 0.37, 0.63, 0.73, 0.835, 0.93)):
+        x, y = qpt(gx0, gy0, gcx, gcy, gx1, gy1, t)
+        col = bulb_cols[i]
+        s.append('<g class="j-fairy" style="--td:%ss;--dl:%ss">' % (f(2.4 + (i % 4) * 0.45, 2), f(-(i % 5) * 0.5, 2)))
+        s.append('<path d="M%s %sv3.4" stroke="%s" stroke-width=".8" fill="none"/>' % (f(x), f(y), cord))
+        s.append('<circle cx="%s" cy="%s" r="5.2" fill="url(#j-bulbHalo)"/>' % (f(x), f(y + 6.2)))
+        s.append('<circle cx="%s" cy="%s" r="2.5" fill="%s" stroke="rgba(255,255,255,.55)" stroke-width=".5"/>' % (f(x), f(y + 6.2), col))
+        s.append('<circle cx="%s" cy="%s" r=".75" fill="#FFFFFF" opacity=".9"/>' % (f(x - 0.7), f(y + 5.4)))
+        s.append('</g>')
+    # side baubles hanging near the garland ends
+    for bx, col in ((x0 + 26, "#EF4444" if gold else "#22D3EE"), (x0 + w - 26, "#FFD166" if gold else "#EF4444")):
+        by = y0 + 13
+        s.append('<g class="j-tw" style="--td:4.4s;--dl:%ss"><path d="M%s %sv7.4" stroke="%s" stroke-width=".8" fill="none"/>'
+                 '<rect x="%s" y="%s" width="3.4" height="2.4" rx=".8" fill="#FFD166"/>'
+                 '<circle cx="%s" cy="%s" r="5.4" fill="%s" stroke="rgba(255,255,255,.72)" stroke-width=".8"/>'
+                 '<path d="M%s %sA5.4 5.4 0 0 1 %s %s" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity=".65"/>'
+                 '<circle cx="%s" cy="%s" r="1" fill="#FFFFFF" opacity=".85"/></g>' % (
+                     f(-(bx - x0) * 0.04, 2), f(bx), f(by), cord,
+                     f(bx - 1.7), f(by + 8.0), f(bx), f(by + 16.0), col,
+                     f(bx - 4.2), f(by + 14.6), f(bx - 1.5), f(by + 11.4), f(bx - 2.0), f(by + 14.6)))
+    # centre charm: golden star (exCode) / crystal snowflake (shlyuz)
+    xc, yc = qpt(gx0, gy0, gcx, gcy, gx1, gy1, 0.5)
+    if gold:
+        s.append('<g class="j-tw" style="--td:3.4s;--dl:-.6s"><path d="M%s %sv4.6" stroke="%s" stroke-width=".85" fill="none"/>'
+                 '<circle cx="%s" cy="%s" r="8.4" fill="url(#j-bulbHalo)"/>'
+                 '<path d="%s" transform="translate(%s %s)" fill="url(#j-starGrad)" stroke="rgba(255,246,214,.8)" stroke-width=".45" stroke-linejoin="round"/></g>' % (
+                     f(xc), f(yc), cord, f(xc), f(yc + 9.8), star_d(5.7, 0.46), f(xc), f(yc + 9.8)))
+    else:
+        s.append('<g class="j-tw" style="--td:3.8s;--dl:-1.4s"><path d="M%s %sv4.2" stroke="%s" stroke-width=".85" fill="none"/>'
+                 '<circle cx="%s" cy="%s" r="8.4" fill="url(#j-bulbHalo)"/>'
+                 '<path d="%s" transform="translate(%s %s)" fill="none" stroke="%s" stroke-width="1.3" stroke-linecap="round"/>'
+                 '<circle cx="%s" cy="%s" r="1.5" fill="#FFFFFF"/></g>' % (
+                     f(xc), f(yc), cord, f(xc), f(yc + 9.4), flake_d(6.2), f(xc), f(yc + 9.4),
+                     "#F4EEFF" if dark else "#5737BE", f(xc), f(yc + 9.4)))
 
     # ---- content ------------------------------------------------------------
     tx, ty = x0 + 24, y0 + 38
     s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 170))
-    s.append('<rect x="%s" y="%s" width="54" height="54" rx="16" fill="url(#%s)" stroke="%s" stroke-width="1.2"/>' % (
+    s.append('<circle cx="%s" cy="%s" r="46" fill="url(#%s)" opacity="%s"/>' % (
+        f(tx + 27), f(ty + 27), c["tint"], ".85" if dark else ".8"))
+    s.append('<rect x="%s" y="%s" width="54" height="54" rx="16" fill="url(#%s)" stroke="%s" stroke-width="1.4"/>' % (
         f(tx), f(ty), c["tile"], p[c["tileStroke"]]))
     s.append('<path d="M%s %sC%s %s %s %s %s %s" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity="%s"/>' % (
         f(tx + 8), f(ty + 5.4), f(tx + 16), f(ty + 3.2), f(tx + 40), f(ty + 3.2), f(tx + 46), f(ty + 5.4),
@@ -747,9 +867,9 @@ def card(p, c, rng):
     sx, sy = x0 + w - 24 - sw_, y0 + 40
     s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 290))
     s.append('<rect x="%s" y="%s" width="%s" height="26" rx="13" fill="url(#j-chip)" stroke="%s" stroke-width="1"/>' % (
-        f(sx), f(sy), f(sw_), "rgba(255,217,140,.5)" if c["accent"] == "gold" and dark else
-        ("rgba(205,191,255,.5)" if c["accent"] == "violet" and dark else
-         ("rgba(199,141,25,.58)" if c["accent"] == "gold" else "rgba(110,82,220,.55)"))))
+        f(sx), f(sy), f(sw_), "rgba(255,217,140,.7)" if c["accent"] == "gold" and dark else
+        ("rgba(205,191,255,.7)" if c["accent"] == "violet" and dark else
+         ("rgba(199,141,25,.75)" if c["accent"] == "gold" else "rgba(110,82,220,.72)"))))
     s.append('<path d="%s" transform="translate(%s %s)" fill="url(#j-starGrad)"/>' % (star_d(5.0, 0.46), f(sx + 15), f(sy + 13)))
     s.append(T("count", c["stars"], sx + 24, sy + 16.6, p["count"]))
     s.append('</g>')
@@ -770,7 +890,9 @@ def card(p, c, rng):
         cw = tw("chip", label) + 14 + (9 if dot else 0)
         s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 410 + i * 55))
         s.append('<rect x="%s" y="%s" width="%s" height="24" rx="12" fill="url(#j-chip)" stroke="%s" stroke-width="1"/>' % (
-            f(cx), f(cy), f(cw), "rgba(207,228,250,.34)" if dark else "rgba(76,195,242,.42)"))
+            f(cx), f(cy), f(cw), "rgba(255,217,140,.55)" if gold and dark else
+            ("rgba(205,191,255,.55)" if not gold and dark else
+             ("rgba(199,141,25,.68)" if gold else "rgba(110,82,220,.62)"))))
         if dot:
             s.append('<circle cx="%s" cy="%s" r="2.1" fill="%s"/>' % (f(cx + 9), f(cy + 12), p[c["dot"]]))
             s.append(T("chip", label, cx + 15, cy + 15.9, p["chipText"]))
@@ -778,17 +900,16 @@ def card(p, c, rng):
             s.append(T("chip", label, cx + 7, cy + 15.9, p["chipText"]))
         s.append('</g>')
         cx += cw + 6
-    # footer: flake ornament (left) + link row (right)
+    # footer: festive snowflake ornament (left) + link row (right)
     ly = y0 + 286
     lw = tw("link", c["link"])
     lx = x0 + w - 24 - lw
-    flake_col = "#EAF7FF" if dark else "#5FA8DA"
-    s.append('<path d="%s" transform="translate(%s %s)" stroke="%s" stroke-width=".9" stroke-linecap="round" fill="none" opacity="%s"/>' % (
-        flake_d(6.0), f(x0 + 34), f(y0 + 277), flake_col, ".42" if dark else ".58"))
-    s.append('<path d="%s" transform="translate(%s %s)" fill="%s" opacity=".8"/>' % (
-        sparkle_d(2.4), f(x0 + 54), f(y0 + 279), p["spark"] if dark else flake_col))
+    s.append('<path d="%s" transform="translate(%s %s)" stroke="%s" stroke-width="1" stroke-linecap="round" fill="none" opacity="%s"/>' % (
+        flake_d(8.4), f(x0 + 34), f(y0 + 276.4), acc_flake, ".72" if dark else ".82"))
+    s.append('<path d="%s" transform="translate(%s %s)" fill="%s" opacity=".9"/>' % (
+        sparkle_d(2.6), f(x0 + 55), f(y0 + 279), p["spark"] if dark else acc_flake))
     s.append('<path d="M%s %sH%s" fill="none" stroke="%s" stroke-width="1" stroke-linecap="round" stroke-dasharray="1 3.4" opacity="%s"/>' % (
-        f(x0 + 68), f(y0 + 277), f(lx - 28), p["divider"], ".75" if dark else ".85"))
+        f(x0 + 70), f(y0 + 277), f(lx - 28), p["divider"], ".75" if dark else ".85"))
     s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 650))
     s.append('<g transform="translate(%s %s) scale(1.0)" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".95"><path d="%s"/></g>' % (
         f(lx - 19), f(ly - 9.4), p[c["linkCol"]], ICON_EXT))

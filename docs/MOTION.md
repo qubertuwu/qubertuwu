@@ -481,3 +481,11 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Animated elements per theme (87 via Web Animations API):** same as v8 (85) plus 2 new `.j-freeze` animations: a per-card freeze-in group (delay card + 380 ms, fades/scales in the edge rime, ferns, crystals, cracks and droplets) and the global window frost overlay (delay 220 ms). `j-card` still rises 12 px + fades for the two square cards (delays 120/260 ms); caps `j-cap` 3 (pill + 2 square snow caps), `j-pop` staggered identity/star/body/chips/link, `j-fall` 6 flakes, `j-tw`/`j-twinkle`/`j-fairy`/`j-glow`/`j-star`/`j-shim`/`j-glint` unchanged.
 - **Reduced motion:** same media query disables all `j-*` animations and hides `.j-glint`; Chromium direct-SVG check: 87 normal → 0 reduced, `prefers-reduced-motion` true, `.j-pop`/`.j-card`/`.j-bg`/`.j-freeze` opacity 1, `.j-glint` 0.
 - **Hero (v101):** unchanged motion set (no changes since v101).
+
+---
+
+## Appendix — Projects banner v10 motion (festive cards, CSS only)
+
+- **Assets:** `assets/projects-{dark,light}-v10.svg` (840×450, 226 123 / 226 212 B, `tools/build-projects.py`); same 17 `@keyframes` (`j-` prefix), CSS-only, only opacity/transform.
+- **Added animated elements per theme (129 via Web Animations API, up from 87):** per card 8 garland bulbs `.j-fairy` + 2 side baubles `.j-tw` + 1 centre charm `.j-tw` (star / snowflake), cap 5 mini stars `.j-tw`, glass 5 sparkles `.j-star`, 4 big snowflakes `.j-shim` (−1 static twinkle count each) — i.e. 25 extra animated nodes per card, plus unchanged header garland, snow, frost `.j-freeze` groups, caps, pops, glints.
+- **Reduced motion:** same media query disables every `j-*` animation and hides `.j-glint`; Chromium direct-SVG check: 129 normal → 0 reduced, `.j-pop`/`.j-card`/`.j-bg`/`.j-freeze` opacity 1, `.j-glint` 0; bulbs, charms, snowflakes and frost remain visible in the static frame.
