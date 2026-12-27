@@ -1,115 +1,150 @@
 #!/usr/bin/env python3
-"""Build the animated Projects README banner (dark + light, v7).
+"""Build the animated Projects README banner (dark + light, v8).
 
-Concept: "Orbital Mission Control" — a deep-space telemetry HUD (dark) and a
-daylight aerospace blueprint (light). 840x450 canvas with a 10px transparent
-strip on top and a 440px tall clipped window (r28). Two chamfered mission
-panels for the repositories (qubertuwu/whitelist in gold, qubertuwu/shlyuz in
-violet), star-chart grid, orbital rings, constellation lines, radar dial,
-telemetry bars and a glowing planet horizon. All copy is outline paths from
-data/projects-text-shapes.json (Golos Text SemiBold 600 for headings, repo
-names and body; JetBrains Mono for owner, meta, chips and links).
+Redesign in the About me v5 / Tech stack v3 language: 840x450 canvas with a
+10px transparent strip on top (iced glass window 840x440, r28), deep winter
+night/light gradient, aurora ribbons, a hanging garland with bulbs, baubles,
+bells and a star, icicles under the top rim, frost ferns in the corners and a
+snowy ridge village (pines, lit cabins, corner decorations, snowmen, front
+snow lip) along the bottom.
 
+Two wide showcase panels (qubertuwu/whitelist gold, qubertuwu/shlyuz violet — a new
+horizontal "winter showcase" layout in the same About v5 material) use the
+About v5 plaque material: About card glass gradient + sheen/ice reflection,
+About rim gradient, ABOUT-style continuous snow caps hugging the rounded top
+corners (capPath from tools/build-about.mjs) with icicles and highlights.
+All text is outline paths from data/projects-text-shapes.json (Golos Text
+SemiBold 600 for headings/repo names/body; JetBrains Mono for small meta,
+chips and links) shaped by tools/shape-projects-text.py.  Village defs
+(q-horizon, q-bg-decor, q-pine, q-gift, ...) are reused from the generated
+About v5 asset of the same theme so both banners stay pixel-consistent.
+
+Writes assets/projects-{dark,light}-v8.svg and data/readme-projects.html.
 CSS keyframes only; no fonts, scripts, SMIL or external resources.
-Writes assets/projects-{dark,light}-v7.svg and data/readme-projects.html.
 """
 import json
 import math
 import os
 import random
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "assets")
-VER = "v7"
+VER = "v8"
 TEXT = json.load(open(os.path.join(ROOT, "data/projects-text-shapes.json"), encoding="utf-8"))
+ABOUT = {t: open(os.path.join(OUT, "about-%s-v5.svg" % t), encoding="utf-8").read()
+         for t in ("dark", "light")}
 
 TITLE = "Qubert — Projects"
 ALT = ("Projects: qubertuwu/whitelist — HTML · ★ 9 — Проверенные VPN-конфиги vless/vmess/trojan/ss "
        "с TCP-проверкой и автообновлением каждый час. qubertuwu/shlyuz — Python · ★ 0 — Native desktop "
-       "VPN & tunnel client for OpenCode — Cloudflare WARP & VLESS/Reality. Animated mission-control "
-       "banner with orbital rings, star chart and telemetry panels.")
-DESC = ("Animated Projects banner in an orbital mission-control style: two chamfered telemetry panels — "
-        "whitelist (HTML, 9 stars) and shlyuz (Python, 0 stars) — over a star chart with concentric orbit "
-        "rings, a rotating radar sweep, constellation lines, signal bars, a planet horizon and satellite "
-        "track. Dark theme is deep-space HUD, light theme is an aerospace blueprint.")
+       "VPN & tunnel client for OpenCode — Cloudflare WARP & VLESS/Reality. Animated winter showcase with "
+       "wide glass panels, snow, frost and a snowy village.")
+DESC = ("Animated Projects banner in the About me winter style: two wide frosted glass showcase panels — "
+        "whitelist (HTML, 9 stars) and shlyuz (Python, 0 stars) — each under a continuous snow cap with icicles, "
+        "a hanging garland, icy outline folder and shield icons, frost ferns and falling snow above a "
+        "snowy village of pines, lit cabins, snowmen and gifts.")
+
+# ---------------------------------------------------------------------------
+# palettes (About v5 tokens, see tools/build-about.mjs palette())
+# ---------------------------------------------------------------------------
 
 DARK = dict(
     theme="dark",
-    bg0="#030711", bg1="#071326", bg2="#0B1D39",
-    grid="rgba(140,205,255,.075)", gridMajor="rgba(140,205,255,.14)",
-    star="#F2FBFF", starDim="rgba(190,225,255,.62)",
-    title="#F5FAFF", body="#DCEBFA", ownerGold="#FFD98C", ownerViolet="#D4C7FF",
-    linkGold="#FFD98C", linkViolet="#CFC2FF", chipText="#E8F3FF",
-    gold="#FFD166", violet="#B49CFF", cyan="#66DFFF",
-    panel0="rgba(18,38,70,.95)", panel1="rgba(5,12,27,.97)",
-    panelGoldEdge="rgba(255,209,102,.82)", panelVioletEdge="rgba(180,164,255,.86)",
-    panelInGold="rgba(255,209,102,.10)", panelInViolet="rgba(164,146,255,.12)",
-    divider="rgba(170,210,245,.32)", tick="rgba(170,215,255,.34)",
-    chipBg="rgba(10,24,46,.9)", chipGold="rgba(255,217,140,.58)", chipViolet="rgba(205,191,255,.6)",
+    bg0="#060B18", bg1="#0B1226", bg2="#121C33",
+    glow="rgba(76,195,242,.24)", glow2="rgba(34,211,238,.12)",
+    sheen="rgba(242,251,255,.12)", topBand="rgba(242,251,255,.16)",
+    rib1="rgba(34,211,238,.20)", rib2="rgba(165,228,255,.16)",
+    cardGlass=("#BE E4FF").replace(" ", ""),
+    title="#F2FBFF", body="#E8F3FF",
+    gold="#FFD98C", violet="#D4C7FF",
+    linkGold="#FFD98C", linkViolet="#CFC2FF",
+    chipText="#EAF4FF", count="#F2FBFF",
+    divider="rgba(207,228,250,.34)",
+    dotGold="#FFC857", dotViolet="#B49CFF",
+    tileGoldStroke="rgba(255,217,140,.78)", tileVioletStroke="rgba(205,191,255,.78)",
     iconGold="#FFE4A8", iconViolet="#E4DAFF",
     starA="#FFE59A", starB="#F5A623",
-    planet0="#123A60", planet1="#07162C", planetRim="rgba(102,223,255,.72)",
-    orbit="rgba(140,208,255,.30)", orbitBright="rgba(102,223,255,.55)",
-    halo="rgba(76,195,242,.20)", halo2="rgba(139,124,255,.16)",
-    glint="rgba(200,236,255,.22)", shadow="rgba(0,0,0,.55)",
-    radar1="rgba(102,223,255,.34)", radar2="rgba(102,223,255,0)",
+    capEdge="rgba(165,228,255,.62)", capHi="rgba(255,255,255,.82)",
+    capSh=("rgba(6,11,24,.55)", "rgba(6,11,24,.25)", "rgba(6,11,24,0)"),
+    rim=("rgba(242,251,255,.82)", "rgba(200,236,255,.46)", "rgba(76,195,242,.28)",
+         "rgba(76,195,242,.38)", "rgba(165,228,255,.68)"),
+    pillStroke="rgba(207,228,250,.46)", pillShadow="rgba(0,0,0,.46)",
+    chipBg=("#BE E4FF").replace(" ", ""),
+    snowDot="#F2FBFF", stump="#6B4530",
+    smA="#F2FBFF", smB="#C6E4FA", smHat="#16304F", smScarf="#E4572E",
+    spark="#F2FBFF", sparkGold="#FFD166",
 )
 
 LIGHT = dict(
     theme="light",
-    bg0="#F5FBFF", bg1="#E3F2FF", bg2="#CBE6FC",
-    grid="rgba(20,96,160,.09)", gridMajor="rgba(20,96,160,.18)",
-    star="#1A5B94", starDim="rgba(26,91,148,.52)",
-    title="#09213C", body="#123553", ownerGold="#8A5A0B", ownerViolet="#5737BE",
-    linkGold="#8A5A0B", linkViolet="#5737BE", chipText="#173959",
-    gold="#D98A00", violet="#6A4BD0", cyan="#0A86B8",
-    panel0="rgba(255,255,255,.96)", panel1="rgba(241,249,255,.97)",
-    panelGoldEdge="rgba(190,128,12,.88)", panelVioletEdge="rgba(106,75,208,.86)",
-    panelInGold="rgba(255,214,140,.38)", panelInViolet="rgba(206,192,255,.36)",
-    divider="rgba(22,86,140,.26)", tick="rgba(22,86,140,.38)",
-    chipBg="rgba(255,255,255,.92)", chipGold="rgba(183,120,8,.72)", chipViolet="rgba(106,75,208,.7)",
+    bg0="#F2FBFF", bg1="rgba(165,228,255,.72)", bg2="rgba(76,195,242,.34)",
+    glow="rgba(255,255,255,.9)", glow2="rgba(76,195,242,.14)",
+    sheen="rgba(255,255,255,.55)", topBand="rgba(255,255,255,.42)",
+    rib1="rgba(76,195,242,.16)", rib2="rgba(165,228,255,.20)",
+    cardGlass="#FFFFFF",
+    title="#0C2949", body="#123354",
+    gold="#8A5A0B", violet="#5737BE",
+    linkGold="#8A5A0B", linkViolet="#5737BE",
+    chipText="#1F3F63", count="#0C2949",
+    divider="rgba(76,195,242,.36)",
+    dotGold="#E08A00", dotViolet="#6C4BE0",
+    tileGoldStroke="rgba(199,141,25,.78)", tileVioletStroke="rgba(110,82,220,.72)",
     iconGold="#99630A", iconViolet="#5536BE",
     starA="#F8C653", starB="#E08A00",
-    planet0="#BFE2FB", planet1="#E8F6FF", planetRim="rgba(28,118,180,.72)",
-    orbit="rgba(24,106,170,.32)", orbitBright="rgba(10,134,184,.62)",
-    halo="rgba(76,195,242,.20)", halo2="rgba(139,124,255,.14)",
-    glint="rgba(255,255,255,.72)", shadow="rgba(20,62,105,.18)",
-    radar1="rgba(10,134,184,.28)", radar2="rgba(10,134,184,0)",
+    capEdge="rgba(76,195,242,.45)", capHi="rgba(255,255,255,.95)",
+    capSh=("rgba(18,28,51,.22)", "rgba(18,28,51,.09)", "rgba(18,28,51,0)"),
+    rim=("rgba(255,255,255,1)", "rgba(242,251,255,.9)", "rgba(124,180,220,.42)",
+         "rgba(76,195,242,.42)", "rgba(18,28,51,.22)"),
+    pillStroke="rgba(76,195,242,.5)", pillShadow="rgba(18,28,51,.16)",
+    chipBg="#FFFFFF",
+    snowDot="#FFFFFF", stump="#8A5A3C",
+    smA="#FFFFFF", smB="#CFE7F8", smHat="#27466E", smScarf="#E4572E",
+    spark="#FFFFFF", sparkGold="#F2B544",
 )
 
+# ---------------------------------------------------------------------------
+# CSS — CSS keyframes only, reduced-motion keeps the canonical static frame
+# ---------------------------------------------------------------------------
+
 CSS = (
-    ".j-bg{animation:j-fade .6s ease both}"
-    ".j-scene{animation:j-fade .7s ease both}"
-    ".j-panel{animation:j-panel .75s cubic-bezier(.2,.8,.24,1) var(--d,0ms) both}"
-    ".j-pop{animation:j-pop .55s cubic-bezier(.2,.8,.24,1) var(--d,0ms) both}"
-    ".j-orbit{transform-box:view-box;transform-origin:420px 454px;animation:j-orbit var(--od,26s) linear infinite}"
-    ".j-orbit-r{transform-box:view-box;transform-origin:420px 454px;animation:j-orbit var(--od,26s) linear infinite}"
-    ".j-sweep{transform-box:fill-box;transform-origin:center;animation:j-sweep 9s linear infinite}"
-    ".j-sweep2{transform-box:fill-box;transform-origin:center;animation:j-sweep 12s linear reverse infinite}"
-    ".j-tw{animation:j-tw var(--td,3.2s) ease-in-out var(--dl,0s) infinite alternate}"
-    ".j-blink{animation:j-blink var(--td,2.4s) steps(1,end) var(--dl,0s) infinite}"
-    ".j-signal{transform-box:fill-box;transform-origin:center bottom;animation:j-signal var(--td,1.8s) ease-in-out var(--dl,0s) infinite alternate}"
-    ".j-scan{animation:j-scan var(--sd,6s) linear var(--sl,0s) infinite}"
-    ".j-glint{opacity:0;animation:j-glint 10s linear var(--gd,0s) infinite}"
-    ".j-dash{animation:j-dash var(--dd,14s) linear infinite}"
-    ".j-float{animation:j-float var(--td,7s) ease-in-out var(--dl,0s) infinite alternate}"
-    "@keyframes j-fade{from{opacity:0}to{opacity:1}}"
-    "@keyframes j-panel{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}"
-    "@keyframes j-pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}"
-    "@keyframes j-orbit{to{transform:rotate(360deg)}}"
-    "@keyframes j-orbit-r{to{transform:rotate(-360deg)}}"
-    "@keyframes j-sweep{to{transform:rotate(360deg)}}"
-    "@keyframes j-sweep2{to{transform:rotate(360deg)}}"
-    "@keyframes j-tw{from{opacity:.25}to{opacity:1}}"
-    "@keyframes j-blink{0%,60%{opacity:1}61%,100%{opacity:.22}}"
-    "@keyframes j-signal{from{transform:scaleY(.35)}to{transform:scaleY(1)}}"
-    "@keyframes j-scan{0%{transform:translateX(-380px);opacity:0}8%{opacity:.55}92%{opacity:.55}100%{transform:translateX(390px);opacity:0}}"
-    "@keyframes j-glint{0%{opacity:0;transform:translateX(0)}2.5%{opacity:.5}11%{opacity:.5;transform:translateX(var(--gw,460px))}17%,100%{opacity:0;transform:translateX(var(--gw,460px))}}"
-    "@keyframes j-dash{to{stroke-dashoffset:-160}}"
-    "@keyframes j-float{from{transform:translateY(-1.6px)}to{transform:translateY(1.8px)}}"
-    "@media (prefers-reduced-motion:reduce){.j-bg,.j-scene,.j-panel,.j-pop,.j-orbit,.j-orbit-r,.j-sweep,.j-sweep2,.j-tw,.j-blink,.j-signal,.j-scan,.j-glint,.j-dash,.j-float,[class^='j-'],[class*=' j-']{animation:none!important}.j-glint{opacity:0}}"
+    ".j-bg{animation:j-bgin .6s ease both}"
+    ".j-scene{animation:j-scenein .7s ease both}"
+    ".j-card{animation:j-card .7s cubic-bezier(.22,.8,.24,1) var(--d,0ms) both}"
+    ".j-cap{transform-box:fill-box;transform-origin:center bottom;animation:j-cap 5.4s cubic-bezier(.22,.8,.25,1) var(--cd,0ms) both}"
+    ".j-pop{animation:j-pop .6s cubic-bezier(.22,.8,.24,1) var(--d,0ms) both}"
+    ".j-snow-a{animation:j-snow-a 9s linear infinite}"
+    ".j-snow-b{animation:j-snow-b 14s linear infinite}"
+    ".j-snow-c{animation:j-snow-c 21s linear infinite}"
+    ".j-fall{animation:j-fall var(--fd,11s) linear var(--dl,0s) infinite}"
+    ".j-tw{animation:j-tw var(--td,2.8s) ease-in-out var(--dl,0s) infinite alternate}"
+    ".j-twinkle{animation:j-twinkle var(--td,4.6s) ease-in-out var(--dl,0s) infinite alternate}"
+    ".j-fairy{animation:j-fairy var(--td,3.2s) ease-in-out var(--dl,0s) infinite}"
+    ".j-glow{animation:j-glow var(--td,3.8s) ease-in-out var(--dl,0s) infinite alternate}"
+    ".j-star{animation:j-star var(--td,2.6s) ease-in-out var(--dl,-.5s) infinite alternate;transform-box:fill-box;transform-origin:50% 50%}"
+    ".j-glint{opacity:0;animation:j-glint 9.4s linear var(--gd,0s) infinite}"
+    ".j-shim{animation:j-shim var(--td,5s) ease-in-out var(--dl,0s) infinite alternate}"
+    "@keyframes j-bgin{from{opacity:0}to{opacity:1}}"
+    "@keyframes j-scenein{from{opacity:0}to{opacity:1}}"
+    "@keyframes j-card{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}"
+    "@keyframes j-cap{0%{transform:scaleY(0);opacity:0}10%{opacity:1}100%{transform:scaleY(1);opacity:1}}"
+    "@keyframes j-pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}"
+    "@keyframes j-snow-a{0%{transform:translate(0,-440px)}50%{transform:translate(-5px,-220px)}100%{transform:translate(0,0)}}"
+    "@keyframes j-snow-b{0%{transform:translate(0,-440px)}50%{transform:translate(6px,-220px)}100%{transform:translate(0,0)}}"
+    "@keyframes j-snow-c{0%{transform:translate(0,-440px)}50%{transform:translate(-7px,-220px)}100%{transform:translate(0,0)}}"
+    "@keyframes j-fall{0%{transform:translate(-8px,-460px);opacity:0}7%{opacity:.9}50%{transform:translate(8px,-230px)}93%{opacity:.85}100%{transform:translate(-5px,0);opacity:0}}"
+    "@keyframes j-tw{from{opacity:.3}to{opacity:1}}"
+    "@keyframes j-twinkle{from{opacity:.15}to{opacity:.95}}"
+    "@keyframes j-fairy{0%,100%{opacity:1}50%{opacity:.52}}"
+    "@keyframes j-glow{from{opacity:.66}to{opacity:1}}"
+    "@keyframes j-star{from{opacity:.74;transform:scale(.94)}to{opacity:1;transform:scale(1.08)}}"
+    "@keyframes j-glint{0%{opacity:0;transform:translateX(0)}3%{opacity:.32}15%{opacity:.32;transform:translateX(var(--gw,420px))}21%,100%{opacity:0;transform:translateX(var(--gw,420px))}}"
+    "@keyframes j-shim{from{opacity:.38}to{opacity:.92}}"
+    "@media (prefers-reduced-motion:reduce){.j-bg,.j-scene,.j-card,.j-cap,.j-pop,.j-snow-a,.j-snow-b,.j-snow-c,.j-fall,.j-tw,.j-twinkle,.j-fairy,.j-glow,.j-star,.j-glint,.j-shim,[class^='j-'],[class*=' j-']{animation:none!important}.j-glint{opacity:0}}"
 )
+
+R = random.Random(20261227)
 
 
 def f(v, p=1):
@@ -117,36 +152,33 @@ def f(v, p=1):
     return "0" if s in ("-0", "") else s
 
 
-def T(style, s, x, y, fill, op=None, extra=""):
+def T(style, s, x, y, fill, anchor="start", op=None, extra=""):
     e = TEXT[style + "|" + s]
+    w = e["width"]
+    if anchor == "end":
+        x -= w
+    elif anchor == "middle":
+        x -= w / 2
     o = ' opacity="%s"' % f(op, 2) if op is not None else ""
-    return '<path d="%s" transform="translate(%s %s)" fill="%s"%s%s/>' % (
-        e["d"], f(x, 1), f(y, 1), fill, o, extra)
+    return '<path d="%s" transform="translate(%s %s)" fill="%s"%s%s/>' % (e["d"], f(x, 1), f(y, 1), fill, o, extra)
 
 
 def tw(style, s):
     return TEXT[style + "|" + s]["width"]
 
 
-def Tscaled(style, s, x, y, scale, fill, anchor="start"):
-    e = TEXT[style + "|" + s]
-    w = e["width"] * scale
-    if anchor == "middle":
-        x -= w / 2
-    elif anchor == "end":
-        x -= w
-    return '<g transform="translate(%s %s) scale(%s)"><path d="%s" fill="%s"/></g>' % (
-        f(x, 2), f(y, 2), f(scale, 3), e["d"], fill)
-
+# ---------------------------------------------------------------------------
+# geometry primitives
+# ---------------------------------------------------------------------------
 
 def sparkle_d(r):
     k = r * 0.16
-    pts = [(-r, 0), (-k, -k), (0, -r), (k, -k), (r, 0), (k, k), (0, r), (-k, k)]
-    d = "M%s 0" % f(-r)
-    ctrl = [(pts[0], pts[1], pts[2]), (pts[2], pts[3], pts[4]), (pts[4], pts[5], pts[6]), (pts[6], pts[7], pts[0])]
-    for a, c, b in ctrl:
-        d += "Q%s %s %s %s" % (f(c[0]), f(c[1]), f(b[0]), f(b[1]))
-    return d + "Z"
+    segs = [((k, -k), (k, -k), (r, 0)), ((k, k), (k, k), (0, r)),
+            ((-k, k), (-k, k), (-r, 0)), ((-k, -k), (-k, -k), (0, -r))]
+    out = "M0 %s" % f(-r)
+    for c1, c2, en in segs:
+        out += "C%s %s %s %s %s %s" % (f(c1[0]), f(c1[1]), f(c2[0]), f(c2[1]), f(en[0]), f(en[1]))
+    return out + "Z"
 
 
 def star_d(r, inner=0.44):
@@ -158,15 +190,122 @@ def star_d(r, inner=0.44):
     return "M" + "L".join(pts) + "Z"
 
 
-def poly(points):
-    return "M" + "L".join("%s %s" % (f(x, 2), f(y, 2)) for x, y in points) + "Z"
+def flake_d(r, branches=True):
+    out = []
+    for k in range(6):
+        a = math.radians(k * 60)
+        dx, dy = math.cos(a), math.sin(a)
+        px, py = -dy, dx
+        out.append("M0 0L%s %s" % (f(r * dx), f(r * dy)))
+        if branches:
+            for frac, bl in ((0.42, 0.30), (0.70, 0.21)):
+                bx, by = r * frac * dx, r * frac * dy
+                for sgn in (-1, 1):
+                    ex = bx + r * bl * (dx * 0.62 + sgn * px)
+                    ey = by + r * bl * (dy * 0.62 + sgn * py)
+                    out.append("M%s %sL%s %s" % (f(bx), f(by), f(ex), f(ey)))
+    return "".join(out)
 
 
-def chamfer(x, y, w, h, tl=14, br=14):
-    """Asymmetric HUD panel: top-left and bottom-right corners cut."""
-    return ("M%s %sH%sV%sL%s %sH%sV%sZ" % (
-        f(x + tl), f(y), f(x + w), f(y + h - br), f(x + w - br), f(y + h), f(x), f(y + tl)))
+def qpt(xa, ya, cx, cy, xb, yb, t):
+    u = 1 - t
+    return (u * u * xa + 2 * u * t * cx + t * t * xb, u * u * ya + 2 * u * t * cy + t * t * yb)
 
+
+def cap_path(w, r, t=9.0, amp=2.2, waves=7, hang=20.0, p=1):
+    """Continuous snow blanket over a rounded panel (ported from build-about.mjs)."""
+    H = hang
+    R0 = r + 2
+    k = 0.5523 * R0
+    d = ("M-2 %sV%sC-2 %s %s -2 %s -2H%sC%s -2 %s %s %s %sV%s" % (
+        f(H, p), f(r - 2, p), f(r - 2 - k, p), f(r - 2 - k, p), f(r - 2, p),
+        f(w - r + 2, p), f(w - r + 2 + k, p), f(w + 2, p), f(r - 2 - k, p), f(w + 2, p), f(r - 2, p), f(H, p)))
+    xa = w - r * 0.55
+    xb = r * 0.55
+    step = (xa - xb) / waves
+    d += "C%s %s %s %s %s %s" % (f(w - 2, p), f(H + 2.4, p), f(xa + 6, p), f(t + 3, p), f(xa, p), f(t + 2, p))
+    for i in range(waves):
+        sx = xa - i * step
+        ex = xa - (i + 1) * step
+        mx = (sx + ex) / 2
+        dip = t - amp * 0.6 if i % 2 else t + amp * 0.5
+        ctl = t - amp * 2.1 if i % 2 else t + amp * 2.3
+        d += "Q%s %s %s %s" % (f(mx, p), f(ctl, p), f(ex, p), f(dip, p))
+    d += "C%s %s 2 %s -2 %sZ" % (f(xb - 6, p), f(t + 3, p), f(H + 2.4, p), f(H, p))
+    return d
+
+
+def icicle(x, y, w, length, op=0.9):
+    return ('<path d="M%s %sh%sL%s %sZ" fill="url(#j-iceGrad)" opacity="%s"/>' % (
+        f(x - w / 2, 2), f(y), f(w, 2), f(x + w * 0.06, 2), f(y + length), f(op, 2)))
+
+
+def frost_fern(x, y, rot, s, col, op, sw=1.0):
+    d = ("M0 0C10 2 22 1 36 -2M7 1L13 -7M13 1L12 8M15 1L22 -8M21 0L27 8M23 -0.5L30 -8M29 -1L34 5"
+         "M2 1C-3 4 -7 8 -11 14M-2 4L-7 2M-5 7L-2 11M28 0C33 3 39 4 45 2M32 1L36 7")
+    return ('<g transform="translate(%s %s) rotate(%s) scale(%s)" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round" opacity="%s">'
+            '<path d="%s"/><path d="M0 0L36 -2" stroke-width="%s" opacity=".5"/><path d="%s"/></g>' % (
+                f(x), f(y), f(rot), f(s, 2), col, f(sw, 2), f(op, 2), d, f(sw * 1.5, 2),
+                "M4 2L8 -3M10 2L15 -4M19 1L25 -5M24 0L28 6"))
+
+
+# ---------------------------------------------------------------------------
+# extract reusable About v5 village/decoration defs (same theme)
+# ---------------------------------------------------------------------------
+
+_REF_RE = re.compile(r'(?:url\(#|href="#)([A-Za-z0-9_-]+)')
+_TOKEN_RE = re.compile(r'<(/?)([a-zA-Z]+)\b[^>]*?(/?)>')
+
+
+def grab(s, id_):
+    m = re.search(r'<([a-zA-Z]+)\b[^>]*\bid="' + re.escape(id_) + r'"[^>]*>', s)
+    if not m:
+        raise KeyError("missing id %s" % id_)
+    tag = m.group(1)
+    start = m.start()
+    if m.group(0).endswith("/>"):
+        return s[start:m.end()]
+    depth = 0
+    for mm in _TOKEN_RE.finditer(s, start):
+        closing, t, selfclose = mm.group(1), mm.group(2), mm.group(3)
+        if t != tag:
+            continue
+        if closing:
+            depth -= 1
+            if depth == 0:
+                return s[start:mm.end()]
+        elif not selfclose:
+            depth += 1
+    raise ValueError("unbalanced %s" % id_)
+
+
+def about_resolve(theme, roots):
+    """Collect elements (defs/gradients/groups) transitively referenced from roots."""
+    s = ABOUT[theme]
+    out = []
+    seen = set()
+    todo = list(roots)
+    while todo:
+        id_ = todo.pop()
+        if id_ in seen:
+            continue
+        seen.add(id_)
+        el = grab(s, id_)
+        if id_ not in ("q-horizon", "q-bg-decor"):
+            out.append(el)
+        for r in _REF_RE.findall(el):
+            if r not in seen and r not in ("j-frameClip",):
+                todo.append(r)
+    return "".join(out)
+
+
+def about_content(theme, id_):
+    return grab(ABOUT[theme], id_)
+
+
+# ---------------------------------------------------------------------------
+# defs
+# ---------------------------------------------------------------------------
 
 def lin(id_, stops, x1=0, y1=0, x2=0, y2=1):
     body = "".join('<stop offset="%s" stop-color="%s"%s/>' % (
@@ -182,35 +321,93 @@ def rad(id_, stops, cx=0.5, cy=0.5, r=0.5):
     return '<radialGradient id="%s" cx="%s" cy="%s" r="%s">%s</radialGradient>' % (id_, f(cx, 2), f(cy, 2), f(r, 2), body)
 
 
-def defs(p):
+def defs(p, theme):
     d = []
     a = d.append
     a("<style><![CDATA[%s]]></style>" % CSS)
-    a(lin("j-bg", [(0, p["bg0"]), (0.55, p["bg1"]), (1, p["bg2"])]))
-    a(rad("j-haloA", [(0, p["halo"]), (0.55, p["halo"], 0.4), (1, p["halo"], 0)]))
-    a(rad("j-haloB", [(0, p["halo2"]), (0.55, p["halo2"], 0.4), (1, p["halo2"], 0)]))
-    a(lin("j-planet", [(0, p["planet0"]), (0.35, p["planet0"]), (1, p["planet1"])]))
-    a(lin("j-planetRim", [(0, "rgba(255,255,255,0)"), (0.42, p["planetRim"]), (0.58, p["planetRim"]), (1, "rgba(255,255,255,0)")], 0, 0, 1, 0))
-    a(rad("j-sweep", [(0, p["radar1"]), (0.68, p["radar1"], 0.34), (1, p["radar2"])]))
-    a(lin("j-panel", [(0, p["panel0"]), (0.55, p["panel0"]), (1, p["panel1"])]))
-    a(rad("j-inGold", [(0, p["panelInGold"]), (0.6, p["panelInGold"], 0.4), (1, p["panelInGold"], 0)]))
-    a(rad("j-inViolet", [(0, p["panelInViolet"]), (0.6, p["panelInViolet"], 0.4), (1, p["panelInViolet"], 0)]))
-    a(lin("j-glint", [(0, "rgba(255,255,255,0)"), (0.5, p["glint"]), (1, "rgba(255,255,255,0)")], 0, 0, 1, 0))
-    a(lin("j-iconGold", [(0, "rgba(255,209,102,.24)" if p["theme"] == "dark" else "rgba(255,235,190,.96)"),
-                         (1, "rgba(255,209,102,.05)" if p["theme"] == "dark" else "rgba(255,218,140,.9)")]))
-    a(lin("j-iconViolet", [(0, "rgba(180,164,255,.26)" if p["theme"] == "dark" else "rgba(233,226,255,.96)"),
-                           (1, "rgba(180,164,255,.06)" if p["theme"] == "dark" else "rgba(211,198,255,.9)")]))
+    a(lin("j-bg", [(0, p["bg0"]), (0.56, p["bg1"]), (1, p["bg2"])]))
+    a(rad("j-glow", [(0, p["glow"]), (0.5, p["glow2"]), (1, p["glow"])]))
+    a(lin("j-top", [(0, p["topBand"]), (1, "rgba(242,251,255,0)")]))
+    gloss = "rgba(242,251,255,.10)" if theme == "dark" else "rgba(255,255,255,.24)"
+    side = "rgba(165,228,255,.16)" if theme == "dark" else "rgba(255,255,255,.58)"
+    a(rad("j-sheen", [(0, gloss), (0.55, gloss, 0.55), (1, gloss, 0)]))
+    a(lin("j-left", [(0, side), (1, side, 0)], 0, 0, 1, 0))
+    a(lin("j-right", [(0, side), (1, side, 0)], 1, 0, 0, 0))
+    a("<pattern id=\"j-noise\" width=\"22\" height=\"22\" patternUnits=\"userSpaceOnUse\">"
+      "<circle cx=\"4\" cy=\"5\" r=\".7\" fill=\"%s\"/><circle cx=\"15\" cy=\"16\" r=\".5\" fill=\"%s\"/></pattern>" % (
+          ("rgba(242,251,255,.14)" if theme == "dark" else "rgba(18,28,51,.06)",) * 2))
+    if theme == "dark":
+        a(rad("j-rib1", [(0, "#22D3EE", 0.24), (0.55, "#22D3EE", 0.13), (1, "#22D3EE", 0)]))
+        a(rad("j-rib2", [(0, "#A5E4FF", 0.22), (0.55, "#A5E4FF", 0.12), (1, "#A5E4FF", 0)]))
+        a(rad("j-bokeh", [(0, "#A5E4FF", 0.20), (1, "#A5E4FF", 0)]))
+    else:
+        a(rad("j-rib1", [(0, "#4CC3F2", 0.18), (0.55, "#4CC3F2", 0.10), (1, "#4CC3F2", 0)]))
+        a(rad("j-rib2", [(0, "#4CC3F2", 0.14), (0.55, "#4CC3F2", 0.08), (1, "#4CC3F2", 0)]))
+        a(rad("j-bokeh", [(0, "#F2FBFF", 0.60), (1, "#F2FBFF", 0)]))
+
+    # card glass = About v5 plaque fill (+ subtle per-accent tints)
+    if theme == "dark":
+        a(lin("j-card", [(0, "rgba(190,228,255,.26)"), (0.22, "rgba(100,165,230,.16)"),
+                         (0.55, "rgba(32,62,110,.58)"), (1, "rgba(12,24,46,.88)")]))
+        a(rad("j-tintGold", [(0, "rgba(255,209,102,.20)"), (0.55, "rgba(255,209,102,.06)"), (1, "rgba(255,209,102,0)")]))
+        a(rad("j-tintViolet", [(0, "rgba(139,124,255,.24)"), (0.55, "rgba(139,124,255,.07)"), (1, "rgba(139,124,255,0)")]))
+    else:
+        a(lin("j-card", [(0, "rgba(255,255,255,.98)"), (0.3, "rgba(246,252,255,.93)"),
+                         (0.68, "rgba(226,244,255,.88)"), (1, "rgba(204,235,252,.82)")]))
+        a(rad("j-tintGold", [(0, "rgba(255,224,160,.50)"), (0.55, "rgba(255,232,186,.18)"), (1, "rgba(255,236,200,0)")]))
+        a(rad("j-tintViolet", [(0, "rgba(206,192,255,.46)"), (0.55, "rgba(220,210,255,.16)"), (1, "rgba(230,224,255,0)")]))
+    a(lin("j-rim", [(0, p["rim"][0]), (0.2, p["rim"][1]), (0.46, p["rim"][2]), (0.72, p["rim"][3]), (1, p["rim"][4])], 0, 0, 1, 1))
+    a(lin("j-sheenA", [(0, "rgba(242,251,255,.17)" if theme == "dark" else "rgba(255,255,255,.9)"),
+                       (0.62, "rgba(242,251,255,.045)" if theme == "dark" else "rgba(255,255,255,.2)"),
+                       (1, "rgba(242,251,255,0)")], 0, 0, 0.4, 1))
+    a(lin("j-sheenB", [(0, "rgba(242,251,255,.08)" if theme == "dark" else "rgba(255,255,255,.45)"),
+                       (1, "rgba(242,251,255,0)")], 0, 0, 0.4, 1))
+    a(lin("j-iceRefl", [(0, "rgba(76,195,242,.18)" if theme == "dark" else "rgba(76,195,242,.16)"),
+                        (1, "rgba(76,195,242,0)")], 0, 1, 0, 0))
+    a(lin("j-bot", [(0, "rgba(76,195,242,0)"), (0.5, "rgba(76,195,242,.5)" if theme == "dark" else "rgba(76,195,242,.38)"), (1, "rgba(76,195,242,0)")], 0, 0, 1, 0))
+    a(lin("j-cap", [(0, "rgba(242,251,255,.98)"), (0.5, "rgba(242,251,255,.92)"), (1, "rgba(196,230,250,.76)")]))
+    a(lin("j-capSh", [(0, p["capSh"][0]), (0.55, p["capSh"][1]), (1, p["capSh"][2])]))
+    a(lin("j-iceGrad", [(0, "#FFFFFF"), (1, "#A5E4FF")]))
+    a(lin("j-chip", [(0, "rgba(190,228,255,.16)" if theme == "dark" else "rgba(255,255,255,.94)"),
+                     (1, "rgba(12,24,46,.44)" if theme == "dark" else "rgba(222,241,255,.88)")]))
+    a(lin("j-pill", [(0, "rgba(190,228,255,.18)" if theme == "dark" else "rgba(255,255,255,.96)"),
+                     (1, "rgba(12,24,46,.52)" if theme == "dark" else "rgba(224,242,255,.9)")]))
+    a(lin("j-tileGold", [(0, "rgba(255,209,102,.22)" if theme == "dark" else "rgba(255,244,214,.97)"),
+                         (1, "rgba(255,209,102,.05)" if theme == "dark" else "rgba(255,224,160,.74)")]))
+    a(lin("j-tileViolet", [(0, "rgba(180,164,255,.24)" if theme == "dark" else "rgba(238,233,255,.97)"),
+                           (1, "rgba(180,164,255,.06)" if theme == "dark" else "rgba(211,200,255,.78)")]))
     a(lin("j-starGrad", [(0, p["starA"]), (1, p["starB"])]))
-    a(rad("j-led", [(0, "rgba(102,223,255,.55)"), (0.55, "rgba(102,223,255,.22)"), (1, "rgba(102,223,255,0)")]))
-    a('<pattern id="j-gridS" width="28" height="28" patternUnits="userSpaceOnUse">'
-      '<path d="M28 0H0V28" fill="none" stroke="%s" stroke-width=".6"/></pattern>' % p["grid"])
-    a('<pattern id="j-gridL" width="112" height="112" patternUnits="userSpaceOnUse">'
-      '<path d="M112 0H0V112" fill="none" stroke="%s" stroke-width=".8"/>'
-      '<path d="M0 0h5M0 0v5" fill="none" stroke="%s" stroke-width="1"/></pattern>' % (p["gridMajor"], p["gridMajor"]))
-    a('<clipPath id="j-win"><rect x="0" y="10" width="840" height="440" rx="28"/></clipPath>')
-    a('<clipPath id="j-cardL"><path d="%s"/></clipPath>' % chamfer(28, 108, 384, 270))
-    a('<clipPath id="j-cardR"><path d="%s"/></clipPath>' % chamfer(428, 108, 384, 270))
+    a(rad("j-bulbHalo", [(0, "rgba(255,246,216,.62)"), (1, "rgba(255,246,216,0)")]))
+    a(rad("j-windowGlow", [(0, "rgba(255,201,90,.55)"), (1, "rgba(255,201,90,0)")]))
+    a(lin("j-sweep", [(0, "rgba(255,255,255,0)"), (0.5, "rgba(255,255,255,.55)"), (1, "rgba(255,255,255,0)")], 0, 0, 1, 0))
+    a(lin("j-smA", [(0, p["smA"]), (1, p["smB"])]))
+    a(lin("j-snow", [(0, "#F2FBFF"), (1, "rgba(165,228,255,.82)")]))
+
+    # cap path for cards + pill
+    a('<path id="j-capWide" d="%s"/>' % cap_path(784, 22, t=9.5, amp=2.2, waves=11, hang=20))
+    pw = 13 + tw("pill", "2 REPOS") + 8 + 3 + 8 + 11 + 4 + 4 + tw("count", "9") + 12
+    a('<path id="j-capPill" d="%s"/>' % cap_path(pw, 14, t=4.8, amp=1.2, waves=4, hang=10))
+
+    # About village + decoration definitions (same theme)
+    a(about_resolve(theme, ["q-horizon", "q-bg-decor", "q-flk", "q-ball", "q-bell", "q-snow", "q-seal", "q-sealglow"]))
+
+    a('<clipPath id="j-frame"><rect x="0" y="10" width="840" height="440" rx="28"/></clipPath>')
+    a('<clipPath id="j-panelL"><rect x="28" y="98" width="784" height="134" rx="22"/></clipPath>')
+    a('<clipPath id="j-panelR"><rect x="28" y="240" width="784" height="134" rx="22"/></clipPath>')
     return "<defs>" + "".join(d) + "</defs>"
+
+
+# ---------------------------------------------------------------------------
+# header + garland + icons
+# ---------------------------------------------------------------------------
+
+ICON_FOLDER = ("M3.4 6.6c0-1.2 1-2.2 2.2-2.2h4.2c.6 0 1.2.26 1.6.72l1.1 1.18h6.1c1.2 0 2.2 1 2.2 2.2v9"
+               "c0 1.2-1 2.2-2.2 2.2H5.6c-1.2 0-2.2-1-2.2-2.2Z")
+ICON_SHIELD = "M12 2.8l7.6 2.8v5.8c0 4.7-3.1 8.3-7.6 9.8-4.5-1.5-7.6-5.1-7.6-9.8V5.6Z"
+ICON_CHECK = "M8.4 12.1l2.5 2.5 4.8-5.1"
+ICON_EXT = 'M5 9.4V4.2h5.2M10.4 3.6L4 10M8.6 6.2H4.2v5.6h5.6V7.6'
+FOLDER_SEAL = ("M36 41.2h5.7l2 2.1h9c.8 0 1.4.6 1.4 1.4v8.2c0 .8-.6 1.4-1.4 1.4H36c-.8 0-1.4-.6-1.4-1.4V42.6"
+               "c0-.8.6-1.4 1.4-1.4Z")
 
 
 def backdrop(p, rng):
@@ -218,402 +415,445 @@ def backdrop(p, rng):
     s = []
     s.append('<rect x="0" y="10" width="840" height="440" fill="%s"/>' % p["bg0"])
     s.append('<rect x="0" y="10" width="840" height="440" fill="url(#j-bg)"/>')
-    # blueprint / star-chart grid
-    s.append('<rect x="0" y="10" width="840" height="440" fill="url(#j-gridS)"/>')
-    s.append('<rect x="0" y="10" width="840" height="440" fill="url(#j-gridL)"/>')
-    # soft nebula / daylight glows
-    s.append('<ellipse cx="176" cy="48" rx="270" ry="130" fill="url(#j-haloA)"/>')
-    s.append('<ellipse cx="704" cy="352" rx="290" ry="150" fill="url(#j-haloB)"/>')
-    # faint perspective axis lines converging at orbital center
-    cx0, cy0 = 420, 454
-    axes = []
-    for ang in range(205, 336, 13):
-        a = math.radians(ang)
-        x1, y1 = cx0 + math.cos(a) * 92, cy0 + math.sin(a) * 92
-        x2, y2 = cx0 + math.cos(a) * 520, cy0 + math.sin(a) * 520
-        axes.append("M%s %sL%s %s" % (f(x1), f(y1), f(x2), f(y2)))
-    s.append('<path d="%s" fill="none" stroke="%s" stroke-width=".7" opacity="%s"/>' % (
-        "".join(axes), p["orbit"], ".55" if dark else ".45"))
-    # starfield (densely scattered, tiny) + a few bright stars with plus flares
-    for i in range(74):
-        x = rng.uniform(8, 832)
-        y = rng.uniform(16, 438)
-        r = rng.uniform(0.45, 1.25)
-        op = rng.uniform(0.22, 0.78)
+    s.append('<ellipse cx="420" cy="52" rx="344" ry="86" fill="url(#j-glow)"/>')
+    s.append('<rect x="0" y="10" width="840" height="20" fill="url(#j-top)"/>')
+    s.append('<rect x="0" y="10" width="86" height="440" fill="url(#j-left)"/>')
+    s.append('<rect x="754" y="10" width="86" height="440" fill="url(#j-right)"/>')
+    s.append('<ellipse cx="168" cy="34" rx="230" ry="36" fill="url(#j-sheen)" opacity=".6" transform="rotate(-4 168 34)"/>')
+    s.append('<ellipse cx="690" cy="86" rx="200" ry="32" fill="url(#j-sheen)" opacity=".45" transform="rotate(-4 690 86)"/>')
+    s.append('<rect x="0" y="10" width="840" height="440" fill="url(#j-noise)"/>')
+    # soft aurora glows (About v5 radial ellipses)
+    s.append('<ellipse cx="300" cy="42" rx="300" ry="40" fill="url(#j-rib1)"/>')
+    s.append('<ellipse cx="560" cy="80" rx="280" ry="38" fill="url(#j-rib2)"/>')
+    # slow drifting bokeh
+    s.append('<g class="j-glow" style="--td:7s;--dl:-2s">')
+    for x, y, r in ((142, 84, 15), (92, 38, 9), (186, 100, 7), (642, 92, 12), (762, 104, 9),
+                    (24, 190, 12), (820, 160, 13), (524, 92, 10), (296, 30, 6)):
+        s.append('<circle cx="%s" cy="%s" r="%s" fill="url(#j-bokeh)"/>' % (f(x), f(y), f(r)))
+    s.append('</g>')
+    # tiny static starfield plus signs
+    plus = []
+    for x, y in ((30, 34), (60, 74), (128, 26), (240, 58), (312, 24), (404, 42), (498, 22), (604, 40),
+                 (694, 22), (772, 58), (812, 30), (14, 304), (826, 302), (14, 214), (828, 206)):
+        r = rng.uniform(1.5, 2.6)
+        plus.append("M%s %sH%sM%s %sV%s" % (f(x - r), f(y), f(x + r), f(x), f(y - r), f(y + r)))
+    s.append('<path d="%s" fill="none" stroke="%s" stroke-width=".8" stroke-linecap="round" opacity="%s"/>' % (
+        "".join(plus), "rgba(242,251,255,.46)" if dark else "rgba(18,28,51,.30)", ".58" if dark else ".52"))
+    for i in range(15):
+        x = rng.uniform(16, 824)
+        y = rng.uniform(16, 392)
+        r = rng.uniform(0.5, 1.15)
         s.append('<circle cx="%s" cy="%s" r="%s" fill="%s" opacity="%s"/>' % (
-            f(x), f(y), f(r, 2), p["star"], f(op * (1.0 if dark else .62), 2)))
-    for x, y, r in ((66, 84, 2.2), (150, 22, 1.8), (238, 92, 2.1), (520, 26, 2.0), (636, 72, 2.3),
-                    (760, 28, 1.9), (812, 146, 2.2), (24, 268, 1.9), (822, 318, 2.0), (404, 94, 1.7)):
-        s.append('<g class="j-tw" style="--td:%ss;--dl:%ss"><path d="%s" transform="translate(%s %s)" fill="%s"/>'
-                 '<path d="M%s %sH%sM%s %sV%s" stroke="%s" stroke-width=".65" stroke-linecap="round" opacity="%s"/></g>' % (
-                     f(rng.uniform(2.6, 4.8), 2), f(-rng.uniform(0, 4), 2), sparkle_d(r), f(x), f(y), p["star"],
-                     f(x - r * 2.2), f(y), f(x + r * 2.2), f(x), f(y - r * 2.2), f(y + r * 2.2),
-                     p["star"], ".38" if dark else ".32"))
-    # constellation lines in the upper corners
-    const = [(16, 128), (54, 108), (92, 124), (128, 92), (170, 106)]
-    const2 = [(676, 76), (712, 58), (748, 84), (790, 66), (826, 92)]
-    for pts, col in ((const, p["orbit"]), (const2, p["orbit"])):
-        line_d = "M" + "L".join("%s %s" % (f(x), f(y)) for x, y in pts)
-        s.append('<path d="%s" fill="none" stroke="%s" stroke-width=".8" stroke-dasharray="2 4"/>' % (line_d, col))
-        for x, y in pts:
-            s.append('<circle cx="%s" cy="%s" r="1.7" fill="%s" opacity=".9"/>' % (f(x), f(y), p["star"]))
+            f(x), f(y), f(r, 2), p["snowDot"], f(rng.uniform(0.22, 0.5), 2)))
     return "".join(s)
 
 
-def emblem(p):
-    """Header HUD emblem: planet with tilted orbit ring and pulsing satellite."""
-    dark = p["theme"] == "dark"
-    cx, cy = 48, 48
+def garland(p):
+    """Top fairy-light garland between title and repo pill."""
+    x0, y0, cx, cy, x1, y1 = 222, 17, 456, 60, 690, 17
     s = []
-    s.append('<g class="j-pop" style="--d:60ms">')
-    s.append('<circle cx="%s" cy="%s" r="27" fill="url(#j-haloA)"/>' % (f(cx), f(cy)))
-    # outer tech ring with breaks
-    s.append('<circle cx="%s" cy="%s" r="23" fill="%s" stroke="%s" stroke-width="1.1"/>' % (
-        f(cx), f(cy), "rgba(8,20,40,.82)" if dark else "rgba(255,255,255,.82)", p["panelGoldEdge"]))
-    s.append('<g class="j-sweep" style="--td:14s"><path d="M%s %sa23 23 0 0 1 15.5-6" fill="none" stroke="%s" stroke-width="2.2" stroke-linecap="round"/></g>' % (
-        f(cx - 23), f(cy), p["cyan"]))
-    for ang in range(0, 360, 45):
-        a = math.radians(ang + 22.5)
-        x1, y1 = cx + math.cos(a) * 25.4, cy + math.sin(a) * 25.4
-        x2, y2 = cx + math.cos(a) * 28, cy + math.sin(a) * 28
-        s.append('<path d="M%s %sL%s %s" stroke="%s" stroke-width="1" stroke-linecap="round" opacity=".7"/>' % (
-            f(x1), f(y1), f(x2), f(y2), p["panelGoldEdge"]))
-    # core planet
-    s.append('<circle cx="%s" cy="%s" r="13" fill="url(#j-planet)" stroke="%s" stroke-width=".8"/>' % (f(cx), f(cy), p["planetRim"]))
-    # orbit ring rotated
-    s.append('<g transform="rotate(-26 %s %s)"><ellipse cx="%s" cy="%s" rx="21" ry="7.4" fill="none" stroke="%s" stroke-width="1.15"/>'
-             '<circle cx="%s" cy="%s" r="2.2" fill="%s"/></g>' % (f(cx), f(cy), f(cx), f(cy), p["orbitBright"], f(cx + 19), f(cy + 0.5), p["star"]))
-    s.append('</g>')
+    s.append('<path d="M%s %sQ%s %s %s %s" fill="none" stroke="%s" stroke-width="1"/>' % (
+        f(x0), f(y0), f(cx), f(cy), f(x1), f(y1),
+        "rgba(242,251,255,.5)" if p["theme"] == "dark" else "rgba(18,28,51,.36)"))
+    for xa, ya in ((x0, y0), (x1, y1)):
+        s.append('<circle cx="%s" cy="%s" r="2.6" fill="#FFD166"/>' % (f(xa), f(ya)))
+    bulb_cols = ["#EF4444", "#FFD166", "#A5E4FF", "#22D3EE", "#FFD166", "#EF4444", "#A5E4FF", "#FFD166"]
+    for i, t in enumerate((0.06, 0.15, 0.31, 0.38, 0.61, 0.68, 0.84, 0.94)):
+        x, y = qpt(x0, y0, cx, cy, x1, y1, t)
+        col = bulb_cols[i]
+        s.append('<g class="j-fairy" style="--td:%ss;--dl:%ss">' % (f(2.8 + (i % 4) * 0.5, 2), f(-(i % 5) * 0.55, 2)))
+        s.append('<path d="M%s %sv3.6" stroke="%s" stroke-width=".8" fill="none"/>' % (f(x), f(y), "rgba(242,251,255,.42)" if p["theme"] == "dark" else "rgba(18,28,51,.32)"))
+        s.append('<circle cx="%s" cy="%s" r="3.6" fill="url(#j-bulbHalo)"/>' % (f(x), f(y + 5.2)))
+        s.append('<circle cx="%s" cy="%s" r="2.15" fill="%s"/>' % (f(x), f(y + 5.2), col))
+        s.append('<circle cx="%s" cy="%s" r=".62" fill="#FFFFFF" opacity=".85"/>' % (f(x - 0.6), f(y + 4.5)))
+        s.append('</g>')
+    cord = "rgba(242,251,255,.42)" if p["theme"] == "dark" else "rgba(18,28,51,.32)"
+    # hanging gold star
+    xs, ys = qpt(x0, y0, cx, cy, x1, y1, 0.235)
+    s.append('<g class="j-tw" style="--td:3.6s;--dl:-.8s"><path d="M%s %sv7" stroke="%s" stroke-width=".8" fill="none"/>'
+             '<circle cx="%s" cy="%s" r="6.4" fill="url(#j-bulbHalo)"/>'
+             '<path d="%s" transform="translate(%s %s)" fill="#FFD166" stroke="%s" stroke-width=".4" stroke-linejoin="round"/></g>' % (
+                 f(xs), f(ys), cord, f(xs), f(ys + 12.6), star_d(4.6), f(xs), f(ys + 12.6),
+                 "rgba(255,248,216,.72)" if p["theme"] == "dark" else "rgba(160,100,10,.45)"))
+    # two golden bells at the centre of the arc
+    for t in (0.465, 0.535):
+        xb, yb = qpt(x0, y0, cx, cy, x1, y1, t)
+        s.append('<g class="j-tw" style="--td:4.2s;--dl:%ss"><path d="M%s %sv6.4" stroke="%s" stroke-width=".8" fill="none"/>'
+                 '<use href="#q-bell" transform="translate(%s %s) scale(.86)"/></g>' % (
+                     f(-t, 2), f(xb), f(yb), cord, f(xb), f(yb + 9.2)))
+    # crystal snowflake charm
+    xf, yf = qpt(x0, y0, cx, cy, x1, y1, 0.765)
+    s.append('<g class="j-tw" style="--td:4.6s;--dl:-2.1s"><path d="M%s %sv8" stroke="%s" stroke-width=".8" fill="none"/>'
+             '<circle cx="%s" cy="%s" r="6.2" fill="url(#j-bulbHalo)"/>'
+             '<use href="#q-flk" transform="translate(%s %s) scale(1.35)" color="%s" opacity=".92"/></g>' % (
+                 f(xf), f(yf), cord, f(xf), f(yf + 12), f(xf), f(yf + 12), p["snowDot"]))
+    # two glossy baubles
+    for t, col in ((0.115, "#22D3EE"), (0.885, "#FFD166")):
+        xb, yb = qpt(x0, y0, cx, cy, x1, y1, t)
+        s.append('<g class="j-tw" style="--td:5.2s;--dl:%ss"><path d="M%s %sv9.6" stroke="%s" stroke-width=".8" fill="none"/>'
+                 '<rect x="%s" y="%s" width="3.2" height="2.4" rx=".8" fill="#FFD166"/>'
+                 '<circle cx="%s" cy="%s" r="5" fill="%s" stroke="rgba(255,255,255,.62)" stroke-width=".7"/>'
+                 '<path d="M%s %sA5 5 0 0 1 %s %s" fill="none" stroke="#FFFFFF" stroke-width=".9" stroke-linecap="round" opacity=".6"/>'
+                 '<circle cx="%s" cy="%s" r=".9" fill="#FFFFFF" opacity=".78"/></g>' % (
+                     f(-t * 2, 2), f(xb), f(yb), cord, f(xb - 1.6), f(yb + 11.6), f(xb), f(yb + 19.4), col,
+                     f(xb - 3.9), f(yb + 18.2), f(xb - 1.4), f(yb + 15.4), f(xb - 1.9), f(yb + 18.2)))
     return "".join(s)
 
 
 def header(p, rng):
     s = []
-    s.append(emblem(p))
-    s.append('<g class="j-pop" style="--d:120ms">')
-    s.append(Tscaled("title", "Projects", 86, 63.5, 1.12, p["title"]))
+    cx, cy = 45, 48
+    # seal glow + petals + disc
+    s.append('<circle cx="%s" cy="%s" r="27" fill="url(#q-sealglow)"/>' % (f(cx), f(cy)))
+    petals = "".join('<circle cx="%s" cy="%s" r="5.1"/>' % (
+        f(cx + math.cos(k * math.pi / 6) * 9.3, 1), f(cy + math.sin(k * math.pi / 6) * 9.3, 1)) for k in range(12))
+    s.append('<g class="j-pop" style="--d:40ms"><g fill="url(#q-seal)">%s<circle cx="%s" cy="%s" r="12.6"/></g>' % (petals, f(cx), f(cy)))
+    # cut-out folder glyph inside the seal
+    s.append('<path d="%s" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' % (
+        FOLDER_SEAL, "#060B18" if p["theme"] == "dark" else "#F2FBFF"))
+    s.append('<circle cx="%s" cy="%s" r="12.6" fill="none" stroke="rgba(76,195,242,.55)" stroke-width=".9"/>' % (f(cx), f(cy)))
+    s.append('<path d="M%s %sA11 11 0 0 1 %s %s" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>' % (
+        f(cx - 9.4), f(cy - 4.8), f(cx - 0.6), f(cy - 10.8)))
     s.append('</g>')
-    # decorative datum line under title + ticks
-    s.append('<path d="M86 76H336" stroke="%s" stroke-width="1"/>' % p["divider"])
-    ticks = "".join("M%s 73V79" % f(x) for x in range(86, 337, 25))
-    s.append('<path d="%s" stroke="%s" stroke-width="1"/>' % (ticks, p["tick"]))
-    s.append('<path d="M86 76h34" stroke="%s" stroke-width="2.4" stroke-linecap="round"/>' % p["gold"])
-    s.append('<path d="M124 76h12" stroke="%s" stroke-width="2.4" stroke-linecap="round"/>' % p["violet"])
-    # right telemetry tag: 2 REPOS · ★ 9 in chamfered HUD frame
+    # heading with soft dark halo for legibility
+    s.append(T("title", "Projects", 80, 61.2, "rgba(4,10,22,.45)" if p["theme"] == "dark" else "rgba(255,255,255,.8)", op=0.7))
+    s.append(T("title", "Projects", 80, 60, p["title"]))
+    # right pill: 2 REPOS · ★ 9
     pt, ct = "2 REPOS", "9"
-    pw = 14 + tw("pill", pt) + 9 + 3 + 9 + 11 + 4 + 4 + tw("count", ct) + 14
-    px, py = 812 - pw, 35
-    s.append('<g class="j-pop" style="--d:180ms">')
-    s.append('<path d="%s" transform="translate(3 4)" fill="%s" opacity=".55"/>' % (chamfer(px, py, pw, 29, 8, 8), p["shadow"]))
-    s.append('<path d="%s" fill="%s" stroke="%s" stroke-width="1.2"/>' % (
-        chamfer(px, py, pw, 29, 8, 8), p["chipBg"], p["panelGoldEdge"]))
-    s.append('<path d="M%s %sh14" stroke="%s" stroke-width="2"/>' % (f(px + 8), f(py), p["cyan"]))
-    s.append('<path d="M%s %sv9" stroke="%s" stroke-width="2"/>' % (f(px + pw), f(py + 20), p["violet"]))
-    s.append(T("pill", pt, px + 14, py + 18.8, p["chipText"]))
-    cdot = px + 14 + tw("pill", pt) + 5.5
-    s.append('<circle cx="%s" cy="%s" r="1.6" fill="%s" opacity=".8"/>' % (f(cdot), f(py + 14.5), p["chipText"]))
-    sx = cdot + 8.5
-    s.append('<path d="%s" transform="translate(%s %s)" fill="url(#j-starGrad)"/>' % (star_d(5.4, 0.46), f(sx), f(py + 14.5)))
-    s.append(T("count", ct, sx + 9.5, py + 18.2, p["chipText"]))
-    # status LED
-    s.append('<circle cx="%s" cy="%s" r="7" fill="url(#j-led)"/>' % (f(px - 13), f(py + 14.5)))
-    s.append('<circle class="j-blink" cx="%s" cy="%s" r="2.3" fill="%s"/>' % (f(px - 13), f(py + 14.5), p["cyan"]))
+    pw = 13 + tw("pill", pt) + 8 + 3 + 8 + 11 + 4 + 4 + tw("count", ct) + 12
+    px, py = 812 - pw, 41
+    s.append('<g class="j-pop" style="--d:90ms">')
+    s.append('<rect x="%s" y="%s" width="%s" height="28" rx="14" fill="%s" opacity=".55"/>' % (f(px), f(py + 4), f(pw), p["pillShadow"]))
+    s.append('<rect x="%s" y="%s" width="%s" height="28" rx="14" fill="url(#j-pill)" stroke="%s" stroke-width="1.1"/>' % (f(px), f(py), f(pw), p["pillStroke"]))
+    s.append(T("pill", pt, px + 13, py + 18.2, p["chipText"]))
+    cdot_x = px + 13 + tw("pill", pt) + 5.5
+    s.append('<circle cx="%s" cy="%s" r="1.5" fill="%s" opacity=".7"/>' % (f(cdot_x), f(py + 14), p["chipText"]))
+    sx = cdot_x + 8
+    s.append('<path d="%s" transform="translate(%s %s)" fill="url(#j-starGrad)"/>' % (star_d(5.4, 0.46), f(sx), f(py + 14)))
+    s.append(T("count", ct, sx + 6 + 3.5, py + 17.5, p["count"]))
     s.append('</g>')
+    s.append('<g class="j-cap" style="--cd:180ms"><use href="#j-capPill" transform="translate(%s %s)" fill="url(#j-capSh)" opacity=".55"/>'
+             '<use href="#j-capPill" transform="translate(%s %s)" fill="url(#j-cap)" stroke="%s" stroke-width=".9"/>'
+             '<path d="M%s %sH%s" stroke="%s" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>'
+             '<path d="M%s %sC%s %s %s %s" fill="none" stroke="%s" stroke-width="1" stroke-linecap="round" opacity=".7"/></g>' % (
+                 f(px), f(py + 3), f(px), f(py), p["capEdge"],
+                 f(px + 15), f(py + 3.4), f(px + pw - 15), p["capHi"],
+                 f(px + 7), f(py + 7.4), f(px + 7), f(py + 5.4), f(px + 10), f(py + 4.4), p["capHi"]))
     return "".join(s)
 
 
-ICON_FOLDER = ("M3.4 6.6c0-1.2 1-2.2 2.2-2.2h4.2c.6 0 1.2.26 1.6.72l1.1 1.18h6.1c1.2 0 2.2 1 2.2 2.2v9"
-               "c0 1.2-1 2.2-2.2 2.2H5.6c-1.2 0-2.2-1-2.2-2.2Z")
-ICON_SHIELD = "M12 2.8l7.6 2.8v5.8c0 4.7-3.1 8.3-7.6 9.8-4.5-1.5-7.6-5.1-7.6-9.8V5.6Z"
-ICON_CHECK = "M8.4 12.1l2.5 2.5 4.8-5.1"
-ICON_EXT = 'M5 9.4V4.2h5.2M10.4 3.6L4 10M8.6 6.2H4.2v5.6h5.6V7.6'
+# ---------------------------------------------------------------------------
+# cards
+# ---------------------------------------------------------------------------
+
+PANEL_W = 784
+PANEL_H = 134
 
 LEFT = dict(
-    x=28, clip="j-cardL", tint="j-inGold", tile="j-iconGold",
-    edge="panelGoldEdge", iconCol="iconGold", icon=ICON_FOLDER,
-    owner="ownerGold", linkCol="linkGold", link="github.com/qubertuwu/whitelist",
-    gold=True, repo="whitelist", stars="9",
+    x=28, y=98, clip="j-panelL", tint="j-tintGold",
+    tile="j-tileGold", tileStroke="tileGoldStroke", iconCol="iconGold", icon=ICON_FOLDER,
+    accent="gold", linkCol="linkGold", link="github.com/qubertuwu/whitelist",
+    dot="dotGold", repo="whitelist", stars="9",
     body=["Проверенные VPN-конфиги vless/vmess/trojan/ss", "с TCP-проверкой и автообновлением", "каждый час."],
-    chips=["HTML", "VLESS / VMESS", "TCP CHECK", "HOURLY"],
-    delay=150, glint="-1.4s", gw=470, index=1,
+    chips=[("HTML", True), ("VLESS / VMESS", False), ("TCP CHECK", False), ("HOURLY", False)],
+    delay=120, glint="-1.2s", gw=960,
 )
 RIGHT = dict(
-    x=428, clip="j-cardR", tint="j-inViolet", tile="j-iconViolet",
-    edge="panelVioletEdge", iconCol="iconViolet", icon=ICON_SHIELD,
-    owner="ownerViolet", linkCol="linkViolet", link="github.com/qubertuwu/shlyuz",
-    gold=False, repo="shlyuz", stars="0",
+    x=28, y=240, clip="j-panelR", tint="j-tintViolet",
+    tile="j-tileViolet", tileStroke="tileVioletStroke", iconCol="iconViolet", icon=ICON_SHIELD,
+    accent="violet", linkCol="linkViolet", link="github.com/qubertuwu/shlyuz",
+    dot="dotViolet", repo="shlyuz", stars="0",
     body=["Native desktop VPN & tunnel client for", "OpenCode — Cloudflare WARP &", "VLESS/Reality."],
-    chips=["PYTHON", "CLOUDFLARE WARP", "VLESS / REALITY"],
-    delay=290, glint="-5.2s", gw=880, index=2,
+    chips=[("PYTHON", True), ("CLOUDFLARE WARP", False), ("VLESS / REALITY", False)],
+    delay=260, glint="-4.6s", gw=960,
 )
 
-CARD_Y, CARD_W, CARD_H = 108, 384, 270
-
-
-def index_digits(n, x, y, col):
-    """Tiny seven-segment 01 / 02 index markers drawn as strokes (not text)."""
-    def seg(w, h, active):
-        # x=0..w, y=-h..0, thickness omitted (stroke)
-        s = []
-        if "a" in active: s.append("M2 %sH%s" % (f(-h), f(w - 2)))
-        if "b" in active: s.append("M%s %sV%s" % (f(w), f(-h + 1.5), f(-h / 2 - 1)))
-        if "c" in active: s.append("M%s %sV%s" % (f(w), f(-h / 2 + 1), f(-1.5)))
-        if "d" in active: s.append("M2 0H%s" % f(w - 2))
-        if "e" in active: s.append("M0 %sV%s" % (f(-h / 2 + 1), f(-1.5)))
-        if "f" in active: s.append("M0 %sV%s" % (f(-h + 1.5), f(-h / 2 - 1)))
-        if "g" in active: s.append("M2 %sH%s" % (f(-h / 2), f(w - 2)))
-        return "".join(s)
-
-    s = '<g transform="translate(%s %s)" stroke="%s" stroke-width="1.6" fill="none" stroke-linecap="round">' % (f(x), f(y), col)
-    s += '<path d="%s"/>' % seg(7, 11, "abcdef")
-    if n == 1:
-        s += '<g transform="translate(12 0)"><path d="%s"/></g>' % seg(7, 11, "bc")
-    else:
-        s += '<g transform="translate(12 0)"><path d="%s"/></g>' % seg(7, 11, "abged")
-    return s + "</g>"
-
-
 def card(p, c, rng):
-    x0, y0, w, h = c["x"], CARD_Y, CARD_W, CARD_H
-    dark = p["theme"] == "dark"
-    acc = p["gold"] if c["gold"] else p["violet"]
+    x0, y0, w, h = c["x"], c["y"], PANEL_W, PANEL_H
     s = []
-    s.append('<g class="j-panel" style="--d:%sms">' % c["delay"])
-    # offset hard shadow
-    s.append('<path d="%s" transform="translate(4 6)" fill="%s" opacity=".7"/>' % (chamfer(x0, y0, w, h), p["shadow"]))
-    # body
-    s.append('<path d="%s" fill="url(#j-panel)"/>' % chamfer(x0, y0, w, h))
+    s.append('<g class="j-card" style="--d:%sms">' % c["delay"])
+    # soft drop shadow under the glass showcase
+    s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="22" fill="%s" opacity=".55"/>' % (
+        f(x0), f(y0 + 7), f(w), f(h), p["pillShadow"]))
+    # glass body
+    s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="22" fill="url(#j-card)"/>' % (f(x0), f(y0), f(w), f(h)))
     s.append('<g clip-path="url(#%s)">' % c["clip"])
-    # accent glow in top-left + bottom-right
-    s.append('<ellipse cx="%s" cy="%s" rx="215" ry="168" fill="url(#%s)"/>' % (f(x0 + 48), f(y0 + 26), c["tint"]))
-    # micro grid inside panel (subtle blueprint texture)
-    grid_lines = []
-    for gx in range(x0 + 28, x0 + w, 28):
-        grid_lines.append("M%s %sV%s" % (f(gx), f(y0), f(y0 + h)))
-    for gy in range(y0 + 20, y0 + h, 28):
-        grid_lines.append("M%s %sh%s" % (f(x0), f(gy), f(w)))
-    s.append('<path d="%s" fill="none" stroke="%s" stroke-width=".6" opacity="%s"/>' % (
-        "".join(grid_lines), p["grid"], ".55" if dark else ".5"))
-    # corner accent fan lines
-    fan = "".join("M%s %sL%s %s" % (f(x0 + 2), f(y0 + 18 + i * 9), f(x0 + 44 - i * 4), f(y0 + 2)) for i in range(4))
-    s.append('<path d="%s" stroke="%s" stroke-width=".8" opacity=".35"/>' % (fan, acc))
-    # sweeping scanline inside panel
-    s.append('<g clip-path="url(#%s)"><g class="j-scan" style="--sd:%ss;--sl:%ss">'
-             '<rect x="%s" y="%s" width="1.4" height="%s" fill="%s" opacity=".0"/>'
-             '<rect x="%s" y="%s" width="90" height="%s" fill="url(#j-glint)" opacity=".55"/></g></g>' % (
-                 c["clip"], f(6.8 + c["index"] * 1.3, 2), f(-c["index"] * 2.3, 2), f(x0), f(y0), f(h), acc,
-                 f(x0), f(y0), f(h)))
+    s.append('<ellipse cx="%s" cy="%s" rx="300" ry="150" fill="url(#%s)"/>' % (f(x0 + 118), f(y0 + 48), c["tint"]))
+    s.append('<path d="M%s %sL%s %sH%sL%s %sZ" fill="url(#j-sheenA)"/>' % (
+        f(x0 - 8), f(y0 + 58), f(x0 + 322), f(y0 - 12), f(x0 + 470), f(x0 - 8), f(y0 + 166)))
+    s.append('<path d="M%s %sL%s %sH%sL%s %sZ" fill="url(#j-sheenB)"/>' % (
+        f(x0 - 8), f(y0 + 106), f(x0 + 520), f(y0 - 8), f(x0 + 620), f(x0 - 8), f(y0 + 148)))
+    s.append('<path d="M%s %sL%s %sV%sZ" fill="url(#j-iceRefl)"/>' % (
+        f(x0 + w - 190), f(y0 + h - 4), f(x0 + w), f(y0 + h - 72), f(y0 + h)))
+    s.append('<ellipse cx="%s" cy="%s" rx="330" ry="15" fill="url(#j-bot)"/>' % (f(x0 + w / 2), f(y0 + h + 3)))
+    # frost ferns tucked in the lower corners of the glass
+    s.append(frost_fern(x0 + 16, y0 + h - 10, 18, 0.66, "#E6F6FF" if p["theme"] == "dark" else "#FFFFFF", 0.36 if p["theme"] == "dark" else 0.6, 0.9))
+    s.append(frost_fern(x0 + w - 14, y0 + h - 10, 162, 0.58, "#E6F6FF" if p["theme"] == "dark" else "#FFFFFF", 0.30 if p["theme"] == "dark" else 0.5, 0.9))
+    # static glass snowflakes / sparkles (kept clear of copy)
+    for fx, fy, fr, op in ((x0 + w - 36, y0 + 94, 4.4, 0.20), (x0 + w - 62, y0 + 114, 3.4, 0.15),
+                           (x0 + 496, y0 + 100, 3.2, 0.14), (x0 + 742, y0 + 56, 3.0, 0.14)):
+        s.append('<g class="j-shim" style="--td:5.4s;--dl:%ss"><path d="%s" transform="translate(%s %s)" stroke="%s" stroke-width=".85" stroke-linecap="round" fill="none" opacity="%s"/></g>' % (
+            f(-fr * 0.25, 2), flake_d(fr), f(fx), f(fy), p["snowDot"], f(op * (2.2 if p["theme"] == "dark" else 2.6), 2)))
+    for px_, py_, pr in ((x0 + w - 22, y0 + 120, 1.9), (x0 + 566, y0 + 52, 1.5), (x0 + w - 30, y0 + 42, 1.5),
+                         (x0 + 238, y0 + 112, 1.4)):
+        s.append('<path d="%s" transform="translate(%s %s)" fill="%s" opacity=".5"/>' % (sparkle_d(pr), f(px_), f(py_), p["spark"]))
     s.append('</g>')
-    # luminous chamfer border + double edge
-    s.append('<path d="%s" fill="none" stroke="%s" stroke-width="1.3"/>' % (chamfer(x0, y0, w, h), p[c["edge"]]))
-    s.append('<path d="%s" fill="none" stroke="%s" stroke-width=".7" opacity=".55"/>' % (
-        chamfer(x0 + 4, y0 + 4, w - 8, h - 8, 11, 11), p["tick"]))
-    # thick corner brackets
-    s.append('<path d="M%s %sH%sM%s %sV%s" fill="none" stroke="%s" stroke-width="2.4" stroke-linecap="square"/>' % (
-        f(x0 - 2), f(y0 + 22), f(x0 + 22), f(x0 - 2), f(y0 + 22), f(x0 - 2), acc))
-    s.append('<path d="M%s %sH%sM%s %sV%s" fill="none" stroke="%s" stroke-width="2.4" stroke-linecap="square"/>' % (
-        f(x0 + w + 2), f(y0 + h - 22), f(x0 + w - 22), f(x0 + w + 2), f(y0 + h - 22), f(x0 + w + 2), acc))
-    # top accent bar and index
-    s.append('<path d="M%s %sh110" stroke="%s" stroke-width="2.6"/>' % (f(x0 + 40), f(y0), acc))
-    s.append(index_digits(c["index"], x0 + w - 44, y0 + 25, p["tick"]))
+    # glass rim + inner hairline
+    s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="22" fill="none" stroke="url(#j-rim)" stroke-width="1.2"/>' % (
+        f(x0 + 0.6), f(y0 + 0.6), f(w - 1.2), f(h - 1.2)))
+    s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="21" fill="none" stroke="#FFFFFF" stroke-width=".8" opacity=".5"/>' % (
+        f(x0 + 2.4), f(y0 + 2.4), f(w - 4.8), f(h - 4.8)))
+    # continuous snow cap across the whole showcase
+    s.append('<g class="j-cap" style="--cd:%sms">' % (c["delay"] + 60))
+    s.append('<use href="#j-capWide" transform="translate(%s %s)" fill="url(#j-capSh)" opacity=".55"/>' % (f(x0), f(y0 + 3)))
+    s.append('<use href="#j-capWide" transform="translate(%s %s)" fill="url(#j-cap)" stroke="%s" stroke-width="1.1"/>' % (f(x0), f(y0), p["capEdge"]))
+    s.append('<path d="M%s %sH%s" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round" opacity=".78"/>' % (
+        f(x0 + 26), f(y0 + 3.4), f(x0 + w - 26), p["capHi"]))
+    s.append('<path d="M%s %sC%s %s %s %s %s %s" fill="none" stroke="%s" stroke-width="1.3" stroke-linecap="round" opacity=".65"/>' % (
+        f(x0 + 8), f(y0 + 10), f(x0 + 8), f(y0 + 7), f(x0 + 12), f(y0 + 4.8), f(x0 + 17), f(y0 + 4.4), p["capHi"]))
+    for txi, iln, iw in ((68, 7.4, 2.2), (138, 5.8, 1.9), (214, 8.6, 2.4), (292, 5.6, 1.9),
+                         (368, 7.8, 2.2), (444, 6.2, 2.0), (520, 8.8, 2.4), (596, 6.0, 1.9),
+                         (670, 7.6, 2.2), (736, 6.4, 2.0)):
+        s.append('<path d="M%s %sl%s %s %s-%sZ" fill="url(#j-cap)" stroke="%s" stroke-width=".65" stroke-linejoin="round"/>' % (
+            f(x0 + txi), f(y0 + 12), f(iw), f(iln), f(iw + 0.1), f(iln + 0.2), p["capEdge"]))
+    for dx, dy, r in ((58, 5.4, 1.05), (122, 4.4, 0.95), (192, 4.5, 1.0), (270, 5.2, 1.0), (336, 4.4, 0.9),
+                      (410, 5.3, 1.05), (478, 4.4, 0.95), (552, 5.1, 1.0), (626, 4.5, 0.95), (700, 5.2, 1.05), (748, 4.4, 0.9)):
+        s.append('<circle cx="%s" cy="%s" r="%s" fill="%s" opacity=".8"/>' % (f(x0 + dx), f(y0 + dy), f(r, 2), p["capHi"]))
+    for dgd in ("M44 12.2Q49 18.8 58 19.6", "M740 12.2Q735 18.8 726 19.6", "M390 12.4Q395 18.2 404 19"):
+        parts_d = dgd.split(" ", 1)
+        s.append('<path d="M%s %s" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" opacity=".8"/>' % (
+            f(x0 + int(parts_d[0][1:])), parts_d[1], "rgba(214,240,255,.82)" if p["theme"] == "dark" else "rgba(150,210,248,.82)"))
+    s.append('</g>')
 
-    # ---- icon tile (chamfered, no glass) ----
-    tx, ty = x0 + 20, y0 + 24
-    s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 180))
-    s.append('<path d="%s" fill="url(#%s)" stroke="%s" stroke-width="1.2"/>' % (
-        chamfer(tx, ty, 48, 48, 10, 10), c["tile"], p[c["edge"]]))
-    s.append('<path d="%s" fill="none" stroke="%s" stroke-width=".8" opacity=".55"/>' % (
-        chamfer(tx + 4, ty + 4, 40, 40, 8, 8), p["tick"]))
-    s.append('<g transform="translate(%s %s) scale(1.4)" fill="none" stroke="%s" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' % (
-        f(tx + 7.4), f(ty + 7.4), p[c["iconCol"]]))
+    # ---- content (single horizontal showcase row) ---------------------------
+    tx, ty = x0 + 24, y0 + 42
+    s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 170))
+    s.append('<rect x="%s" y="%s" width="50" height="50" rx="15" fill="url(#%s)" stroke="%s" stroke-width="1.2"/>' % (
+        f(tx), f(ty), c["tile"], p[c["tileStroke"]]))
+    s.append('<path d="M%s %sC%s %s %s %s %s %s" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity="%s"/>' % (
+        f(tx + 7.5), f(ty + 5), f(tx + 15), f(ty + 3), f(tx + 37), f(ty + 3), f(tx + 42.5), f(ty + 5),
+        ".34" if p["theme"] == "dark" else ".75"))
+    s.append('<g transform="translate(%s %s) scale(1.52)" fill="none" stroke="%s" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' % (
+        f(tx + 6.8), f(ty + 6.8), p[c["iconCol"]]))
     s.append('<path d="%s"/>' % c["icon"])
     if c["icon"] == ICON_SHIELD:
         s.append('<path d="%s"/>' % ICON_CHECK)
     s.append('</g>')
-    s.append('<circle cx="%s" cy="%s" r="2" fill="%s"/>' % (f(tx + 42), f(ty + 6), acc))
+    s.append('<path d="%s" transform="translate(%s %s) scale(.54)" fill="%s" opacity=".92"/>' % (sparkle_d(10), f(tx + 44), f(ty + 7), p[c["iconCol"]]))
     s.append('</g>')
-
-    # owner + repo title
-    s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 240))
-    s.append(T("owner", "qubertuwu /", x0 + 82, y0 + 43, p[c["owner"]], op=0.96))
-    s.append(T("repo", c["repo"], x0 + 82, y0 + 72, p["title"]))
+    # owner + repo name
+    s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 230))
+    s.append(T("owner", "qubertuwu /", x0 + 90, y0 + 57, p[c["accent"]], op=0.96))
+    s.append(T("repo", c["repo"], x0 + 90, y0 + 87, p["title"]))
     s.append('</g>')
-
-    # star badge (angular tag)
-    sbw = 10 + 9 + 4.5 + tw("count", c["stars"]) + 12
-    sbx, sby = x0 + w - 22 - sbw, y0 + 36
-    s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 300))
-    s.append('<path d="%s" fill="%s" stroke="%s" stroke-width="1.05"/>' % (
-        chamfer(sbx, sby, sbw, 26, 7, 7), p["chipBg"], p[c["edge"]]))
-    s.append('<path d="%s" transform="translate(%s %s)" fill="url(#j-starGrad)"/>' % (star_d(5.0, 0.46), f(sbx + 14.5), f(sby + 13)))
-    s.append(T("count", c["stars"], sbx + 23, sby + 16.7, p["chipText"]))
+    # star pill (top right)
+    sw_ = 10 + 10 + 4 + tw("count", c["stars"]) + 11
+    sx, sy = x0 + w - 24 - sw_, y0 + 42
+    s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 290))
+    s.append('<rect x="%s" y="%s" width="%s" height="26" rx="13" fill="url(#j-chip)" stroke="%s" stroke-width="1"/>' % (
+        f(sx), f(sy), f(sw_), "rgba(255,217,140,.5)" if c["accent"] == "gold" and p["theme"] == "dark" else
+        ("rgba(205,191,255,.5)" if c["accent"] == "violet" and p["theme"] == "dark" else
+         ("rgba(199,141,25,.58)" if c["accent"] == "gold" else "rgba(110,82,220,.55)"))))
+    s.append('<path d="%s" transform="translate(%s %s)" fill="url(#j-starGrad)"/>' % (star_d(5.0, 0.46), f(sx + 15), f(sy + 13)))
+    s.append(T("count", c["stars"], sx + 24, sy + 16.6, p["count"]))
     s.append('</g>')
-
-    # description copy
-    s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 360))
+    # vertical divider with snow diamond between identity and copy
+    dxv = x0 + 234
+    s.append('<path d="M%s %sV%sM%s %sV%s" stroke="%s" stroke-width="1" stroke-linecap="round" opacity=".85"/>' % (
+        f(dxv), f(y0 + 40), f(y0 + 66), f(dxv), f(y0 + 86), f(y0 + 112), p["divider"]))
+    s.append('<path d="M%s %sl3.4-3 3.4 3-3.4 3Z" fill="%s" opacity=".95"/>' % (f(dxv - 3.4), f(y0 + 76), p[c["dot"]]))
+    # body copy
+    s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 350))
     for i, line in enumerate(c["body"]):
-        s.append(T("body", line, x0 + 22, y0 + 106 + i * 19, p["body"]))
+        s.append(T("body", line, x0 + 252, y0 + 47 + i * 18.5, p["body"]))
     s.append('</g>')
-
-    # HUD divider with ticks and diamond
-    dy = y0 + 169
-    s.append('<path d="M%s %sH%sM%s %sH%s" stroke="%s" stroke-width="1"/>' % (
-        f(x0 + 22), f(dy), f(x0 + w / 2 - 12), f(x0 + w / 2 + 12), f(dy), f(x0 + w - 22), p["divider"]))
-    ticks = "".join("M%s %sv3" % (f(x0 + 22 + i * 12), f(dy)) for i in range(0, 12))
-    s.append('<path d="%s" stroke="%s" stroke-width="1" opacity=".75"/>' % (ticks, p["tick"]))
-    s.append('<path d="M%s %sl4-4 4 4-4 4Z" fill="%s"/>' % (f(x0 + w / 2 - 4), f(dy), acc))
-    s.append('<circle cx="%s" cy="%s" r="6" fill="none" stroke="%s" stroke-width=".7" opacity=".55"/>' % (
-        f(x0 + w / 2), f(dy), acc))
-
-    # chips as angular HUD tags (no rounded pills)
-    cx, cy = x0 + 22, y0 + 182
-    for i, label in enumerate(c["chips"]):
-        cw = tw("chip", label) + 20
-        s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 420 + i * 55))
-        s.append('<path d="%s" fill="%s" stroke="%s" stroke-width=".9"/>' % (
-            chamfer(cx, cy, cw, 24, 5, 5), p["chipBg"], p["chipGold"] if c["gold"] else p["chipViolet"]))
-        if i == 0:
-            s.append('<rect x="%s" y="%s" width="2.4" height="10" fill="%s"/>' % (f(cx + 6), f(cy + 7), acc))
-            s.append(T("chip", label, cx + 12, cy + 15.8, p["chipText"]))
+    # chips
+    cx = x0 + 252
+    cy = y0 + 98
+    for i, (label, dot) in enumerate(c["chips"]):
+        cw = tw("chip", label) + 14 + (9 if dot else 0)
+        s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 410 + i * 55))
+        s.append('<rect x="%s" y="%s" width="%s" height="24" rx="12" fill="url(#j-chip)" stroke="%s" stroke-width="1"/>' % (
+            f(cx), f(cy), f(cw), "rgba(207,228,250,.34)" if p["theme"] == "dark" else "rgba(76,195,242,.42)"))
+        if dot:
+            s.append('<circle cx="%s" cy="%s" r="2.1" fill="%s"/>' % (f(cx + 9), f(cy + 12), p[c["dot"]]))
+            s.append(T("chip", label, cx + 15, cy + 15.9, p["chipText"]))
         else:
-            s.append(T("chip", label, cx + 10, cy + 15.8, p["chipText"]))
+            s.append(T("chip", label, cx + 7, cy + 15.9, p["chipText"]))
         s.append('</g>')
         cx += cw + 6
-
-    # link row + arrow; telemetry bars on the right
-    ly = y0 + 240
-    s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 660))
-    s.append('<g transform="translate(%s %s)" fill="none" stroke="%s" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'
-             '<path d="%s"/></g>' % (f(x0 + 21), f(ly - 9.4), p[c["linkCol"]], ICON_EXT))
-    s.append(T("link", c["link"], x0 + 40, ly, p[c["linkCol"]]))
+    # link row (right aligned)
+    ly = y0 + 112.5
     lw = tw("link", c["link"])
-    s.append('<path d="M%s %sH%s" stroke="%s" stroke-width="1" stroke-dasharray="1.5 3" opacity=".6"/>' % (
-        f(x0 + 40), f(ly + 3.8), f(x0 + 40 + lw), p[c["linkCol"]]))
-    # telemetry bars flush right
-    bx = x0 + w - 22 - 6 * 6
-    for i in range(6):
-        bh = 5 + ((i * 5 + (3 if c["gold"] else 2)) % 13)
-        s.append('<rect class="j-signal" style="--td:%ss;--dl:%ss" x="%s" y="%s" width="3.6" height="%s" rx=".8" fill="%s" opacity="%s"/>' % (
-            f(1.2 + i * 0.21, 2), f(-i * 0.37, 2), f(bx + i * 6), f(ly - 6 - bh), f(bh), acc, ".82" if dark else ".72"))
+    lx = x0 + w - 24 - lw
+    s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 650))
+    s.append('<g transform="translate(%s %s) scale(1.0)" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".95"><path d="%s"/></g>' % (
+        f(lx - 19), f(ly - 9.4), p[c["linkCol"]], ICON_EXT))
+    s.append(T("link", c["link"], lx, ly, p[c["linkCol"]]))
+    s.append('<path d="M%s %sH%s" stroke="%s" stroke-width=".9" stroke-linecap="round" stroke-dasharray="1 2.6" opacity="%s"/>' % (
+        f(lx), f(ly + 3.6), f(lx + lw), p[c["linkCol"]], ".5" if p["theme"] == "dark" else ".48"))
     s.append('</g>')
-
-    # clipped glint sweep across panel
-    s.append('<g clip-path="url(#%s)"><g class="j-glint" style="--gd:%s;--gw:%spx">'
-             '<path d="M%s %sL%s %sL%s %sL%s %sZ" fill="url(#j-glint)" opacity=".5"/></g></g>' % (
-                 c["clip"], c["glint"], c["gw"], f(x0 - 40), f(y0 - 10), f(x0 + 4), f(y0 - 10),
-                 f(x0 - 42), f(y0 + h + 10), f(x0 - 86), f(y0 + h + 10)))
+    # clipped glass glint sweep across the wide panel
+    s.append('<g clip-path="url(#%s)"><g class="j-glint" style="--gd:%s;--gw:%spx"><path d="M%s %sL%s %sL%s %sL%s %sZ" fill="url(#j-sweep)" opacity=".3"/></g></g>' % (
+        c["clip"], c["glint"], c["gw"], f(x0 - 78), f(y0 - 10), f(x0 - 14), f(y0 - 10), f(x0 - 62), f(y0 + h + 10), f(x0 - 126), f(y0 + h + 10)))
     s.append('</g>')
     return "".join(s)
 
 
-def orbit_backdrop(p, rng):
-    """Planet horizon + concentric orbit rings centered at (420, 454)."""
-    dark = p["theme"] == "dark"
-    s = []
-    cx, cy = 420, 454
-    # concentric orbit arcs clipped by window
-    arcs = []
-    for i, (r, dash, sw, op) in enumerate((
-            (128, "3 6", 0.9, .75), (196, "1 5", 1.0, .7), (270, "10 7", 1.0, .75),
-            (348, "2 8", 1.1, .7), (432, "16 9", 1.3, .8), (522, "1 6", 1.0, .6))):
-        arcs.append('<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="%s" stroke-dasharray="%s" opacity="%s" class="%s" style="--dd:%ss"/>' % (
-            f(cx), f(cy), f(r), p["orbit"] if i % 2 == 0 else p["orbitBright"], f(sw, 2), dash,
-            f(op, 2), "j-dash" if i in (2, 4) else "", f(18 + i * 5, 1)))
-    s.append("".join(arcs))
-    # radar dial in bottom-left corner
-    rx, ry, rr = 58, 414, 34
-    s.append('<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="%s" stroke-width="1"/>' % (
-        f(rx), f(ry), f(rr), "rgba(6,16,32,.62)" if dark else "rgba(255,255,255,.72)", p["orbit"]))
-    for i in range(1, 4):
-        s.append('<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width=".7" opacity=".75"/>' % (
-            f(rx), f(ry), f(rr * i / 4), p["orbit"]))
-    s.append('<path d="M%s %sh%sM%s %sv%s" stroke="%s" stroke-width=".7" opacity=".65"/>' % (
-        f(rx - rr), f(ry), f(rr * 2), f(rx), f(ry - rr), f(rr * 2), p["orbit"]))
-    s.append('<g class="j-sweep" style="--td:8s"><path d="M%s %sL%s %sA%s %s 0 0 1 %s %sZ" fill="url(#j-sweep)"/>'
-             '<path d="M%s %sL%s %s" stroke="%s" stroke-width="1.1" stroke-linecap="round"/></g>' % (
-                 f(rx), f(ry), f(rx + rr), f(ry), f(rr), f(rr), f(rx), f(ry - rr),
-                 f(rx), f(ry), f(rx + rr), f(ry), p["orbitBright"]))
-    for ang in range(0, 360, 30):
-        a = math.radians(ang)
-        s.append('<circle cx="%s" cy="%s" r="1.1" fill="%s" opacity=".8"/>' % (
-            f(rx + math.cos(a) * (rr - 4)), f(ry + math.sin(a) * (rr - 4)), p["star"]))
-    # planet horizon: huge circle peeking from below the window
-    pcx, pcy, pr = 420, 700, 302
-    top = pcy - pr  # 398
-    s.append('<circle cx="%s" cy="%s" r="%s" fill="url(#j-planet)"/>' % (f(pcx), f(pcy), f(pr)))
-    s.append('<path d="M%s %sA%s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="1.6" opacity=".9"/>' % (
-        f(pcx - pr + 8), f(pcy - 14), f(pr), f(pr), f(pcx + pr - 8), f(pcy - 14), p["planetRim"]))
-    s.append('<path d="M%s %sA%s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="11" opacity=".12"/>' % (
-        f(pcx - pr + 2), f(pcy - 8), f(pr), f(pr), f(pcx + pr - 2), f(pcy - 8), p["planetRim"]))
-    # subtle lat/long arcs on planet surface
-    for dx in (-190, -110, 0, 110, 190):
-        s.append('<path d="M%s %sQ420 %s %s %s" fill="none" stroke="%s" stroke-width=".8" opacity=".25"/>' % (
-            f(420 + dx), f(top + 10 + abs(dx) * .14), f(top + 76), f(420 + dx * .82), f(top + 52 + abs(dx) * .12), p["orbitBright"]))
-    # orbital satellites (rotate around center at radii)
-    for r, dur, col, size, phase in ((128, 13, p["cyan"], 2.8, 0), (196, 22, p["gold"], 3.2, 110), (270, 34, p["violet"], 3.6, 205), (348, 48, p["star"], 2.6, 315)):
-        ang = math.radians(phase)
-        sx, sy = cx + math.cos(ang) * r, cy + math.sin(ang) * r
-        s.append('<g class="j-orbit" style="--od:%ss"><g transform="rotate(%s %s %s)">'
-                 '<circle cx="%s" cy="%s" r="%s" fill="%s" opacity=".22"/>'
-                 '<circle cx="%s" cy="%s" r="%s" fill="%s"/>'
-                 '<circle cx="%s" cy="%s" r="%s" fill="#FFFFFF" opacity=".8"/></g></g>' % (
-                     f(dur, 1), f(-phase), f(cx), f(cy), f(sx), f(sy), f(size * 2.8), col,
-                     f(sx), f(sy), f(size, 2), col, f(sx - size * .3), f(sy - size * .3), f(size * .36, 2)))
-    # satellite path dashes in bottom band
-    s.append('<g class="j-float" style="--td:8s"><g transform="translate(%s %s)">'
-             '<path d="M0 0L12 -7L17 2L5 9Z" fill="%s" stroke="%s" stroke-width=".8"/>'
-             '<rect x="-7" y="-3.6" width="9" height="6" rx="1" fill="%s" stroke="%s" stroke-width=".7"/>'
-             '<path d="M-12 -5.6V-1.6M-12 -1.6L-7 -.6" stroke="%s" stroke-width=".8"/></g></g>' % (
-                 f(742), f(404), p["planet0"], p["planetRim"], p["chipBg"], p["panelVioletEdge"], p["tick"]))
+# ---------------------------------------------------------------------------
+# village extras
+# ---------------------------------------------------------------------------
+
+def snowman(cx, base_y, sc, p):
+    s = '<g transform="translate(%s %s) scale(%s)">' % (f(cx), f(base_y), f(sc, 2))
+    s += '<ellipse cx="0" cy="-.4" rx="16" ry="3.2" fill="#0B2242" opacity=".22"/>'
+    for cy, r in ((-10, 10.4), (-24.5, 8), (-37, 6.2)):
+        s += '<circle cx="0" cy="%s" r="%s" fill="url(#j-smA)" stroke="%s" stroke-width=".75"/>' % (f(cy), f(r), p["smB"])
+        s += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="#FFFFFF" opacity=".72"/>' % (f(-r * 0.32), f(cy - r * 0.3), f(r * 0.32), f(r * 0.44))
+    s += '<path d="M-16.5 -33L-25 -39M-25 -39L-29 -43.6M-25 -39L-24 -32.4M16.5 -33L25 -39M25 -39L29 -43.6M25 -39L24 -32.4" stroke="%s" stroke-width="1.6" stroke-linecap="round" fill="none"/>' % p["stump"]
+    s += '<circle cx="-2.2" cy="-39.4" r="1" fill="#16283E"/><circle cx="2.2" cy="-39.4" r="1" fill="#16283E"/>'
+    s += '<path d="M0 -37.4L7.6 -35.6L0 -34.2Z" fill="#F28C28"/>'
+    for by in (-33.6, -30.4, -27.2, -22, -18, -14):
+        s += '<circle cx="0" cy="%s" r=".9" fill="#27405E" opacity=".8"/>' % f(by)
+    s += '<path d="M-7.6 -32Q0 -29.4 7.2 -32L8.2 -27.8Q5.2 -26.6 4 -25.4L2.4 -27Q-2.6 -27 -6.8 -27.4Z" fill="%s"/>' % p["smScarf"]
+    s += '<path d="M5 -30L9 -24.4L6.6 -23L3.2 -28.2Z" fill="%s"/>' % p["smScarf"]
+    s += '<ellipse cx="0" cy="-44.6" rx="7.8" ry="2.2" fill="%s"/><rect x="-5.2" y="-53.6" width="10.4" height="9.6" rx="1.8" fill="%s"/>' % (p["smHat"], p["smHat"])
+    s += '<rect x="-5.4" y="-47.6" width="10.8" height="2.8" fill="%s"/>' % p["smScarf"]
+    s += '<path d="M-4.2 -52.8Q-2.4 -56.2 0 -55.8Q2 -56.4 3 -53.4Z" fill="#FFFFFF"/>'
+    return s + "</g>"
+
+
+def snowy_village(p, theme):
+    """About v5 horizon + corner decorations + About snow lip, shifted +118 for 450 tall."""
+    s = ['<g class="j-scene">']
+    # About v5 ridge / pines / cabins
+    s.append('<g transform="translate(0 118)">%s</g>' % about_content(theme, "q-horizon"))
+    # two snowmen on the front snow bank
+    s.append(snowman(352, 438, 0.46, p))
+    s.append(snowman(572, 438, 0.4, p))
+    # About v5 corner clusters (gingerbread, bells, gifts, holly, canes, pines)
+    s.append('<g transform="translate(0 118)">%s</g>' % about_content(theme, "q-bg-decor"))
+    # About v5 front snow lip shifted +118 (edge y≈427..441 -> V450)
+    edge = ("M0 309C22 307 42 311 66 315C90 318 112 316 138 317C160 318 172 311 196 308C220 305 240 314 268 318"
+            "C300 322 336 320 372 321C408 322 444 321 480 320C516 319 548 317 582 318C606 318 624 322 650 321"
+            "C674 320 692 311 718 309C742 307 764 314 790 316C812 318 828 315 840 312")
+    d = edge + "V450H0Z"
+    dots = "".join('<circle cx="%s" cy="%s" r="%s" fill="%s" opacity=".9"/>' % (f(x), f(y + 118), f(r, 2), p["snowDot"])
+                   for x, y, r in ((40, 314, 1.1), (104, 320, 0.9), (170, 316, 1), (232, 314, 0.85), (318, 323, 1.05),
+                                   (430, 323.4, 0.9), (536, 322, 0.95), (616, 323, 1), (684, 317, 0.9), (756, 313, 1.05), (818, 317.4, 0.85)))
+    s.append('<g transform="translate(0 118)">'
+             '<path d="%s" transform="translate(0 3)" fill="none" stroke="%s" stroke-width="4" opacity=".5" stroke-linecap="round"/>'
+             '<path d="%s" fill="url(#q-snow)" opacity=".98"/>'
+             '<path d="%s" fill="none" stroke="%s" stroke-width="1.15" opacity=".95" stroke-linecap="round"/>%s</g>' % (
+                 edge, "rgba(4,10,22,.45)" if theme == "dark" else "rgba(34,135,190,.36)", d, edge,
+                 "rgba(242,251,255,.6)" if theme == "dark" else "rgba(46,150,205,.62)", dots))
+    s.append('</g>')
     return "".join(s)
 
 
-def foreground(p, rng):
-    """Top/bottom HUD rulers, frame rim and small "star signal" accents."""
-    dark = p["theme"] == "dark"
+# ---------------------------------------------------------------------------
+# snow, sparkles, frame dressing
+# ---------------------------------------------------------------------------
+
+def snow_layers(p, theme):
+    layers = [
+        ("a", 0.9, [(34, 14, 1.1), (118, 58, 1.4), (186, 31, 0.9), (264, 78, 1.3), (338, 17, 1), (412, 52, 1.5),
+                    (498, 24, 0.95), (586, 70, 1.2), (672, 38, 1.3), (748, 14, 1), (812, 62, 1.1)]),
+        ("b", 0.7, [(68, 44, 1.7), (152, 84, 1.5), (226, 22, 1.9), (306, 65, 1.4), (382, 88, 1.6), (456, 36, 1.8),
+                    (542, 76, 1.5), (624, 18, 1.7), (708, 56, 1.9), (778, 84, 1.5)]),
+        ("c", 0.45, [(52, 74, 2.4), (138, 20, 2), (248, 48, 2.6), (322, 8, 2.1), (438, 66, 2.3), (518, 40, 2.7),
+                     (604, 86, 2), (694, 30, 2.4), (764, 68, 2.2), (826, 22, 2.5)]),
+    ]
+    out = []
+    for name, op, dots in layers:
+        id_ = "j-flk-" + name
+        circles = "".join('<circle cx="%s" cy="%s" r="%s"/>' % (f(x), f(y + 10), f(r, 2)) for x, y, r in dots)
+        out.append('<g class="j-snow-%s" fill="%s" opacity="%s"><g id="%s">%s</g><use href="#%s" y="440"/></g>' % (
+            name, p["snowDot"], op, id_, circles, id_))
+    return "".join(out)
+
+
+def falling_snow(p):
     s = []
-    # bottom ruler ticks over the planet horizon
-    ticks = []
-    for x in range(96, 744, 16):
-        big = (x - 96) % 80 == 0
-        ticks.append("M%s 438V%s" % (f(x), f(439 - (5 if big else 2.5))))
-    s.append('<path d="%s" stroke="%s" stroke-width=".8" opacity=".62"/>' % ("".join(ticks), p["tick"]))
-    s.append('<path d="M96 438H744" stroke="%s" stroke-width=".8" opacity=".55"/>' % p["tick"])
-    # signal dots travelling on the bottom ruler
-    for i, (x, col, dur, dl) in enumerate(((204, p["cyan"], 3.1, -.2), (358, p["gold"], 2.6, -1.1),
-                                            (512, p["violet"], 3.4, -.7), (648, p["cyan"], 2.9, -1.8))):
-        s.append('<g class="j-blink" style="--td:%ss;--dl:%ss"><circle cx="%s" cy="439" r="2" fill="%s"/></g>' % (
-            f(dur, 2), f(dl, 2), f(x), col))
-    # top small crosshairs
-    for x in (338, 420, 502):
-        s.append('<path d="M%s 17v8M%s 21h8" stroke="%s" stroke-width=".9" stroke-linecap="round" opacity=".6"/>' % (
-            f(x), f(x - 4), p["tick"]))
-    # frame rim + inner hairline
-    s.append('<rect x="1" y="11" width="838" height="438" rx="27" fill="none" stroke="%s" stroke-width="1.6"/>' % (
-        p["panelGoldEdge"] if dark else "rgba(24,86,140,.62)"))
-    s.append('<rect x="3.3" y="13.3" width="833.4" height="433.4" rx="25" fill="none" stroke="%s" stroke-width="1"/>' % (
-        "rgba(140,205,255,.12)" if dark else "rgba(255,255,255,.85)"))
-    s.append('<path d="M30 11.4H810" stroke="rgba(255,255,255,.7)" stroke-width="1.6" opacity="%s"/>' % ("0.45" if dark else "0.9"))
-    # corner brackets outside content
-    s.append('<path d="M14 34V24Q14 14 24 14H34M806 14H816Q826 14 826 24V34M826 416V426Q826 436 816 436H806M14 416V426Q14 436 24 436H34" '
-             'fill="none" stroke="%s" stroke-width="1.5" opacity=".75"/>' % p["panelGoldEdge"])
+    spots = [(86, 9.8, 0.56, -1.4), (258, 12.2, 0.48, -5.2), (548, 10.6, 0.5, -3.4), (716, 12.8, 0.58, -8.1),
+             (160, 13.6, 0.42, -10.2), (640, 9.2, 0.5, -6.6)]
+    for i, (x, dur, sc, dl) in enumerate(spots):
+        s.append('<g transform="translate(%s 10)"><g class="j-fall" style="--fd:%ss;--dl:%ss">'
+                 '<use href="#q-flk" transform="scale(%s)" color="%s" opacity=".62"/></g></g>' % (
+                     f(x), f(dur, 2), f(dl, 2), f(sc, 2), p["snowDot"] if i % 2 else (p["snowDot"] if p["theme"] == "dark" else "#5C9FD8")))
+    return '<g class="j-scene">%s</g>' % "".join(s)
+
+
+def sparkles(p, rng):
+    s = ['<g class="j-scene">']
+    spots = [(72, 30), (168, 22), (256, 34), (344, 20), (452, 28), (608, 22), (682, 36), (790, 26),
+             (16, 240), (826, 236), (16, 330), (826, 336), (300, 92), (560, 96), (488, 378), (250, 382)]
+    for i, (x, y) in enumerate(spots):
+        r = 3.2 + (i % 3) * 0.7
+        col = "#FFD166" if i % 4 == 0 else p["spark"]
+        cls = "j-tw" if i % 2 else "j-star"
+        s.append('<g class="%s" style="--td:%ss;--dl:%ss"><path d="%s" transform="translate(%s %s)" fill="%s" opacity=".9"/></g>' % (
+            cls, f(2.4 + (i % 5) * 0.45, 2), f(-(i % 4) * 0.6, 2), sparkle_d(r), f(x), f(y), col))
+    for i, (x, y, r) in enumerate(((50, 98, 6.5), (300, 78, 5.5), (604, 84, 6), (790, 128, 5.5), (14, 168, 5), (826, 170, 5))):
+        s.append('<g class="j-shim" style="--td:%ss;--dl:%ss"><path d="%s" transform="translate(%s %s)" stroke="%s" stroke-width="1" stroke-linecap="round" fill="none" opacity=".5"/></g>' % (
+            f(4.6 + i * 0.3, 2), f(-i * 0.45, 2), flake_d(r), f(x), f(y), p["snowDot"]))
+    s.append('</g>')
     return "".join(s)
 
+
+def icicle_clusters(p):
+    s = []
+    # left and right top-rim icicle clusters (restrained)
+    L = [(14, 11.4, 6, 18, 0.95), (24, 11.2, 4.5, 11, 0.9), (34, 11.4, 7, 24, 0.95), (46, 11.2, 4, 9, 0.85),
+         (56, 11.4, 5.5, 15, 0.9), (68, 11.2, 4.2, 8, 0.8), (80, 11.4, 6, 20, 0.95), (92, 11.2, 4, 10, 0.85),
+         (104, 11.4, 4.8, 13, 0.87), (116, 11.2, 3.6, 7, 0.8)]
+    R = [(724, 11.4, 6, 18, 0.95), (736, 11.2, 4.4, 10, 0.85), (748, 11.4, 7, 24, 0.95), (760, 11.2, 4, 9, 0.85),
+         (770, 11.4, 5.5, 15, 0.9), (782, 11.2, 4.2, 8, 0.8), (794, 11.4, 6, 20, 0.95), (806, 11.2, 4, 10, 0.85),
+         (818, 11.4, 4.8, 13, 0.87), (828, 11.4, 4, 8, 0.8)]
+    for x, y, w, ln, op in L + R:
+        s.append(icicle(x, y, w, ln, op))
+    return "".join(s)
+
+
+def frame_dressing(p, rng):
+    s = []
+    # frost ferns in the corners
+    dark = p["theme"] == "dark"
+    fcol = "#D8F1FF" if dark else "#6FB4E4"
+    fop = 0.62 if dark else 0.55
+    s.append(frost_fern(12, 22, 24, 0.95, fcol, fop, 1.05))
+    s.append(frost_fern(828, 22, 156, 0.95, fcol, fop, 1.05))
+    s.append(frost_fern(11, 438, -22, 0.72, fcol, fop * 0.7, 0.95))
+    s.append(frost_fern(829, 438, 202, 0.72, fcol, fop * 0.7, 0.95))
+    # outer window rim + inner hairline + top highlight line
+    s.append('<rect x="1" y="11" width="838" height="438" rx="27" fill="none" stroke="url(#j-rim)" stroke-width="1.6"/>')
+    s.append('<rect x="3.2" y="13.2" width="833.6" height="433.6" rx="25" fill="none" stroke="%s" stroke-width="1"/>' % (
+        "rgba(242,251,255,.08)" if dark else "rgba(18,28,51,.06)"))
+    s.append('<path d="M30 11.4H810" fill="none" stroke="rgba(242,251,255,.82)" stroke-width="1.6" opacity="%s"/>' % ("0.5" if dark else "0.95"))
+    return "".join(s)
+
+
+# ---------------------------------------------------------------------------
+# build
+# ---------------------------------------------------------------------------
 
 def build(theme):
     p = DARK if theme == "dark" else LIGHT
-    rng = random.Random(20261228)
+    rng = random.Random(20261227)
     parts = []
     parts.append('<svg xmlns="http://www.w3.org/2000/svg" width="840" height="450" viewBox="0 0 840 450" role="img" aria-labelledby="j-title j-desc">')
     parts.append('<title id="j-title">%s</title><desc id="j-desc">%s</desc>' % (TITLE, DESC))
-    parts.append(defs(p))
-    parts.append('<g clip-path="url(#j-win)">')
-    parts.append('<g class="j-bg">%s</g>' % backdrop(p, rng))
-    parts.append('<g class="j-scene">%s</g>' % orbit_backdrop(p, rng))
-    parts.append('<g class="j-scene">%s</g>' % header(p, rng))
+    parts.append(defs(p, theme))
+    parts.append('<g clip-path="url(#j-frame)">')
+    parts.append('<g class="j-bg">%s%s</g>' % (backdrop(p, rng), snow_layers(p, theme)))
+    parts.append(icicle_clusters(p))
+    parts.append('<g class="j-scene">%s%s</g>' % (garland(p), header(p, rng)))
     parts.append(card(p, LEFT, rng))
     parts.append(card(p, RIGHT, rng))
-    parts.append(foreground(p, rng))
+    parts.append(snowy_village(p, theme))
+    parts.append(falling_snow(p))
+    parts.append(sparkles(p, rng))
+    parts.append(frame_dressing(p, rng))
     parts.append('</g>')
     parts.append('</svg>')
     return "\n".join(parts)
@@ -627,8 +867,9 @@ def main():
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(svg)
         print("wrote", path, os.path.getsize(path), "bytes")
-    block = ('<picture><source media="(prefers-color-scheme: light)" srcset="assets/projects-light-%s.svg">'
-             '<img src="assets/projects-dark-%s.svg" width="100%%" align="top" alt="%s"></picture>\n') % (VER, VER, ALT)
+    block = ('<div align="center">\n'
+             '<picture><source media="(prefers-color-scheme: light)" srcset="assets/projects-light-%s.svg">'
+             '<img src="assets/projects-dark-%s.svg" width="100%%" align="top" alt="%s"></picture>\n</div>\n') % (VER, VER, ALT)
     dest = os.path.join(ROOT, "data/readme-projects.html")
     with open(dest, "w", encoding="utf-8") as fh:
         fh.write(block)
