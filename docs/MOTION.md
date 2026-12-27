@@ -489,3 +489,11 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Assets:** `assets/projects-{dark,light}-v10.svg` (840×450, 226 123 / 226 212 B, `tools/build-projects.py`); same 17 `@keyframes` (`j-` prefix), CSS-only, only opacity/transform.
 - **Added animated elements per theme (129 via Web Animations API, up from 87):** per card 8 garland bulbs `.j-fairy` + 2 side baubles `.j-tw` + 1 centre charm `.j-tw` (star / snowflake), cap 5 mini stars `.j-tw`, glass 5 sparkles `.j-star`, 4 big snowflakes `.j-shim` (−1 static twinkle count each) — i.e. 25 extra animated nodes per card, plus unchanged header garland, snow, frost `.j-freeze` groups, caps, pops, glints.
 - **Reduced motion:** same media query disables every `j-*` animation and hides `.j-glint`; Chromium direct-SVG check: 129 normal → 0 reduced, `.j-pop`/`.j-card`/`.j-bg`/`.j-freeze` opacity 1, `.j-glint` 0; bulbs, charms, snowflakes and frost remain visible in the static frame.
+
+---
+
+## Appendix — Projects banner v11 motion (polish, CSS only)
+
+- **Assets:** `assets/projects-{dark,light}-v11.svg` (840×450, 235 550 / 235 631 B); same 17 `@keyframes`, CSS-only, opacity/transform only.
+- **Added animated elements per theme (161 via Web Animations API, up from 129):** per card 10 side-string bulbs `.j-fairy` + 4 rim sparkles `.j-star`; 2 slow accent halo ellipses `.j-glow` in the backdrop; 2 extra foreground `.j-fall` flakes.
+- **Reduced motion:** same media query disables all `j-*` animations; Chromium direct-SVG check: 161 normal → 0 reduced, static frame keeps every bulb, charm, snowflake, snowbank and frost detail visible.

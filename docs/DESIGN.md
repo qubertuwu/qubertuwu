@@ -744,3 +744,16 @@ Feedback: «Переделай эти две карточки они мне не
 - **Motion:** no new keyframes (still 17); `j-fairy`, `j-tw`, `j-star`, `j-shim`, `j-freeze`, `j-pop`, `j-card`, `j-cap`, `j-glint` reused; Chromium direct-SVG: 129 animations normal → 0 with `prefers-reduced-motion: reduce` (static frame keeps bulbs, charms, flakes and frost visible).
 - **Validation:** XML ok; 71 unique ids / refs resolved, 0 missing, 0 duplicates; no `<text>/<script>/<foreignObject>/<image>/SMIL`/external URLs; 17 keyframes. Renders `/tmp/opencode/projects-{dark,light}-v10.png`, Chromium shots `/tmp/opencode/shots/projects-{dark,light}-v10-{chromium,reduced}.png`.
 - **README/data:** `data/readme-projects.html` and `README.md` now point to `projects-{dark,light}-v10.svg` with festive ALT.
+
+## Appendix — Projects v11 (polish: side fairy lights, snowbank drift, rim sparkles, accent halos)
+
+Feedback: «Чего то не хватает езе подделай». Polish pass over v10 without changing layout or copy.
+
+- **Assets:** `assets/projects-{dark,light}-v11.svg` (235 550 / 235 631 B, `tools/build-projects.py` `VER='v11'`, text shapes unchanged); `projects-*-v10.svg` removed.
+- **Side fairy lights:** on both card flanks a wavy cord runs from `y0+22` to `y0+256` at `x0+9` / `x0+w-9` with 5 glowing bulbs per side (`j-fairy`, r 2.4 + halo r 5.0), alternating red / gold / cyan / violet colours.
+- **Snowbank drift:** full-width translucent snow drift across the bottom inside each card (built on `j-rimeBot`, 8–16 px humps) behind the corner drifts and droplets.
+- **Rim sparkles:** 4 twinkling `j-star` sparkles sitting on each card's accent rim (left/right edges).
+- **Accent halos:** new radial gradients `j-haloGold` / `j-haloViolet` + two slow `j-glow` ellipses behind the cards in `backdrop()` (gold on the left, violet on the right; stronger in light theme).
+- **Snow:** two extra foreground falling flakes (`j-fall`) in front of the cards (8 total in `falling_snow()`).
+- **Motion:** still 17 `@keyframes`; Chromium direct-SVG: 161 animations normal → 0 under `prefers-reduced-motion: reduce` (static frame keeps bulbs, charms, flakes, snowbank and frost).
+- **README/data:** `data/readme-projects.html` and `README.md` point to `projects-{dark,light}-v11.svg` with festive ALT.
