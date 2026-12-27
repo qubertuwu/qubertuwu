@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the animated Projects README banner (dark + light, v12).
+"""Build the animated Projects README banner (dark + light, v13).
 
 Redesign in the About me v5 / Tech stack v3 language: 840x450 canvas with a
 10px transparent strip on top (iced glass window 840x440, r28), deep winter
@@ -29,13 +29,17 @@ caps, crystal drop charms at the side cord ends, tiny scroll filigree in both
 bottom corners, micro snowflakes / ice dots / diamonds in the glass, a bead
 quartet and diamond on the bottom accent bar, and tiny twinkling stars in the
 gap between the two cards.
+v13 edge dressing: the side margins now carry hanging ornament strings (baubles,
+star, crystal snowflake), vertical fairy-light strings down both window borders,
+snow-laden pines in the lower corners, large frost snowflakes and twinkling
+sparkle stars.
 All text is outline paths from data/projects-text-shapes.json (Golos Text
 SemiBold 600 for headings/repo names/body; JetBrains Mono for small meta,
 chips and links) shaped by tools/shape-projects-text.py.  Village defs
 (q-horizon, q-bg-decor, q-pine, q-gift, ...) are reused from the generated
 About v5 asset of the same theme so both banners stay pixel-consistent.
 
-Writes assets/projects-{dark,light}-v12.svg and data/readme-projects.html.
+Writes assets/projects-{dark,light}-v13.svg and data/readme-projects.html.
 CSS keyframes only; no fonts, scripts, SMIL or external resources.
 """
 import json
@@ -47,7 +51,7 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "assets")
-VER = "v12"
+VER = "v13"
 TEXT = json.load(open(os.path.join(ROOT, "data/projects-text-shapes.json"), encoding="utf-8"))
 ABOUT = {t: open(os.path.join(OUT, "about-%s-v5.svg" % t), encoding="utf-8").read()
          for t in ("dark", "light")}
@@ -57,7 +61,8 @@ ALT = ("Projects: qubertuwu/exCode — Rust · ★ 0 — eXCode — desktop fork
        "with Liquid Glass, Material You (M3) and 34 built-in themes. qubertuwu/shlyuz — Python · ★ 0 — Native "
        "desktop VPN & tunnel client for OpenCode — Cloudflare WARP & VLESS/Reality. Animated festive winter "
        "showcase with two square glass cards side by side wrapped in fairy lights, garlands, big and micro "
-       "snowflakes, holly sprigs, gold beads, corner filigree, sparkles, rime, frost and a snowy village.")
+       "snowflakes, holly sprigs, gold beads, corner filigree, sparkles, rime, frost, snow pines and festive "
+       "side edge decorations around a snowy village.")
 DESC = ("Animated Projects banner in the About me winter style: two festive square frosted glass cards side by "
         "side — exCode (Rust, 0 stars) in gold and shlyuz (Python, 0 stars) in violet — each framed with "
         "fairy-light strings on top and both sides, twinkling bulbs, hanging star or snowflake charm, baubles, "
@@ -65,7 +70,9 @@ DESC = ("Animated Projects banner in the About me winter style: two festive squa
         "rimed edges, frost ferns, ice crystals, frozen cracks and droplets; gold and violet halos glow behind "
         "the cards, a hanging garland above, falling snow over a snowy village of pines, lit cabins, snowmen and "
         "gifts; micro details include gold beads on the cords, holly sprigs, crystal drop charms, tiny filigree "
-        "flourishes, micro snowflakes and ice dots, and twinkling stars in the gap between the cards.")
+        "flourishes, micro snowflakes and ice dots, and twinkling stars in the gap between the cards; the side "
+        "margins are dressed with hanging baubles, star and snowflake ornaments, vertical fairy-light strings, "
+        "snow-laden pines, frost snowflakes and twinkling stars.")
 
 # ---------------------------------------------------------------------------
 # palettes (About v5 tokens, see tools/build-about.mjs palette())
@@ -1067,6 +1074,131 @@ def snowman(cx, base_y, sc, p):
     return s + "</g>"
 
 
+def edge_pine(cx, base, h, w, p, rng, orn=True):
+    """Snow-laden fir for the side margins (4 curved tiers + snow caps)."""
+    dark = p["theme"] == "dark"
+    greens = ("#0F3B3F", "#17605A") if dark else ("#2E7C65", "#40997D")
+    snow_a, snow_b = ("#EAF7FF", "#BFE6FF") if dark else ("#FFFFFF", "#D6EEFF")
+    s = ['<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="%s" opacity="%s"/>' % (
+        f(cx), f(base - 1), f(w * 1.55), f(w * 0.34), snow_b, ".55" if dark else ".7")]
+    s.append('<rect x="%s" y="%s" width="%s" height="%s" rx="1.4" fill="%s"/>' % (
+        f(cx - 2.2), f(base - 14), "4.4", "15", p["stump"]))
+    # 4 tiers from top to bottom (drawn bottom-up, top overlaps)
+    tiers = []
+    for i in range(4):
+        ti = 3 - i  # bottom tier first
+        yb = base - 10 - ti * (h * 0.165)
+        yt = yb - h * (0.40 if ti == 3 else 0.44)
+        tw = w * (0.62 + ti * 0.13)
+        tiers.append((yt, yb, tw, ti))
+    for idx, (yt, yb, tw, ti) in enumerate(tiers):
+        th = yb - yt
+        d = ("M%s %sC%s %s %s %s %s %sC%s %s %s %s %s %sC%s %s %s %s %s %sC%s %s %s %s %s %sZ" % (
+            f(cx), f(yt),
+            f(cx + tw * 0.2), f(yt + th * 0.35), f(cx + tw * 0.56), f(yb - th * 0.22), f(cx + tw), f(yb),
+            f(cx + tw * 0.62), f(yb - 4.5), f(cx + tw * 0.3), f(yb - 1.8), f(cx), f(yb - 2.6),
+            f(cx - tw * 0.3), f(yb - 1.8), f(cx - tw * 0.62), f(yb - 4.5), f(cx - tw), f(yb),
+            f(cx - tw * 0.56), f(yb - th * 0.22), f(cx - tw * 0.2), f(yt + th * 0.35), f(cx), f(yt)))
+        s.append('<path d="%s" fill="%s"/>' % (d, greens[idx % 2]))
+        # snow cap over the upper shoulders
+        sd = ("M%s %sC%s %s %s %s %s %sC%s %s %s %s %s %sC%s %s %s %s %s %sC%s %s %s %s %s %sZ" % (
+            f(cx), f(yt),
+            f(cx + tw * 0.22), f(yt + th * 0.24), f(cx + tw * 0.42), f(yb - th * 0.36), f(cx + tw * 0.66), f(yb - th * 0.27),
+            f(cx + tw * 0.34), f(yb - th * 0.34), f(cx + tw * 0.16), f(yb - th * 0.30), f(cx), f(yb - th * 0.40),
+            f(cx - tw * 0.16), f(yb - th * 0.30), f(cx - tw * 0.34), f(yb - th * 0.34), f(cx - tw * 0.66), f(yb - th * 0.27),
+            f(cx - tw * 0.42), f(yb - th * 0.36), f(cx - tw * 0.22), f(yt + th * 0.24), f(cx), f(yt)))
+        s.append('<path d="%s" fill="%s" opacity="%s"/>' % (sd, snow_a, ".96" if dark else ".98"))
+        if orn and ti in (1, 2) and idx < 3:
+            for k in range(2):
+                ox = cx + (tw * (0.26 if k == 0 else -0.24))
+                oy = yb - th * (0.15 + 0.06 * k)
+                col = "#EF4444" if (ti + k) % 2 else ("#FFD166" if ti % 2 else "#22D3EE")
+                s.append('<circle cx="%s" cy="%s" r="1.7" fill="%s" stroke="rgba(255,255,255,.6)" stroke-width=".35"/>' % (
+                    f(ox), f(oy), col))
+    return "".join(s)
+
+
+def edge_dressing(p, rng):
+    """Festive dressing for the side margins around the two cards (v13)."""
+    dark = p["theme"] == "dark"
+    s = []
+    cord = "rgba(255,236,190,.62)" if dark else "rgba(138,90,11,.42)"
+    snow_c = "#EAF7FF" if dark else "#4F8FC8"
+    out_c = "#FFE59A" if dark else "#B87400"
+    # ---- large frost snowflakes and twinkling stars in the side margins
+    for fx, fy, fr, col, op in ((43, 258, 11.5, snow_c, .34), (797, 268, 12.0, snow_c, .36),
+                               (57, 154, 6.5, snow_c, .32), (784, 160, 6.8, snow_c, .32),
+                               (62, 334, 5.2, "#FFE59A" if dark else "#B87400", .40),
+                               (778, 330, 5.4, "#D9CCFF" if dark else "#6C4BE0", .42)):
+        s.append('<g class="j-shim" style="--td:%ss;--dl:%ss"><path d="%s" transform="translate(%s %s)" stroke="%s" stroke-width=".95" stroke-linecap="round" fill="none" opacity="%s"/></g>' % (
+            f(5.0 + (fr % 3) * 0.35, 2), f(-(fr % 5) * 0.4, 2), flake_d(fr), f(fx), f(fy), col, f(op * (1.8 if dark else 1.9), 2)))
+    for i, (sx_, sy_, sr_, col) in enumerate((
+            (24, 208, 2.9, out_c), (816, 216, 3.1, out_c), (58, 362, 2.3, "#22D3EE" if dark else "#1885B8"),
+            (780, 352, 2.4, "#C4B5FD" if dark else "#6C4BE0"), (36, 310, 2.2, p["spark"] if dark else "#4F9ED8"),
+            (804, 316, 2.2, p["spark"] if dark else "#4F9ED8"), (68, 190, 1.8, out_c), (772, 198, 1.9, out_c))):
+        s.append('<g class="j-star" style="--td:%ss;--dl:%ss"><path d="%s" transform="translate(%s %s)" fill="%s" opacity=".92"/></g>' % (
+            f(2.3 + (i % 4) * 0.45, 2), f(-(i % 5) * 0.55, 2), sparkle_d(sr_), f(sx_), f(sy_), col))
+    for x_, y_, r_, c_ in ((20, 172, 1.0, "#FFE59A"), (62, 292, .9, "#EAF7FF"), (820, 180, 1.0, "#D9CCFF"),
+                           (778, 286, .9, "#EAF7FF"), (30, 280, .8, "#EAF7FF"), (812, 302, .8, "#FFE59A"),
+                           (48, 390, .9, "#EAF7FF"), (792, 392, .9, "#EAF7FF")):
+        s.append('<circle cx="%s" cy="%s" r="%s" fill="%s" opacity="%s"/>' % (
+            f(x_), f(y_), f(r_, 2), c_ if dark else ("#4F8FC8" if c_ == "#EAF7FF" else c_), ".85" if dark else ".65"))
+
+    # ---- snow-laden firs framing the lower left / right margins
+    s.append(edge_pine(33, 439, 118, 22, p, rng, True))
+    s.append(edge_pine(59, 443, 76, 15, p, rng, False))
+    s.append(edge_pine(808, 439, 114, 21, p, rng, True))
+    s.append(edge_pine(781, 443, 72, 14, p, rng, False))
+
+    # ---- vertical fairy-light strings running down both window borders
+    lp = "M9 44C14 96 6 140 11 188C15 232 6 280 10 326C12 360 8 390 11 414"
+    rp = "M831 44C826 96 834 140 829 188C825 232 834 280 830 326C828 360 832 390 829 414"
+    s.append('<path d="%s" fill="none" stroke="%s" stroke-width="1"/>' % (lp, cord))
+    s.append('<path d="%s" fill="none" stroke="%s" stroke-width="1"/>' % (rp, cord))
+    bulbs = [(12, 86, "#EF4444"), (9, 132, "#FFD166"), (11, 180, "#22D3EE"), (9, 226, "#A5E4FF"),
+             (11, 274, "#FFD166"), (8, 322, "#EF4444"), (10, 368, "#22D3EE"), (10, 406, "#FFD166")]
+    for side in (0, 1):
+        for j, (bx, by, col) in enumerate(bulbs):
+            if side:
+                bx = 840 - bx
+                col = ["#FFD166", "#22D3EE", "#FFD166", "#EF4444", "#A5E4FF", "#FFD166", "#EF4444", "#C4B5FD"][j]
+            s.append('<g class="j-fairy" style="--td:%ss;--dl:%ss">'
+                     '<circle cx="%s" cy="%s" r="5.4" fill="url(#j-bulbHalo)"/>'
+                     '<circle cx="%s" cy="%s" r="2.5" fill="%s" stroke="rgba(255,255,255,.62)" stroke-width=".5"/>'
+                     '<circle cx="%s" cy="%s" r=".75" fill="#FFFFFF" opacity=".92"/></g>' % (
+                         f(2.4 + ((j + side * 2) % 4) * 0.45, 2), f(-((j * 2 + side * 3) % 5) * 0.42, 2),
+                         f(bx), f(by), f(bx), f(by), col, f(bx - 0.7), f(by - 0.7)))
+
+    # ---- hanging ornament strings from the top corners
+    def bauble(x, y, drop, r, col, td, dl):
+        return ('<g class="j-tw" style="--td:%ss;--dl:%ss">'
+                '<path d="M%s 12V%s" stroke="%s" stroke-width=".85" fill="none"/>'
+                '<circle cx="%s" cy="%s" r="%s" fill="url(#j-bulbHalo)" opacity=".75"/>'
+                '<rect x="%s" y="%s" width="3.6" height="2.5" rx=".8" fill="#FFD166"/>'
+                '<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="rgba(255,255,255,.68)" stroke-width=".7"/>'
+                '<path d="M%s %sA%s %s 0 0 1 %s %s" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity=".6"/>'
+                '<circle cx="%s" cy="%s" r=".95" fill="#FFFFFF" opacity=".85"/></g>' % (
+                    f(td, 2), f(dl, 2), f(x), f(y - 8.2), cord, f(x), f(y), f(r + 2.8, 2),
+                    f(x - 1.8), f(y - r - 3.0), f(x), f(y), f(r, 2), col,
+                    f(x - r * 0.72), f(y - r * 0.28), f(r, 2), f(r, 2), f(x - r * 0.2), f(y - r * 0.82),
+                    f(x - r * 0.35), f(y - r * 0.3)))
+    s.append(bauble(17, 112, 0, 6.6, "#EF4444", 4.2, -0.4))
+    s.append(bauble(39, 78, 0, 5.2, "#FFD166", 4.8, -1.8))
+    s.append(bauble(823, 118, 0, 6.6, "#22D3EE", 4.4, -1.1))
+    s.append(bauble(801, 82, 0, 5.2, "#FFD166", 5.0, -2.4))
+    # left crystal snowflake charm + right golden star charm
+    s.append('<g class="j-tw" style="--td:4.6s;--dl:-1.6s"><path d="M29 12V166" stroke="%s" stroke-width=".85" fill="none"/>'
+             '<circle cx="29" cy="177" r="9" fill="url(#j-bulbHalo)" opacity=".7"/>'
+             '<path d="%s" transform="translate(29 177)" stroke="%s" stroke-width="1.4" stroke-linecap="round" fill="none"/>'
+             '<circle cx="29" cy="177" r="1.6" fill="#FFFFFF"/></g>' % (
+                 cord, flake_d(8.6), "#EAF7FF" if dark else "#3C7FB8"))
+    s.append('<g class="j-tw" style="--td:3.8s;--dl:-.9s"><path d="M811 12V172" stroke="%s" stroke-width=".85" fill="none"/>'
+             '<circle cx="811" cy="182" r="9.5" fill="url(#j-bulbHalo)" opacity=".7"/>'
+             '<path d="%s" transform="translate(811 182)" fill="url(#j-starGrad)" stroke="rgba(255,246,214,.8)" stroke-width=".45" stroke-linejoin="round"/></g>' % (
+                 cord, star_d(7.4, 0.46)))
+    return ''.join(s)
+
+
 def snowy_village(p, theme):
     """About v5 horizon + corner decorations + About snow lip, shifted +118 for 450 tall."""
     s = ['<g class="j-scene">']
@@ -1247,6 +1379,7 @@ def build(theme):
     parts.append('<g class="j-scene">%s%s</g>' % (garland(p), header(p, rng)))
     parts.append(card(p, LEFT, rng))
     parts.append(card(p, RIGHT, rng))
+    parts.append(edge_dressing(p, rng))
     parts.append(snowy_village(p, theme))
     parts.append(freeze_overlay(p, rng))
     parts.append(falling_snow(p))

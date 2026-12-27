@@ -768,3 +768,15 @@ Feedback: «еще мелких деалей добавь». Micro-detail pass o
 - **Backdrop:** tiny four-point star cluster in the 32 px gap between the cards (two animated `j-star`, one static sparkle), extra plus-sign stars near the header, 2 more static plus signs.
 - **Motion:** still 17 `@keyframes`; Chromium direct-SVG check: 167 animations normal → 0 under `prefers-reduced-motion: reduce`, static frame keeps every micro detail.
 - **Validation:** XML ok; 73 unique ids, 0 missing/duplicates; no forbidden tags/SMIL/external URLs.
+
+## Appendix — Projects v13 (edge dressing: hanging ornaments, border fairy lights, snow pines, margin stars)
+
+Feedback: «по краям как то пусто». Side margins around the two cards are now dressed; cards, copy and Hero v101 unchanged.
+
+- **Assets:** `assets/projects-{dark,light}-v13.svg` (273 715 / 273 771 B, `VER='v13'`, text shapes unchanged); `projects-*-v12.svg` removed.
+- **Hanging ornaments (top corners):** four baubles hanging on cords from y=12 (left red r6.6 at y112, gold r5.2 at y78; right cyan r6.6 at y118, gold r5.2 at y82), a crystal snowflake charm (`flake_d(8.6)`) on the left at (29,177) and a golden star charm (`star_d(7.4)`) on the right at (811,182); all `j-tw` with staggered delays.
+- **Border fairy lights:** wavy cords run down both window borders (x≈8–12 / 828–832, y 44→414) with 8 glowing bulbs per side (`j-fairy`, r2.5 + halo r5.4) in red/gold/cyan/blue/violet.
+- **Snow-laden firs:** `edge_pine()` — 4-tier curved firs with snow caps, trunks, tiny baubles and snow ellipses at the lower corners: left (33, base 439, h118, w22) + (59, 443, h76, w15), right (808, 439, h114, w21) + (781, 443, h72, w14); drawn before `snowy_village()` so village decor/snow lip stays in front.
+- **Margin flakes & stars:** 6 frost snowflakes (`j-shim`; r 5.2–12.0) plus 8 twinkling `j-star` sparkles and 8 ice dots scattered in the side strips.
+- **Motion:** still 17 `@keyframes`; Chromium direct-SVG: 203 animations normal → 0 under `prefers-reduced-motion: reduce`; static frame keeps every ornament.
+- **Validation:** XML ok; 73 unique ids, 0 missing/duplicates; no forbidden tags/SMIL/external URLs.

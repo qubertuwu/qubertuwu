@@ -505,3 +505,11 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Assets:** `assets/projects-{dark,light}-v12.svg` (840×450, 252 140 / 252 217 B); same 17 `@keyframes`, CSS-only.
 - **Added animated elements per theme (167 via Web Animations API, up from 161):** 2 tiny `j-star` stars twinkling in the gap between the cards + 2 per card `j-tw` drop charms; all beads, holly, filigree, micro snowflakes and ice dots are static.
 - **Reduced motion:** same media query disables all `j-*` animations; Chromium direct-SVG check: 167 normal → 0 reduced, static frame keeps all micro details visible.
+
+---
+
+## Appendix — Projects banner v13 motion (edge dressing, CSS only)
+
+- **Assets:** `assets/projects-{dark,light}-v13.svg` (840×450, 273 715 / 273 771 B); same 17 `@keyframes`, CSS-only.
+- **Added animated elements per theme (203 via Web Animations API, up from 167):** 4 hanging ornament charms/baubles `j-tw` + 16 border fairy bulbs `j-fairy` + 6 margin snowflakes `j-shim` + 8 margin sparkle stars `j-star`.
+- **Reduced motion:** same media query disables all `j-*` animations; Chromium direct-SVG check: 203 normal → 0 reduced; ornaments, bulbs, pines and stars stay visible in the static frame.
