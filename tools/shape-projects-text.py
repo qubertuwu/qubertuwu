@@ -39,22 +39,23 @@ STYLES = {
 TEXTS = {
     "title": ["Projects"],
     "owner": ["qubertuwu /"],
-    "repo": ["whitelist", "shlyuz"],
-    "count": ["9", "0"],
+    "repo": ["exCode", "shlyuz"],
+    "count": ["0"],
     "pill": ["2 REPOS"],
     "body": [
-        "Проверенные VPN-конфиги vless/vmess/trojan/ss",
-        "с TCP-проверкой и автообновлением",
-        "каждый час.",
+        "eXCode — desktop fork of OpenCode",
+        "rewritten in Rust + Rune with",
+        "Liquid Glass, Material You (M3)",
+        "and 34 built-in themes.",
         "Native desktop VPN & tunnel client for",
         "OpenCode — Cloudflare WARP &",
         "VLESS/Reality.",
     ],
     "chip": [
-        "HTML", "VLESS / VMESS", "TCP CHECK", "HOURLY",
+        "RUST", "LIQUID GLASS", "MATERIAL YOU",
         "PYTHON", "CLOUDFLARE WARP", "VLESS / REALITY",
     ],
-    "link": ["github.com/qubertuwu/whitelist", "github.com/qubertuwu/shlyuz"],
+    "link": ["github.com/qubertuwu/exCode", "github.com/qubertuwu/shlyuz"],
 }
 
 

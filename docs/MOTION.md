@@ -472,3 +472,12 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Animated elements per theme (85 via Web Animations API):** `j-bg` 1 fade, `j-scene` 4 (garland+header, village, falling snow, sparkles), `j-card` 2 wide panels (rise 12 px + fade, delays 120/260 ms), `j-cap` 3 (header pill + two wide snow caps scaleY grow 5.4 s), `j-pop` 21 (header, 2 tiles, 2 owner/repo groups, 2 star pills, 2 body groups, 12 chips, 2 link rows), `j-snow-a/b/c` 3 seamless dot layers, `j-fall` 6 flakes, `j-tw` 14, `j-fairy` 8, `j-glow` 1, `j-star` 8, `j-glint` 2 wide-panel glass sweeps (9.4 s, `--gw:960`), `j-shim` 12.
 - **Reduced motion:** same media query disables all `j-*` animations and hides `.j-glint`; Chromium direct-SVG check: 85 normal → 0 reduced, `prefers-reduced-motion` true, `.j-pop`/`.j-card`/`.j-bg` opacity 1, `.j-glint` 0.
 - **Hero (v101):** unchanged motion set (no changes since v101).
+
+---
+
+## Appendix — Projects banner v9 motion (square cards + freeze-in, CSS only)
+
+- **Assets:** `assets/projects-{dark,light}-v9.svg` (840×450, 207 250 / 207 402 B, `tools/build-projects.py`); 17 `@keyframes` with `j-` prefix, CSS-only, no SMIL/`<script>`/animated filters; only opacity/transform.
+- **Animated elements per theme (87 via Web Animations API):** same as v8 (85) plus 2 new `.j-freeze` animations: a per-card freeze-in group (delay card + 380 ms, fades/scales in the edge rime, ferns, crystals, cracks and droplets) and the global window frost overlay (delay 220 ms). `j-card` still rises 12 px + fades for the two square cards (delays 120/260 ms); caps `j-cap` 3 (pill + 2 square snow caps), `j-pop` staggered identity/star/body/chips/link, `j-fall` 6 flakes, `j-tw`/`j-twinkle`/`j-fairy`/`j-glow`/`j-star`/`j-shim`/`j-glint` unchanged.
+- **Reduced motion:** same media query disables all `j-*` animations and hides `.j-glint`; Chromium direct-SVG check: 87 normal → 0 reduced, `prefers-reduced-motion` true, `.j-pop`/`.j-card`/`.j-bg`/`.j-freeze` opacity 1, `.j-glint` 0.
+- **Hero (v101):** unchanged motion set (no changes since v101).
