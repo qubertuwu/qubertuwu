@@ -513,3 +513,13 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Assets:** `assets/projects-{dark,light}-v13.svg` (840×450, 273 715 / 273 771 B); same 17 `@keyframes`, CSS-only.
 - **Added animated elements per theme (203 via Web Animations API, up from 167):** 4 hanging ornament charms/baubles `j-tw` + 16 border fairy bulbs `j-fairy` + 6 margin snowflakes `j-shim` + 8 margin sparkle stars `j-star`.
 - **Reduced motion:** same media query disables all `j-*` animations; Chromium direct-SVG check: 203 normal → 0 reduced; ornaments, bulbs, pines and stars stay visible in the static frame.
+
+---
+
+## Appendix — Banner v9.19 motion (dense snow everywhere, Tech stack chips/glints, Projects halves)
+
+- **Snow added:** Hero card v102 32 crystals + 32 dots in hero, and every strip tile 40 crystals + 56 dots (`q-strip-fall`); Socials v13 63 dots + 18 crystals (`q-crystal`); About v6 63 dots + 20 crystals; Tech stack v4 114 dots + 26 crystals; Projects v14 76 dots + 30 crystals. All CSS-only, staggered negative delays; `prefers-reduced-motion` leaves static snow visible.
+- **Tech stack v4:** chips now animate like strip buttons — `q-ctl-in` (680 ms pop, 260 + 34·k ms stagger) and `q-ctl-float` (±1.4 px, 4.6–6.0 s alternate); 19 per-chip straight glints `q-glint` clipped by `q-chipclip-k` (band 20 px, horizontal soft gradient, peak .5, 6.9–8.4 s); old row-wide slanted glint removed. 22 keyframes (added `q-ctl-in`, `q-ctl-float`; removed `q-chipfloat`).
+- **Projects v14 clickability:** left/right halves are separate SVG roots with identical defs and timings (`viewBox 0 0 420 450` / `420 0 420 450`, `width=420 height=450`), wrapped by `<a href>` links to exCode/shlyuz in README. Animations stay in sync; seam at x=420 is invisible.
+- **Animation counts (Chromium direct SVG):** hero-card v102 143 → 0 reduced; strip-projects 25 → 0; strip-bg-a 5 → 0; socials 49 → 0; socials tile 36 → 0; about v6 85 → 0; techstack v4 143 → 0; projects v14 full/left/right 225 → 0.
+

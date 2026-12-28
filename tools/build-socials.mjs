@@ -473,6 +473,7 @@ function defs(T, keys, social = null, withPills = false, decorSide = 'both') {
 <linearGradient id="s-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.snowTop}"/><stop offset="1" stop-color="${T.snowBot}"/></linearGradient>
 ${pillDefs}
 <clipPath id="s-card"><rect x="0" y="0" width="${W}" height="${H}" rx="${RX}"/></clipPath>
+<symbol id="s-crystal" viewBox="-8 -8 16 16"><g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"><path d="M0-7V7M-6.06-3.5L6.06 3.5M-6.06 3.5L6.06-3.5M0-3.4L-1.7-5.4M0-3.4L1.7-5.4M0 3.4L-1.7 5.4M0 3.4L1.7 5.4M-2.94-1.7L-5.3-2.1M-2.94 1.7L-5.3 2.1M2.94-1.7L5.3-2.1M2.94 1.7L5.3 2.1"/><circle r="1"/></g></symbol>
 ${(withPills ? SOCIALS : social ? [social] : []).map((q) => `<clipPath id="s-pc-${q.id}"><rect x="${q.x}" y="${PILL_Y}" width="${q.w}" height="${PH}" rx="${PR}"/></clipPath>`).join('')}
 ${decorSide ? decorDefs(T, decorSide) : ''}
 ${glyphDefsFor(keys)}`;
@@ -481,17 +482,24 @@ ${glyphDefsFor(keys)}`;
 // ---- snow ----
 function snowFallMarkup(T) {
   const layers = [
-    ['a', .92, [[34, 12, 1.1], [118, 58, 1.4], [186, 31, .9], [264, 78, 1.3], [338, 17, 1.0], [412, 52, 1.5], [498, 24, .95], [586, 70, 1.2], [672, 38, 1.3], [748, 14, 1.0], [812, 62, 1.1]]],
-    ['b', .78, [[68, 44, 1.7], [152, 84, 1.5], [226, 22, 1.9], [306, 65, 1.4], [382, 88, 1.6], [456, 36, 1.8], [542, 76, 1.5], [624, 18, 1.7], [708, 56, 1.9], [778, 84, 1.5]]],
-    ['c', .55, [[52, 74, 2.4], [138, 20, 2.0], [248, 48, 2.6], [322, 8, 2.1], [438, 66, 2.3], [518, 40, 2.7], [604, 86, 2.0], [694, 30, 2.4], [764, 68, 2.2], [826, 22, 2.5]]],
+    ['a', .92, [[34, 12, 1.1], [118, 58, 1.4], [186, 31, .9], [264, 78, 1.3], [338, 17, 1.0], [412, 52, 1.5], [498, 24, .95], [586, 70, 1.2], [672, 38, 1.3], [748, 14, 1.0], [812, 62, 1.1], [16, 42, 1.0], [92, 90, 1.2], [154, 14, .9], [222, 62, 1.3], [294, 42, 1.0], [362, 80, 1.2], [434, 18, 1.1], [514, 68, 1.3], [598, 46, .95], [688, 80, 1.2], [774, 44, 1.0]]],
+    ['b', .78, [[68, 44, 1.7], [152, 84, 1.5], [226, 22, 1.9], [306, 65, 1.4], [382, 88, 1.6], [456, 36, 1.8], [542, 76, 1.5], [624, 18, 1.7], [708, 56, 1.9], [778, 84, 1.5], [26, 86, 1.6], [106, 28, 1.8], [176, 52, 1.5], [254, 88, 1.7], [330, 30, 1.6], [404, 68, 1.9], [486, 46, 1.5], [568, 12, 1.8], [650, 62, 1.6], [730, 24, 1.7], [800, 60, 1.5]]],
+    ['c', .55, [[52, 74, 2.4], [138, 20, 2.0], [248, 48, 2.6], [322, 8, 2.1], [438, 66, 2.3], [518, 40, 2.7], [604, 86, 2.0], [694, 30, 2.4], [764, 68, 2.2], [826, 22, 2.5], [14, 18, 2.2], [102, 60, 2.6], [182, 84, 2.1], [288, 70, 2.5], [374, 26, 2.3], [466, 88, 2.4], [556, 58, 2.2], [642, 34, 2.6], [736, 86, 2.1], [808, 46, 2.5]]],
   ];
+  const crystals = [
+    [26, 18, 11, 7.2, -0.4], [84, 62, 8, 9.4, -3.1], [140, 30, 13, 8.1, -5.6], [196, 74, 9, 10.2, -1.8], [252, 16, 11, 7.8, -6.8],
+    [306, 58, 14, 8.8, -2.6], [362, 34, 8, 9.8, -4.4], [414, 78, 12, 7.5, -0.9], [470, 22, 10, 10.6, -6.1], [524, 64, 13, 8.3, -3.7],
+    [580, 38, 9, 9.1, -7.5], [634, 76, 11, 7.4, -2.2], [688, 20, 14, 8.6, -5.0], [744, 60, 8, 9.9, -1.2], [796, 32, 12, 7.9, -6.4],
+    [820, 80, 9, 10.8, -4.0], [56, 86, 10, 8.9, -7.9], [548, 8, 8, 9.6, -3.3],
+  ];
+  const cr = crystals.map(([x, y, size, d, dl]) => `<g transform="translate(${x} ${y})"><g class="q-anim q-crystal" style="--fd:${d}s;--dl:${dl}s"><use href="#s-crystal" x="${-size / 2}" y="${-size / 2}" width="${size}" height="${size}" color="${T.flake}" opacity=".82"/></g></g>`).join('');
   return layers
     .map(([name, op, flakes]) => {
       const id = `s-flake-${name}`;
       const circles = flakes.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
       return `<g class="q-anim q-snow q-snow-${name}" fill="${T.flake}" opacity="${op}"><g id="${id}">${circles}</g><use href="#${id}" y="${H}"/></g>`;
     })
-    .join('');
+    .join('') + `<g id="s-crystals">${cr}</g>`;
 }
 
 function snowLipMarkup(T) {
@@ -602,6 +610,7 @@ const css = () => `
 .q-snow-a{animation:q-snow-a 8.5s linear infinite}
 .q-snow-b{animation:q-snow-b 13s linear infinite}
 .q-snow-c{animation:q-snow-a 20s linear infinite}
+.q-crystal{animation:q-crystal var(--fd,8s) linear infinite;animation-delay:var(--dl,0s)}
 .q-capgrow{animation:q-capgrow 5.6s cubic-bezier(.22,.8,.25,1) var(--cd,0ms) both;transform-box:fill-box;transform-origin:center bottom}
 .q-driftgrow{animation:q-driftgrow 7s cubic-bezier(.22,.8,.25,1) .2s both;transform-box:fill-box;transform-origin:center bottom}
 .q-driftdots{animation:q-driftdots 7s ease both}
@@ -612,6 +621,7 @@ const css = () => `
 @keyframes q-rib2{from{transform:translate(18px,3px)}to{transform:translate(-18px,-3px)}}
 @keyframes q-snow-a{0%{transform:translate(0,-96px)}50%{transform:translate(4px,-48px)}100%{transform:translate(0,0)}}
 @keyframes q-snow-b{0%{transform:translate(0,-96px)}50%{transform:translate(-4px,-48px)}100%{transform:translate(0,0)}}
+@keyframes q-crystal{from{transform:translateY(-18px)}to{transform:translateY(114px)}}
 @keyframes q-capgrow{0%{transform:scaleY(0);opacity:0}10%{opacity:1}100%{transform:scaleY(1);opacity:1}}
 @keyframes q-driftgrow{0%{transform:scaleY(0);opacity:.4}12%{opacity:1}100%{transform:scaleY(1)}}
 @keyframes q-driftdots{0%,35%{opacity:0}80%,100%{opacity:1}}
@@ -664,7 +674,7 @@ ${rimMarkup(T)}
 </svg>`;
 }
 
-const TILE_VER = 'v12';
+const TILE_VER = 'v13';
 
 function readmeImg(name, pct, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light-${TILE_VER}.svg"><img src="assets/${name}-dark-${TILE_VER}.svg" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;

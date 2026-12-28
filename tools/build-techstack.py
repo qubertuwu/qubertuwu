@@ -5,7 +5,8 @@ Source artwork: the fern-free, text-outlined export of the approved Figma
 frame "Qubert Tech stack — Figma draft v7" (840x440, frame-space coords),
 stored compressed in tools/techstack-src/ together with the approved frost
 overlay.  The script regroups the scene into semantic layers, adds drifting
-and falling snow, staggered chip entrance + rim glints, blinking garland and
+and falling snow, staggered chip entrance + per-chip soft sheen glints, liquid
+glass sheen on the panels and chips, blinking garland and
 tree lights, a burning tree star, twinkling ornaments and an animated
 entrance, then optimises the result (number rounding, gradient dedupe, defs
 pruning), writes versioned assets to assets/ and the README block to
@@ -26,7 +27,7 @@ NS = 'http://www.w3.org/2000/svg'
 N = '{' + NS + '}'
 ET.register_namespace('', NS)
 
-VER = 'v3'
+VER = 'v4'
 ALT = ('Tech stack: C#, C++, Python, Rust, Java; Electron, Lua, CSS, Bash; Linux, CachyOS, NixOS; '
        'Gemini 4 Neon, Carbon, Helium; Git, GitHub Actions, Figma, Blender. '
        'Animated winter banner with falling snow, glowing ornaments and a shining tree star.')
@@ -102,32 +103,34 @@ def rr_path(x, y, w, h, r):
     ))
 
 
-GLINT_ROWS = [
-    ([0, 1, 2, 3, 4], '0s'),
-    ([5, 6, 7, 8], '-1.15s'),
-    ([9], '-2.3s'),
-    ([10, 11], '-3.45s'),
-    ([12, 13, 14], '-4.6s'),
-    ([15, 16, 17, 18], '-5.75s'),
-]
+def chip_glint_geometry(ox, k):
+    """Pill clip path, straight vertical sheen band and travel for one chip."""
+    x, y, w, h = CHIP_RECTS[k]
+    pill = rr_path(x, y, w, h, h / 2)
+    y0, y1 = y - 1, y + h + 1
+    bx = x
+    bh = y1 - y0
+    band = 'M%s %sH%sV%sH%sZ' % (
+        fnum(bx, 1), fnum(y0, 1), fnum(bx + 20, 1), fnum(y1, 1), fnum(bx, 1))
+    return pill, band, int(math.ceil(w + 54))
 
 
-def glint_row_geometry(ox, idxs):
-    """Return clip path, slanted gleam path and travel distance for a chip row."""
-    rects = [CHIP_RECTS[k] for k in idxs]
-    xs = [x + ox for x, y, w, h in rects]
-    ys = [y for x, y, w, h in rects]
-    x0 = min(xs)
-    x1 = max(x + w for (x, y, w, h), x in zip(rects, xs))
-    y0 = min(ys) - 2
-    y1 = max(y + h for x, y, w, h in rects) + 2
-    clip_d = ''.join(rr_path(x + ox, y, w, h, h / 2) for x, y, w, h in rects)
-    bx = x0 - 34
-    # wider slanted parallelogram: a 34px gradient span gives a soft diagonal sheen
-    band = 'M%s %sH%sL%s %sH%sZ' % (
-        fnum(bx, 1), fnum(y0, 1), fnum(bx + 18, 1),
-        fnum(bx + 2, 1), fnum(y1, 1), fnum(bx - 16, 1))
-    return clip_d, band, int(math.ceil(x1 - x0 + 52))
+def panel_glass(ox, px, py, w, h, dark):
+    """Soft liquid-glass overlay for one big glass panel (axis-aligned light only)."""
+    kids = [
+        q('ellipse', {'cx': fnum(px + w * 0.5, 1), 'cy': fnum(py + h - 14, 1),
+                      'rx': fnum(w * 0.47, 1), 'ry': '40', 'fill': 'url(#q-pglass-bot)', 'opacity': '.9'}),
+        q('ellipse', {'cx': fnum(px + w * 0.34, 1), 'cy': fnum(py + 28, 1),
+                      'rx': fnum(w * 0.32, 1), 'ry': '30', 'fill': 'url(#q-pglass-top)', 'opacity': '.8'}),
+        q('rect', {'x': fnum(px + 10, 1), 'y': fnum(py + 26, 1), 'width': '5', 'height': fnum(h - 70, 1),
+                   'rx': '2.5', 'fill': 'url(#q-pglass-caustic)', 'opacity': '.75'}),
+        q('rect', {'x': fnum(px + w - 15, 1), 'y': fnum(py + 46, 1), 'width': '4', 'height': fnum(h - 126, 1),
+                   'rx': '2', 'fill': 'url(#q-pglass-caustic)', 'opacity': '.55'}),
+        q('rect', {'x': fnum(px + 1.5, 1), 'y': fnum(py + 1.5, 1), 'width': fnum(w - 3, 1),
+                   'height': fnum(h - 3, 1), 'rx': '22.5', 'fill': 'none',
+                   'stroke': 'url(#q-pglass-rim)', 'stroke-width': '1.5', 'opacity': '.9'}),
+    ]
+    return kids
 
 
 def flake_path():
@@ -178,8 +181,8 @@ CSS = (
     '.q-pop{animation:q-pop .62s cubic-bezier(.22,.8,.24,1) var(--d,0ms) both}'
     '.q-tin{animation:q-tin .5s ease-out var(--d,0ms) both}'
     '.q-medin{animation:q-medin .55s cubic-bezier(.22,.8,.24,1) 80ms both;transform-box:fill-box;transform-origin:50% 100%}'
-    '.q-chip{animation:q-pop .62s cubic-bezier(.22,.8,.24,1) var(--d,0ms) both,q-chipfloat var(--ff,5.4s) ease-in-out calc(var(--d,0ms) + .9s) infinite alternate;transform-box:fill-box;transform-origin:50% 50%}'
-    '.q-glint{opacity:0;animation:q-glint 7.4s linear var(--gs,0s) infinite;animation-delay:var(--gd,0s)}'
+    '.q-chip{animation:q-ctl-in 680ms cubic-bezier(.34,1.56,.64,1) var(--d,0ms) both,q-ctl-float var(--fd,4.8s) ease-in-out calc(var(--d,0ms) + 720ms) infinite alternate;transform-box:fill-box;transform-origin:50% 50%}'
+    '.q-glint{opacity:0;animation:q-glint var(--gs,7.4s) linear infinite;animation-delay:var(--gd,0s)}'
     '.q-bauble{animation:q-sway var(--td,4.6s) ease-in-out var(--dl,0s) infinite alternate,q-glow var(--gd,3.8s) ease-in-out var(--gl,0s) infinite alternate;transform-box:fill-box;transform-origin:50% 0%}'
     '.q-tw{animation:q-tw var(--td,2.8s) ease-in-out var(--dl,0s) infinite alternate}'
     '.q-twinkle{animation:q-twinkle var(--td,4.8s) ease-in-out var(--dl,0s) infinite alternate}'
@@ -197,8 +200,9 @@ CSS = (
     '@keyframes q-snow-d{0%{transform:translate(0,-440px)}50%{transform:translate(-6px,-220px)}100%{transform:translate(0,0)}}'
     '@keyframes q-fall{0%{opacity:0;transform:translate(-8px,0)}8%{opacity:.85}50%{opacity:.7;transform:translate(8px,236px)}92%{opacity:.7}100%{opacity:0;transform:translate(-5px,470px)}}'
     '@keyframes q-pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}'
-    '@keyframes q-chipfloat{from{transform:translateY(0)}to{transform:translateY(-1.4px)}}'
-    '@keyframes q-glint{0%{opacity:0;transform:translateX(0)}4%{opacity:.42}18%{opacity:.42;transform:translateX(var(--gw,300px))}24%,100%{opacity:0;transform:translateX(var(--gw,300px))}}'
+    '@keyframes q-ctl-in{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}'
+    '@keyframes q-ctl-float{from{translate:0 -1.4px}to{translate:0 1.4px}}'
+    '@keyframes q-glint{0%{opacity:0;transform:translateX(-30px)}5%{opacity:.5}16%{opacity:.5;transform:translateX(var(--gw,240px))}22%,100%{opacity:0;transform:translateX(var(--gw,240px))}}'
     '@keyframes q-medin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}'
     '@keyframes q-tin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}'
     '@keyframes q-tw{from{opacity:.32}to{opacity:1}}'
@@ -291,17 +295,43 @@ def build(theme):
                         'stroke-width': '.95', 'stroke-linecap': 'round'}, [
         q('path', {'d': flake_path()})
     ]))
-    # diagonal glint gradient + one pill-union clip path per chip row
+    # soft vertical glint gradient + one pill clip path per chip
     glint_col = '#fff' if dark else '#62C6EE'
     defs.append(q('linearGradient', {'id': 'q-glint-g', 'x1': '0', 'y1': '0', 'x2': '1', 'y2': '0'}, [
         q('stop', {'offset': '0', 'stop-color': glint_col, 'stop-opacity': '0'}),
         q('stop', {'offset': '.5', 'stop-color': glint_col, 'stop-opacity': '1'}),
         q('stop', {'offset': '1', 'stop-color': glint_col, 'stop-opacity': '0'}),
     ]))
-    for r, (idxs, _gd) in enumerate(GLINT_ROWS):
-        clip_d, _band, _gw = glint_row_geometry(ox, idxs)
-        defs.append(q('clipPath', {'id': 'q-glintclip-%d' % r, 'clipPathUnits': 'userSpaceOnUse'}, [
-            q('path', {'d': clip_d, 'data-keep': '2'})
+    for k in range(19):
+        pill, _band, _gw = chip_glint_geometry(ox, k)
+        defs.append(q('clipPath', {'id': 'q-chipclip-%d' % k, 'clipPathUnits': 'userSpaceOnUse'}, [
+            q('path', {'d': pill, 'data-keep': '2'})
+        ]))
+    # liquid-glass overlays for the two big panels and the chips
+    def lg(gid, stops, x1='0', y1='0', x2='1', y2='0'):
+        g = q('linearGradient', {'id': gid, 'x1': x1, 'y1': y1, 'x2': x2, 'y2': y2}, [
+            q('stop', {'offset': o, 'stop-color': c, 'stop-opacity': a}) for o, c, a in stops
+        ])
+        defs.append(g)
+    def rg(gid, stops):
+        defs.append(q('radialGradient', {'id': gid, 'cx': '.5', 'cy': '.5', 'r': '.5'}, [
+            q('stop', {'offset': o, 'stop-color': c, 'stop-opacity': a}) for o, c, a in stops
+        ]))
+    if dark:
+        rg('q-pglass-bot', [('0', '#A5E4FF', '.36'), ('.55', '#4CC3F2', '.14'), ('1', '#4CC3F2', '0')])
+        rg('q-pglass-top', [('0', '#FFFFFF', '.24'), ('1', '#FFFFFF', '0')])
+        lg('q-pglass-caustic', [('0', '#FFFFFF', '0'), ('.45', '#FFFFFF', '.38'), ('1', '#FFFFFF', '0')])
+        lg('q-pglass-rim', [('0', '#FFFFFF', '.72'), ('.3', '#FFFFFF', '.08'), ('.65', '#A5E4FF', '.16'), ('1', '#7FE0FF', '.55')], x2='1', y2='1')
+        lg('q-chipglass', [('0', '#FFFFFF', '.26'), ('.45', '#FFFFFF', '.05'), ('.62', '#FFFFFF', '0'), ('1', '#7FE0FF', '.14')], x2='0', y2='1')
+    else:
+        rg('q-pglass-bot', [('0', '#FFFFFF', '.8'), ('.55', '#BEEBFF', '.35'), ('1', '#BEEBFF', '0')])
+        rg('q-pglass-top', [('0', '#FFFFFF', '.9'), ('1', '#FFFFFF', '0')])
+        lg('q-pglass-caustic', [('0', '#FFFFFF', '0'), ('.45', '#FFFFFF', '.8'), ('1', '#FFFFFF', '0')])
+        lg('q-pglass-rim', [('0', '#FFFFFF', '1'), ('.35', '#FFFFFF', '.25'), ('.7', '#A5E4FF', '.35'), ('1', '#2A9FD0', '.5')], x2='1', y2='1')
+        lg('q-chipglass', [('0', '#FFFFFF', '.7'), ('.5', '#FFFFFF', '.15'), ('.62', '#FFFFFF', '0'), ('1', '#6FC8EE', '.16')], x2='0', y2='1')
+    for pid, px, pw in (('l', 66, 550), ('r', 630, 224)):
+        defs.append(q('clipPath', {'id': 'q-panelclip-%s' % pid, 'clipPathUnits': 'userSpaceOnUse'}, [
+            q('path', {'d': rr_path(px, 116, pw, 304, 24), 'data-keep': '2'})
         ]))
 
     # ------------------------------------------------------------- root
@@ -370,6 +400,10 @@ def build(theme):
     scene_children.append(anim('q-tw', [K[312]], '--td:3.0s;--dl:-.5s'))
     for i in range(313, 348):
         scene_children.append(K[i])
+        if i == 320:
+            scene_children.append(q('g', {'clip-path': 'url(#q-panelclip-l)'}, panel_glass(ox, 66, 116, 550, 304, dark)))
+        elif i == 332:
+            scene_children.append(q('g', {'clip-path': 'url(#q-panelclip-r)'}, panel_glass(ox, 630, 116, 224, 304, dark)))
 
     # 2e) tree (446..1008) wrapped in q-medin; inner animation groups
     tree_children = []
@@ -436,10 +470,10 @@ def build(theme):
                       ['#FFFFFF', '#4FA9D6', '#2E8DB8', '#6FDCFF', '#FFFFFF', '#BEEBFF']
     snow_dots = []
     for layer, (seed, n, rmin, rmax, op0, op1, cls, dur) in enumerate([
-            (4101 if dark else 4201, 26, 0.7, 1.4, 0.3, 0.68, 'q-snow-a', '11s'),
-            (4102 if dark else 4202, 18, 1.1, 2.0, 0.26, 0.58, 'q-snow-b', '16s'),
-            (4103 if dark else 4203, 10, 1.7, 2.8, 0.2, 0.46, 'q-snow-c', '24s'),
-            (4104 if dark else 4204, 7, 2.2, 3.4, 0.14, 0.30, 'q-snow-d', '32s')]):
+            (4101 if dark else 4201, 48, 0.7, 1.4, 0.3, 0.68, 'q-snow-a', '11s'),
+            (4102 if dark else 4202, 32, 1.1, 2.0, 0.26, 0.58, 'q-snow-b', '16s'),
+            (4103 if dark else 4203, 20, 1.7, 2.8, 0.2, 0.46, 'q-snow-c', '24s'),
+            (4104 if dark else 4204, 14, 2.2, 3.4, 0.14, 0.30, 'q-snow-d', '32s')]):
         rnd = mulberry(seed)
         dots = []
         for i in range(n):
@@ -465,6 +499,22 @@ def build(theme):
         (ox + 340, 1.1, '16s', '-10.4s', 2),
         (ox + 436, 0.85, '13.5s', '-2.1s', 5),
         (ox + 790, 1.3, '18s', '-12.6s', 0),
+        (ox + 56, 1.2, '13.5s', '-4.6s', 1),
+        (ox + 132, 1.05, '15.5s', '-11.3s', 2),
+        (ox + 178, 0.8, '12s', '-2.8s', 4),
+        (ox + 214, 1.25, '17s', '-13.8s', 0),
+        (ox + 262, 0.9, '14.5s', '-0.7s', 5),
+        (ox + 300, 1.15, '12.8s', '-8.9s', 3),
+        (ox + 382, 1.3, '16.2s', '-5.9s', 1),
+        (ox + 410, 0.78, '11.5s', '-9.7s', 4),
+        (ox + 500, 1.1, '15s', '-1.9s', 0),
+        (ox + 534, 0.88, '13.2s', '-11.8s', 2),
+        (ox + 600, 1.3, '14.2s', '-7.1s', 1),
+        (ox + 628, 0.92, '16.8s', '-4.1s', 5),
+        (ox + 676, 1.18, '11.8s', '-10.9s', 0),
+        (ox + 758, 0.86, '15.2s', '-6.2s', 3),
+        (ox + 812, 1.22, '13.8s', '-3.1s', 2),
+        (ox + 834, 0.95, '14.8s', '-9.4s', 4),
     ]
     for (fx, sc, fd, dl, ci) in flake_specs:
         use = q('use', {'href': '#q-flk', 'transform': 'scale(%s)' % fnum(sc, 2),
@@ -479,19 +529,25 @@ def build(theme):
     for k in range(19):
         s = CHIP_STARTS[k]
         e = CHIP_STARTS[k + 1] if k + 1 < 19 else CHIP_NEXT
-        items = [K[i] for i in range(s, e)]
+        x, y, w, h = CHIP_RECTS[k]
+        # glass body, highlight, then the soft liquid-glass overlay before rim/icon
+        items = [K[s], K[s + 1], K[s + 2],
+                 q('path', {'d': rr_path(x, y, w, h, h / 2), 'fill': 'url(#q-chipglass)', 'data-keep': '2'})]
+        items.extend(K[s + 3:e])
         items.append(T[7 + k])
-        delay = 200 + k * 38
-        ff = fnum(4.8 + (k % 5) * 0.4, 1) + 's'
-        chips_group.append(anim('q-chip', items, '--d:%dms;--ff:%s' % (delay, ff)))
+        delay = 260 + k * 34
+        ff = fnum(4.6 + (k % 5) * 0.35, 2) + 's'
+        chips_group.append(anim('q-chip', items, '--d:%dms;--fd:%s' % (delay, ff)))
     frame.append(chips_group)
 
-    # 4b) diagonal glint sweeps: one slanted gleam per chip row, staggered, clipped to pills
-    for r, (idxs, gd) in enumerate(GLINT_ROWS):
-        clip_d, band, gw = glint_row_geometry(ox, idxs)
-        frame.append(q('g', {'clip-path': 'url(#q-glintclip-%d)' % r}, [
+    # 4b) straight soft vertical glints, one per chip, clipped to its own pill
+    for k in range(19):
+        pill, band, gw = chip_glint_geometry(ox, k)
+        gd = '-' + fnum((k * 0.62) % 7.4, 2) + 's'
+        gs = fnum(6.9 + (k % 4) * 0.3, 2) + 's'
+        frame.append(q('g', {'clip-path': 'url(#q-chipclip-%d)' % k}, [
             anim('q-glint', [q('path', {'d': band, 'fill': 'url(#q-glint-g)'})],
-                 '--gw:%dpx;--gd:%s' % (gw, gd))
+                 '--gw:%dpx;--gd:%s;--gs:%s' % (gw, gd, gs))
         ]))
 
     # 5) header text (outlined): title + labels with staggered rise

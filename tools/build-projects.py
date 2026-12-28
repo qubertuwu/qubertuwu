@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the animated Projects README banner (dark + light, v13).
+"""Build the animated Projects README banner (dark + light, v14).
 
 Redesign in the About me v5 / Tech stack v3 language: 840x450 canvas with a
 10px transparent strip on top (iced glass window 840x440, r28), deep winter
@@ -33,13 +33,17 @@ v13 edge dressing: the side margins now carry hanging ornament strings (baubles,
 star, crystal snowflake), vertical fairy-light strings down both window borders,
 snow-laden pines in the lower corners, large frost snowflakes and twinkling
 sparkle stars.
+v14: much denser snowfall (72 drifting dots in three layers plus 28 falling
+crystal snowflakes), and the banner is also emitted as two seamless 420 px
+halves (projects-{dark,light}-{left,right}-v14.svg) so the README can wrap the
+exCode card and the shlyuz card in separate links to their repositories.
 All text is outline paths from data/projects-text-shapes.json (Golos Text
 SemiBold 600 for headings/repo names/body; JetBrains Mono for small meta,
 chips and links) shaped by tools/shape-projects-text.py.  Village defs
 (q-horizon, q-bg-decor, q-pine, q-gift, ...) are reused from the generated
 About v5 asset of the same theme so both banners stay pixel-consistent.
 
-Writes assets/projects-{dark,light}-v13.svg and data/readme-projects.html.
+Writes assets/projects-{dark,light}-v13.svg, -left/-right halves and data/readme-projects.html.
 CSS keyframes only; no fonts, scripts, SMIL or external resources.
 """
 import json
@@ -51,9 +55,9 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "assets")
-VER = "v13"
+VER = "v14"
 TEXT = json.load(open(os.path.join(ROOT, "data/projects-text-shapes.json"), encoding="utf-8"))
-ABOUT = {t: open(os.path.join(OUT, "about-%s-v5.svg" % t), encoding="utf-8").read()
+ABOUT = {t: open(os.path.join(OUT, "about-%s-v6.svg" % t), encoding="utf-8").read()
          for t in ("dark", "light")}
 
 TITLE = "Qubert — Projects"
@@ -61,8 +65,9 @@ ALT = ("Projects: qubertuwu/exCode — Rust · ★ 0 — eXCode — desktop fork
        "with Liquid Glass, Material You (M3) and 34 built-in themes. qubertuwu/shlyuz — Python · ★ 0 — Native "
        "desktop VPN & tunnel client for OpenCode — Cloudflare WARP & VLESS/Reality. Animated festive winter "
        "showcase with two square glass cards side by side wrapped in fairy lights, garlands, big and micro "
-       "snowflakes, holly sprigs, gold beads, corner filigree, sparkles, rime, frost, snow pines and festive "
-       "side edge decorations around a snowy village.")
+       "snowflakes, holly sprigs, gold beads, corner filigree, sparkles, rime, frost, snow pines, festive "
+       "side edge decorations, dense drifting snow and falling crystal snowflakes around a snowy village. "
+       "The left half links to exCode and the right half links to shlyuz.")
 DESC = ("Animated Projects banner in the About me winter style: two festive square frosted glass cards side by "
         "side — exCode (Rust, 0 stars) in gold and shlyuz (Python, 0 stars) in violet — each framed with "
         "fairy-light strings on top and both sides, twinkling bulbs, hanging star or snowflake charm, baubles, "
@@ -72,7 +77,25 @@ DESC = ("Animated Projects banner in the About me winter style: two festive squa
         "gifts; micro details include gold beads on the cords, holly sprigs, crystal drop charms, tiny filigree "
         "flourishes, micro snowflakes and ice dots, and twinkling stars in the gap between the cards; the side "
         "margins are dressed with hanging baubles, star and snowflake ornaments, vertical fairy-light strings, "
-        "snow-laden pines, frost snowflakes and twinkling stars.")
+        "snow-laden pines, frost snowflakes and twinkling stars. Dense snowfall: many drifting snow dots and "
+        "crystal snowflakes falling across the whole window.")
+
+HALF_ALT = {
+    "left": ("Projects left half: qubertuwu/exCode — Rust · ★ 0 — eXCode — desktop fork of OpenCode, rewritten in "
+             "Rust + Rune with Liquid Glass, Material You (M3) and 34 built-in themes; gold festive winter card "
+             "wrapped in fairy lights with hanging ornaments, snow pines, dense falling snow and snowflakes."),
+    "right": ("Projects right half: qubertuwu/shlyuz — Python · ★ 0 — Native desktop VPN & tunnel client for "
+              "OpenCode — Cloudflare WARP & VLESS/Reality; violet festive winter card wrapped in fairy lights "
+              "with hanging ornaments, snow pines, dense falling snow and snowflakes."),
+}
+HALF_DESC = {
+    "left": "Left half of the animated winter Projects banner: the gold exCode card and left edge dressed with "
+            "hanging ornaments, border fairy lights, snow pines, frost snowflakes, twinkling stars and dense "
+            "falling snow and crystal snowflakes.",
+    "right": "Right half of the animated winter Projects banner: the violet shlyuz card and right edge dressed "
+             "with hanging ornaments, border fairy lights, snow pines, frost snowflakes, twinkling stars and "
+             "dense falling snow and crystal snowflakes.",
+}
 
 # ---------------------------------------------------------------------------
 # palettes (About v5 tokens, see tools/build-about.mjs palette())
@@ -1286,12 +1309,24 @@ def freeze_overlay(p, rng):
 
 def snow_layers(p, theme):
     layers = [
-        ("a", 0.9, [(34, 14, 1.1), (118, 58, 1.4), (186, 31, 0.9), (264, 78, 1.3), (338, 17, 1), (412, 52, 1.5),
-                    (498, 24, 0.95), (586, 70, 1.2), (672, 38, 1.3), (748, 14, 1), (812, 62, 1.1)]),
-        ("b", 0.7, [(68, 44, 1.7), (152, 84, 1.5), (226, 22, 1.9), (306, 65, 1.4), (382, 88, 1.6), (456, 36, 1.8),
-                    (542, 76, 1.5), (624, 18, 1.7), (708, 56, 1.9), (778, 84, 1.5)]),
-        ("c", 0.45, [(52, 74, 2.4), (138, 20, 2), (248, 48, 2.6), (322, 8, 2.1), (438, 66, 2.3), (518, 40, 2.7),
-                     (604, 86, 2), (694, 30, 2.4), (764, 68, 2.2), (826, 22, 2.5)]),
+        ("a", 0.9, [
+            (34, 14, 1.1), (64, 36, 0.8), (98, 62, 1.2), (128, 24, 1.4), (160, 70, 0.9), (192, 42, 1.1),
+            (226, 16, 1.3), (260, 84, 0.85), (292, 54, 1.0), (330, 26, 1.25), (364, 74, 0.95), (398, 44, 1.4),
+            (430, 14, 0.9), (462, 60, 1.15), (498, 30, 1.0), (532, 80, 1.3), (566, 50, 0.9), (600, 22, 1.2),
+            (634, 68, 1.35), (668, 40, 0.95), (702, 12, 1.1), (736, 64, 1.25), (770, 34, 0.9), (800, 78, 1.2),
+            (822, 48, 1.0), (838, 20, 1.1)]),
+        ("b", 0.7, [
+            (48, 58, 1.7), (84, 18, 1.5), (116, 86, 1.8), (152, 46, 1.5), (184, 76, 1.9), (218, 34, 1.6),
+            (248, 64, 1.7), (282, 12, 1.5), (314, 82, 1.9), (346, 50, 1.6), (380, 24, 1.8), (412, 72, 1.5),
+            (446, 42, 1.7), (478, 86, 1.9), (510, 18, 1.5), (544, 62, 1.7), (578, 38, 1.6), (612, 84, 1.8),
+            (646, 54, 1.5), (680, 26, 1.9), (712, 74, 1.6), (746, 44, 1.7), (780, 14, 1.5), (806, 66, 1.8),
+            (832, 36, 1.6)]),
+        ("c", 0.45, [
+            (26, 80, 2.4), (58, 30, 2.0), (92, 52, 2.6), (124, 12, 2.1), (158, 60, 2.3), (190, 82, 2.7),
+            (222, 46, 2.0), (256, 20, 2.4), (290, 70, 2.2), (324, 38, 2.6), (358, 86, 2.3), (392, 58, 2.0),
+            (426, 28, 2.5), (460, 76, 2.2), (494, 48, 2.7), (528, 16, 2.1), (562, 66, 2.4), (596, 36, 2.0),
+            (630, 84, 2.6), (664, 54, 2.2), (698, 24, 2.4), (732, 72, 2.0), (766, 42, 2.7), (798, 10, 2.2),
+            (820, 58, 2.5)]),
     ]
     out = []
     for name, op, dots in layers:
@@ -1304,12 +1339,21 @@ def snow_layers(p, theme):
 
 def falling_snow(p):
     s = []
-    spots = [(86, 9.8, 0.56, -1.4), (258, 12.2, 0.48, -5.2), (548, 10.6, 0.5, -3.4), (716, 12.8, 0.58, -8.1),
-             (160, 13.6, 0.42, -10.2), (640, 9.2, 0.5, -6.6), (330, 11.4, 0.5, -2.6), (470, 13.0, 0.44, -7.4)]
+    spots = [
+        (52, 10.2, 0.52, -1.1), (86, 9.8, 0.58, -4.4), (138, 12.6, 0.44, -8.2), (166, 13.4, 0.5, -10.2),
+        (206, 9.1, 0.62, -3.2), (242, 11.8, 0.46, -6.0), (286, 13.0, 0.56, -9.5), (318, 9.4, 0.5, -2.6),
+        (330, 11.4, 0.5, -7.6), (380, 12.2, 0.64, -5.4), (420, 10.4, 0.42, -0.6), (452, 13.8, 0.54, -11.4),
+        (470, 13.0, 0.46, -7.4), (512, 9.6, 0.6, -4.8), (548, 10.6, 0.5, -3.4), (588, 12.4, 0.56, -8.8),
+        (640, 9.2, 0.52, -6.6), (682, 11.6, 0.66, -10.8), (716, 12.8, 0.58, -8.1), (756, 10.0, 0.46, -2.2),
+        (790, 13.2, 0.54, -5.8), (818, 9.8, 0.62, -1.6), (30, 12.8, 0.48, -7.0), (114, 9.0, 0.56, -11.8),
+        (266, 10.8, 0.44, -3.8), (406, 11.0, 0.52, -9.0), (606, 12.0, 0.48, -1.4), (742, 9.4, 0.6, -4.2),
+        (834, 13.6, 0.44, -8.6), (172, 10.6, 0.54, -5.0),
+    ]
     for i, (x, dur, sc, dl) in enumerate(spots):
+        col = p["snowDot"] if (i % 3 == 0 or p["theme"] == "dark") else "#5C9FD8"
         s.append('<g transform="translate(%s 10)"><g class="j-fall" style="--fd:%ss;--dl:%ss">'
-                 '<use href="#q-flk" transform="scale(%s)" color="%s" opacity=".62"/></g></g>' % (
-                     f(x), f(dur, 2), f(dl, 2), f(sc, 2), p["snowDot"] if i % 2 else (p["snowDot"] if p["theme"] == "dark" else "#5C9FD8")))
+                 '<use href="#q-flk" transform="scale(%s)" color="%s" opacity=".66"/></g></g>' % (
+                     f(x), f(dur, 2), f(dl, 2), f(sc, 2), col))
     return '<g class="j-scene">%s</g>' % "".join(s)
 
 
@@ -1390,17 +1434,41 @@ def build(theme):
     return "\n".join(parts)
 
 
+def half_svg(svg, theme, side):
+    vb = "0 0 420 450" if side == "left" else "420 0 420 450"
+    out = svg.replace('width="840" height="450" viewBox="0 0 840 450"',
+                      'width="420" height="450" viewBox="%s"' % vb, 1)
+    repo = "qubertuwu/exCode" if side == "left" else "qubertuwu/shlyuz"
+    out = re.sub(r'<title id="j-title">[^<]*</title>',
+                 '<title id="j-title">Qubert — Projects: %s (%s half)</title>' % (repo, side), out, count=1)
+    out = re.sub(r'<desc id="j-desc">[^<]*</desc>',
+                 '<desc id="j-desc">%s</desc>' % HALF_DESC[side], out, count=1)
+    return out
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    full = {}
     for theme in ("dark", "light"):
         svg = build(theme)
+        full[theme] = svg
         path = os.path.join(OUT, "projects-%s-%s.svg" % (theme, VER))
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(svg)
         print("wrote", path, os.path.getsize(path), "bytes")
+        for side in ("left", "right"):
+            hsvg = half_svg(svg, theme, side)
+            hpath = os.path.join(OUT, "projects-%s-%s-%s.svg" % (theme, side, VER))
+            with open(hpath, "w", encoding="utf-8") as fh:
+                fh.write(hsvg)
+            print("wrote", hpath, os.path.getsize(hpath), "bytes")
+    def half_img(side, repo):
+        return ('<a href="https://github.com/qubertuwu/%s"><picture>'
+                '<source media="(prefers-color-scheme: light)" srcset="assets/projects-light-%s-%s.svg">'
+                '<img src="assets/projects-dark-%s-%s.svg" width="50%%" align="top" alt="%s"></picture></a>') % (
+                    repo, side, VER, side, VER, HALF_ALT[side])
     block = ('<div align="center">\n'
-             '<picture><source media="(prefers-color-scheme: light)" srcset="assets/projects-light-%s.svg">'
-             '<img src="assets/projects-dark-%s.svg" width="100%%" align="top" alt="%s"></picture>\n</div>\n') % (VER, VER, ALT)
+             + half_img("left", "exCode") + half_img("right", "shlyuz") + '\n</div>\n')
     dest = os.path.join(ROOT, "data/readme-projects.html")
     with open(dest, "w", encoding="utf-8") as fh:
         fh.write(block)

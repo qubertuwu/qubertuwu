@@ -383,9 +383,9 @@ const THEMES = {
     ctrlSheen: 'rgba(242,251,255,.55)',
     ctrlInner: 'rgba(242,251,255,.08)',
     ctrlShadow: 'rgba(0,0,0,.42)',
-    flakeFar: 'rgb(32,62,92)',
-    flakeMid: 'rgb(22,46,74)',
-    flakeNear: 'rgb(10,22,44)',
+    flakeFar: '#86CCF0',
+    flakeMid: '#C6EBFF',
+    flakeNear: '#F2FBFF',
     twinkle: C['cyan-400'],
     specG: C.snow,
     plateShadow: 'rgba(0,0,0,.52)',
@@ -886,16 +886,47 @@ function miniFlake() {
   return `<symbol id="q-flake" viewBox="-8 -8 16 16"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/><polygon points="${hub.join(' ')}"/></g></symbol>`;
 }
 
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const FLAKES = [
   { l: 'far', x: 120, y: 30, d: 24, dl: 0 },
   { l: 'far', x: 430, y: 54, d: 22, dl: -10 },
   { l: 'far', x: 816, y: 250, d: 23, dl: -20 },
   { l: 'far', x: 34, y: 232, d: 25, dl: -12 },
+  { l: 'far', x: 76, y: 96, d: 21, dl: -5 },
+  { l: 'far', x: 188, y: 172, d: 23.5, dl: -16 },
+  { l: 'far', x: 264, y: 62, d: 20.5, dl: -3 },
+  { l: 'far', x: 352, y: 148, d: 24.5, dl: -19 },
+  { l: 'far', x: 540, y: 36, d: 21.5, dl: -8 },
+  { l: 'far', x: 628, y: 122, d: 22.5, dl: -14 },
+  { l: 'far', x: 700, y: 210, d: 25, dl: -6 },
+  { l: 'far', x: 768, y: 64, d: 20, dl: -17 },
   { l: 'mid', x: 468, y: 210, d: 19, sw: 10, sx: 3, dl: -4.5 },
   { l: 'mid', x: 776, y: 224, d: 17, sw: 10, sx: 3, dl: -9 },
   { l: 'mid', x: 386, y: 250, d: 20, sw: 10, sx: 3, dl: -13.5 },
+  { l: 'mid', x: 52, y: 158, d: 18, sw: 9, sx: 2.8, dl: -2 },
+  { l: 'mid', x: 142, y: 248, d: 17.5, sw: 11, sx: 3.2, dl: -11 },
+  { l: 'mid', x: 236, y: 134, d: 19.5, sw: 10, sx: 2.6, dl: -7 },
+  { l: 'mid', x: 316, y: 46, d: 18.5, sw: 9, sx: 3.1, dl: -15 },
+  { l: 'mid', x: 588, y: 168, d: 20.5, sw: 11, sx: 2.7, dl: -1.5 },
+  { l: 'mid', x: 674, y: 262, d: 17, sw: 10, sx: 3.3, dl: -12.5 },
+  { l: 'mid', x: 742, y: 118, d: 19, sw: 9, sx: 2.9, dl: -6.5 },
   { l: 'near', x: 370, y: 116, d: 13, sw: 14, sx: 2.4, dl: 0 },
-  { l: 'near', x: 420, y: 296, d: 12, sw: 14, sx: 2.4, dl: -8.6 }
+  { l: 'near', x: 420, y: 296, d: 12, sw: 14, sx: 2.4, dl: -8.6 },
+  { l: 'near', x: 28, y: 198, d: 12.5, sw: 13, sx: 2.3, dl: -3.2 },
+  { l: 'near', x: 104, y: 60, d: 11.5, sw: 15, sx: 2.6, dl: -6.8 },
+  { l: 'near', x: 200, y: 286, d: 12.8, sw: 14, sx: 2.2, dl: -1.6 },
+  { l: 'near', x: 286, y: 188, d: 11.2, sw: 13, sx: 2.5, dl: -9.4 },
+  { l: 'near', x: 520, y: 82, d: 12.2, sw: 15, sx: 2.3, dl: -5.2 },
+  { l: 'near', x: 604, y: 232, d: 13.2, sw: 14, sx: 2.6, dl: -10.6 },
+  { l: 'near', x: 692, y: 48, d: 11.8, sw: 13, sx: 2.4, dl: -2.8 },
+  { l: 'near', x: 808, y: 150, d: 12.6, sw: 15, sx: 2.2, dl: -7.7 }
+];
+const SNOW_DOTS = [
+  [20, 1.1, 11, -1], [58, 1.5, 13, -5], [92, 0.9, 10, -3], [126, 1.8, 14, -8], [160, 1.2, 12, -6], [194, 1.6, 15, -2],
+  [228, 1.0, 10.5, -9], [262, 1.9, 13.5, -4], [298, 1.3, 11.5, -7], [334, 1.5, 14.5, -1.5], [368, 1.1, 12.5, -8.5], [402, 2.0, 15.5, -3.5],
+  [436, 1.4, 11, -6.5], [470, 1.0, 13, -0.5], [504, 1.7, 14, -9.5], [540, 1.2, 10.5, -4.5], [574, 1.8, 15, -7.5], [608, 1.1, 12, -2.5],
+  [642, 1.6, 13.5, -8], [676, 1.3, 11.5, -5.5], [710, 1.9, 14.5, -1], [744, 1.0, 12.5, -6], [778, 1.5, 13, -9], [812, 1.2, 11, -3.5],
+  [44, 1.3, 16, -7], [112, 1.6, 17, -2], [210, 1.1, 15, -9], [318, 1.7, 18, -5], [456, 1.3, 16.5, -1], [562, 1.5, 17.5, -6], [658, 1.2, 15.5, -4], [762, 1.6, 16, -8]
 ];
 const LAYER = {
   far: { size: 8, opacity: 0.42 },
@@ -912,7 +943,7 @@ function snowNodes(T) {
     }
     const inner = fl.l === 'near' ? `<g class="q-anim q-flake-spin" style="--dl:${fl.dl}s">${use}</g>` : use;
     return `<g transform="translate(${fl.x} 0)"><g class="q-anim q-fall" style="--fd:${fl.d}s;--dl:${fl.dl}s" transform="translate(0 ${fl.y})"><g class="q-anim q-sway" style="--sd:${fl.sx}s;--sw:${fl.sw}px;--dl:${(fl.dl % 2).toFixed(2)}s">${inner}</g></g></g>`;
-  }).join('');
+  }).join('') + SNOW_DOTS.map(([x, r, d, dl], i) => `<g transform="translate(${x} 0)"><g class="q-anim q-fall" style="--fd:${d}s;--dl:${dl}s"><circle r="${r}" fill="${[T.flakeFar, T.flakeMid, T.flakeNear][i % 3]}" opacity="${[0.5, 0.66, 0.82][i % 3]}"/></g></g>`).join('');
 }
 
 // ---- frost layer list (ferns, tufts, crystal stars) ----
@@ -1725,6 +1756,46 @@ function tileClip(tile) {
   return `<rect x="${x0}" y="${SPLIT}" width="${x1 - x0}" height="${STRIP_H}"/>`;
 }
 
+// dense snow inside the README strip tiles (coordinates are the bottom 84 px of the hero grid)
+const STRIP_SNOW = (() => {
+  const rng = mulberry32(7713);
+  const out = [];
+  // 40 crystal flakes across 0..840
+  for (let i = 0; i < 40; i++) {
+    const x = 8 + rng() * 824;
+    const size = [8, 10, 12, 14, 16][Math.floor(rng() * 5)];
+    const y = 344 + rng() * 68;
+    const d = (6 + rng() * 7).toFixed(1);
+    const dl = (-rng() * 12).toFixed(1);
+    const layer = size <= 8 ? 'far' : size <= 12 ? 'mid' : 'near';
+    out.push({ x, y, size, d, dl, layer, crystal: true });
+  }
+  // 56 soft round snow dots
+  for (let i = 0; i < 56; i++) {
+    const x = 4 + rng() * 832;
+    const r = [0.8, 1.1, 1.4, 1.8, 2.2][Math.floor(rng() * 5)];
+    const y = 342 + rng() * 74;
+    const d = (5 + rng() * 8).toFixed(1);
+    const dl = (-rng() * 12).toFixed(1);
+    const layer = r <= 1.1 ? 'far' : r <= 1.8 ? 'mid' : 'near';
+    out.push({ x, y, size: r, d, dl, layer, crystal: false });
+  }
+  return out;
+})();
+const stripSnowCss = () => `.q-strip-fall{animation:q-strip-fall var(--fd,9s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes q-strip-fall{from{transform:translateY(-32px)}to{transform:translateY(104px)}}
+@media (prefers-reduced-motion:reduce){.q-anim{animation:none !important}}`;
+function stripSnow(T, tile) {
+  const colors = { far: T.flakeFar, mid: T.flakeMid, near: T.flakeNear };
+  const op = { far: 0.46, mid: 0.68, near: 0.9 };
+  return STRIP_SNOW.filter((f) => f.x >= tile.x0 - 10 && f.x <= tile.x1 + 10).map((f) => {
+    const inner = f.crystal
+      ? `<use href="#q-flake" x="${-f.size / 2}" y="${-f.size / 2}" width="${f.size}" height="${f.size}" color="${colors[f.layer]}" opacity="${op[f.layer]}"/>`
+      : `<circle r="${f.size}" fill="${colors[f.layer]}" opacity="${op[f.layer] * 0.85}"/>`;
+    return `<g transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})"><g class="q-anim q-strip-fall" style="--fd:${f.d}s;--dl:${f.dl}s">${inner}</g></g>`;
+  }).join('');
+}
+
 function buildStripTile(T, tile, label) {
   const w = tile.x1 - tile.x0;
   const keys = tile.kind === 'btnProjects' ? ['btnProjects'] : tile.kind === 'btnContact' ? ['btnContact'] : tile.kind === 'chip' ? [CHIPS.find((c) => c.name === tile.chip).key] : [];
@@ -1734,13 +1805,15 @@ function buildStripTile(T, tile, label) {
 ${bgDefs(T)}
 ${keys.length ? keys.map((k) => glyphDefsFor([k])).join('') : ''}
 ${tile.kind === 'chip' ? iconDefs([tile.chip]) + chipDefs(T) : ''}
+${miniFlake()}
 ${tile.kind !== 'bg' ? controlDefs(T) : ''}
-${tile.kind !== 'bg' ? `<style><![CDATA[${controlCss()}]]></style>` : ''}
+<style><![CDATA[${tile.kind !== 'bg' ? controlCss() : ''}${stripSnowCss()}]]></style>
 </defs>
 <g clip-path="url(#q-tile)">
 ${bgStrip(T, tile.x0, tile.x1)}
 ${traySvg(T)}
 ${tile.kind !== 'bg' ? controlTile(T, tile) : ''}
+<g id="q-strip-snow">${stripSnow(T, tile)}</g>
 ${FRAME_BORDER}
 </g>
 </svg>
@@ -1749,8 +1822,8 @@ ${FRAME_BORDER}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
-const README_VER = '-v97';
-const CARD_VER = '-v101';  // cache-bust: hero-card name back to v98 size/gradient + hat/scarf
+const README_VER = '-v98';
+const CARD_VER = '-v102';  // cache-bust: hero-card name back to v98 size/gradient + hat/scarf
 function readmeImg(name, widthAttr, alt, ver = README_VER) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${ver}.svg"><img src="assets/${name}-dark${ver}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }
