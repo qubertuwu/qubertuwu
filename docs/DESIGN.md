@@ -796,3 +796,11 @@ Feedback: «добавь больше снега на всех баннерах 
   - Snow: dot layers 26/18/10/7 → 48/32/20/14 (114 dots) and crystals 10 → 26; 143 animations → 0 reduced.
 - **Projects (`tools/build-projects.py`, v14):** dot layers 26/25/25 = 76 dots, falling crystal snowflakes 8 → 30 (opacity .66); reads About v6. Outputs full `projects-{dark,light}-v14.svg` (840×450 for Figma/OpenPencil) plus `projects-{dark,light}-left-v14.svg` (420×450, `viewBox 0 0 420 450`) and `projects-{dark,light}-right-v14.svg` (420×450, `viewBox 420 0 420 450`). README `data/readme-projects.html` places the two halves with no whitespace between them, each wrapped in its own link — left `https://github.com/qubertuwu/exCode`, right `https://github.com/qubertuwu/shlyuz` — width 50% each so together they form the seamless 840×450 banner and each card is fully clickable. 225 animations per file → 0 reduced; hit-tests confirm points across each half open the matching repository.
 
+
+### Banner v9.19.1 — игрушки в Hero card (28.12.2026)
+
+Feedback: «вот эти игрушки поправь» (скриншот нижней части hero-card).
+
+- **Hero card `v103`** (старый `v102` удалён; `CARD_VER='-v103'`): в `tools/build-hero.mjs` (`toysMarkup`) ёлка перенесена с (300,330) на (406,326) — в свободный промежуток между теглайном/курсором и пузырём C++, больше не перекрывает «for the right price.»; голубой подарок — (365,320,.66) рядом с ёлкой; левый кластер сдвинут внутрь кадра (candy cane 24,270; подарок 29,291; holly 14,313,.62), падуб больше не режется левым краем; правый кластер (колокольчик 774,310; подарок 807,316) отодвинут от края и выровнен. Удалены две статичные снежинки-звезды, пересекавшиеся с игрушками: (790,315) и (40,286) из массива `stars` в `frostLayers`.
+- Полный hero (`hero-dark.svg`, `hero-light.svg`) перегенерирован из того же исходника; игрушки не пересекают док-панель (y≥345). `README.md` и `data/readme-banner.html` ссылаются на `hero-card-*-v103.svg`; `strip-java-*-v98.svg` изменились только в скрытой (вне `q-tile`) разметке удалённой звезды.
+- Проверка: XML ok, 0 дублей id; Chromium — hero-card v103 143 анимации (0 при reduced-motion), hero 165 (0), strip-java 18 (0).

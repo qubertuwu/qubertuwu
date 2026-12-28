@@ -978,11 +978,9 @@ function frostLayers(T) {
   }
   // six-armed crystal stars (static; twinkles are layered separately)
   const stars = [
-    { x: 790, y: 315, r: 14, rot: 8, seed: 3, w: 1.1 },
     { x: 822, y: 138, r: 7, rot: 20, seed: 9, w: .8 },
     { x: 462, y: 296, r: 10, rot: 5, seed: 17, w: .95 },
     { x: 438, y: 66, r: 8, rot: 14, seed: 29, w: .85 },
-    { x: 40, y: 286, r: 7, rot: 18, seed: 47, w: .8 },
     { x: 812, y: 354, r: 6, rot: 4, seed: 59, w: .75 },
     { x: 610, y: 12, r: 6, rot: 12, seed: 63, w: .75 }
   ];
@@ -1665,9 +1663,9 @@ function toysMarkup(T) {
   };
   return `<!-- v2.1 toys: gifts, tree, candy canes, bell, holly, hanging baubles -->
 <g class="q-toys">
-${cane(23, 270, .85, false)}${gift(28, 291, .9, g1, g2)}${holly(9, 305, .75)}
-${tree(300, 330, .92)}${gift(358, 320, .7, g3, g1)}
-${gift(812, 316, .82, g1, g2)}${bell(780, 308, .72)}
+${cane(24, 270, .85, false)}${gift(29, 291, .9, g1, g2)}${holly(14, 313, .62)}
+${tree(406, 326, .92)}${gift(365, 320, .66, g3, g1)}
+${bell(774, 310, .72)}${gift(807, 316, .82, g1, g2)}
 ${ball(350, 54, .85, g2)}${ball(726, 50, .8, g3)}
 </g>`;
 }
@@ -1823,7 +1821,7 @@ ${FRAME_BORDER}
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
 const README_VER = '-v98';
-const CARD_VER = '-v102';  // cache-bust: hero-card name back to v98 size/gradient + hat/scarf
+const CARD_VER = '-v103';  // cache-bust: hero-card name back to v98 size/gradient + hat/scarf
 function readmeImg(name, widthAttr, alt, ver = README_VER) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${ver}.svg"><img src="assets/${name}-dark${ver}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }

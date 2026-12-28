@@ -523,3 +523,7 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Projects v14 clickability:** left/right halves are separate SVG roots with identical defs and timings (`viewBox 0 0 420 450` / `420 0 420 450`, `width=420 height=450`), wrapped by `<a href>` links to exCode/shlyuz in README. Animations stay in sync; seam at x=420 is invisible.
 - **Animation counts (Chromium direct SVG):** hero-card v102 143 → 0 reduced; strip-projects 25 → 0; strip-bg-a 5 → 0; socials 49 → 0; socials tile 36 → 0; about v6 85 → 0; techstack v4 143 → 0; projects v14 full/left/right 225 → 0.
 
+
+### Banner v9.19.1 motion — игрушки (28.12.2026)
+
+- Игрушки и удалённые статичные звёзды — статика: набор `@keyframes` и тайминги не менялись; hero-card v103 — 143 анимации → 0 при `prefers-reduced-motion: reduce`; полный hero — 165 → 0; затронутые `strip-java-*-v98.svg` — 18 → 0.
