@@ -97,17 +97,20 @@ Title max 24 characters.
 | Card action | OPEN ↗ | ОТКРЫТЬ ↗ |
 | Site heading | Projects | Проекты |
 
-**System Monitor (values written by GitHub Actions)**
+**System Monitor (values from `data/stats.json`, snapshot 28.12.2026; refresh script planned)**
 
 | Label EN | Label RU | Value |
 |---|---|---|
 | SYSTEM MONITOR | СИСТЕМНЫЙ МОНИТОР | — |
 | COMMITS · {{YEAR}} | КОММИТЫ · {{YEAR}} | {{STAT_COMMITS}} |
-| PULL REQUESTS | PULL REQUESTS | {{STAT_PRS}} |
+| FOLLOWERS | ПОДПИСЧИКИ | {{STAT_FOLLOWERS}} |
 | STARS | ЗВЁЗДЫ | {{STAT_STARS}} |
 | PUBLIC REPOS | ПУБЛИЧНЫЕ РЕПО | {{STAT_REPOS}} |
 | TOP LANGUAGES | ЯЗЫКИ | {{LANG_1}} {{LANG_1_PCT}}% … {{LANG_5}} {{LANG_5_PCT}}% |
-| 52 WEEKS | 52 НЕДЕЛИ | {{WEEKLY_COMMITS[52]}} |
+| 52-WEEK ACTIVITY | АКТИВНОСТЬ ЗА 52 НЕДЕЛИ | {{WEEKLY_COMMITS[52]}} |
+| JAN — DEC {{YEAR}} | ЯНВ — ДЕК {{YEAR}} | — |
+| PEAK WEEK | ПИК НЕДЕЛИ | {{STAT_PEAK_WEEK}} |
+| ACTIVE WEEKS | АКТИВНЫЕ НЕДЕЛИ | {{STAT_ACTIVE_WEEKS}} |
 | UPDATED {{STATS_DATE}} | ОБНОВЛЕНО {{STATS_DATE}} | — |
 
 ## 6. Contacts
@@ -167,7 +170,7 @@ Title max 24 characters.
 | about | About me: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control. | Обо мне: 18-летний full-stack разработчик. Программы и утилиты для Windows и Linux. Веб-дизайн, 3D-модели, автоматизация и управление ИИ. |
 | stack | Stack: C#, C++, CSS, Java, Rust, Python on Linux, NixOS and CachyOS | Стек: C#, C++, CSS, Java, Rust, Python на Linux, NixOS и CachyOS |
 | project-N | Project {{N}}: {{PROJECT_N.title}} | Проект {{N}}: {{PROJECT_N.title}} |
-| monitor | GitHub activity: {{STAT_COMMITS}} commits in {{YEAR}}, top languages | Активность на GitHub: {{STAT_COMMITS}} коммитов за {{YEAR}}, основные языки |
+| monitor | GitHub activity for {{LOGIN}}: {{STAT_COMMITS}} commits in {{YEAR}}, {{STAT_REPOS}} public repos, {{STAT_STARS}} stars, {{STAT_FOLLOWERS}} followers; top language {{LANG_1}} | Активность на GitHub {{LOGIN}}: {{STAT_COMMITS}} коммитов за {{YEAR}}, {{STAT_REPOS}} публичных репозиториев, {{STAT_STARS}} звёзд, {{STAT_FOLLOWERS}} подписчиков; основной язык {{LANG_1}} |
 | tools | Tools: Antigravity, OpenCode, Gemini 4 Neon, Gemini 4 Carbon, Git, GitHub Actions, Figma, Blender, VS Code | Инструменты: Antigravity, OpenCode, Gemini 4 Neon, Gemini 4 Carbon, Git, GitHub Actions, Figma, Blender, VS Code |
 | footer | Ice shelf with a pixel snowman on the taskbar and a Ded Moroz cameo | Ледяная полка с пиксельным снеговиком на таскбаре и Дедом Морозом |
 | snowman (site) | Pixel snowman, Qubert OS mascot | Пиксельный снеговик, маскот Qubert OS |

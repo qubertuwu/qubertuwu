@@ -13,3 +13,6 @@
 <div align="center">
 <a href="https://github.com/qubertuwu/exCode"><picture><source media="(prefers-color-scheme: light)" srcset="assets/projects-light-left-v14.svg"><img src="assets/projects-dark-left-v14.svg" width="50%" align="top" alt="Projects left half: qubertuwu/exCode — Rust · ★ 0 — eXCode — desktop fork of OpenCode, rewritten in Rust + Rune with Liquid Glass, Material You (M3) and 34 built-in themes; gold festive winter card wrapped in fairy lights with hanging ornaments, snow pines, dense falling snow and snowflakes."></picture></a><a href="https://github.com/qubertuwu/shlyuz"><picture><source media="(prefers-color-scheme: light)" srcset="assets/projects-light-right-v14.svg"><img src="assets/projects-dark-right-v14.svg" width="50%" align="top" alt="Projects right half: qubertuwu/shlyuz — Python · ★ 0 — Native desktop VPN & tunnel client for OpenCode — Cloudflare WARP & VLESS/Reality; violet festive winter card wrapped in fairy lights with hanging ornaments, snow pines, dense falling snow and snowflakes."></picture></a>
 </div>
+<div align="center">
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/monitor-light-v1.svg"><img src="assets/monitor-dark-v1.svg" width="100%" align="top" alt="GitHub activity for qubertuwu: 329 commits in 2026, 11 public repos, 11 stars, 4 followers; top language Rust"></picture>
+</div>
