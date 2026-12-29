@@ -40,8 +40,17 @@ export function snowCap(T, x, y, w, r, o, kind = 'panel') {
     for (const [px, py, pr] of [[118, 9, 1.7], [204, 15, 1.2], [264, 8, 1.4], [322, 14, 1.5], [420, 10, 1.3], [488, 16, 1.2], [544, 9, 1.5], [612, 15, 1.2], [682, 9, 1.5], [748, 14, 1.2], [782, 8, 1.3]]) {
       g += `<circle cx="${px}" cy="${py}" r="${pr}" fill="rgba(255,255,255,.88)"/>`;
     }
+    // v5: glassy ice crust + hoarfrost glaze along the snow cap
+    g += `<path data-qa="ice-crust" d="M${r + 8} ${n(t - 5.4)} Q${n(w * 0.22)} ${n(t - 0.2)} ${n(w * 0.42)} ${n(t - 4.6)} T${n(w * 0.68)} ${n(t - 5.2)} T${w - r - 10} ${n(t - 5.4)}" fill="none" stroke="url(#qa-iceCrust)" stroke-width="2.6" stroke-linecap="round" opacity=".82"/>`;
+    g += `<path data-qa="ice-crust" d="M${r + 26} ${n(t - 8.4)} Q${n(w * 0.3)} ${n(t - 4.2)} ${n(w * 0.52)} ${n(t - 8.0)} T${w - r - 30} ${n(t - 8.2)}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.3" stroke-linecap="round" opacity=".62"/>`;
+    for (const [cx, cy, cr] of [[r + 34, 4.6, 4.4], [w - r - 40, 5.6, 4.8], [w * 0.52, t - 7.2, 3.4]]) {
+      g += `<path d="M${n(cx)} ${n(cy - cr)}L${n(cx + cr * 0.58)} ${n(cy)}L${n(cx)} ${n(cy + cr)}L${n(cx - cr * 0.58)} ${n(cy)}Z" fill="url(#qa-iceCrust)" stroke="${T.frostCrystalEdge}" stroke-width=".5" opacity=".9"/><path d="M${n(cx)} ${n(cy - cr * 0.55)}L${n(cx + cr * 0.3)} ${n(cy)}L${n(cx)} ${n(cy + cr * 0.55)}L${n(cx - cr * 0.3)} ${n(cy)}Z" fill="rgba(255,255,255,.82)"/>`;
+    }
   } else {
     g += `<path d="M${r * 0.7} 0.2 H${w - r * 0.7}" stroke="rgba(255,255,255,.95)" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".88"/>`;
+    // v5: frozen crust streak on every panel cap
+    g += `<path data-qa="ice-crust" d="M${r + 4} ${n(t - 3.8)} Q${n(w * 0.28)} ${n(t - 0.8)} ${n(w * 0.54)} ${n(t - 3.4)} T${w - r - 4} ${n(t - 3.8)}" fill="none" stroke="url(#qa-iceCrust)" stroke-width="2" stroke-linecap="round" opacity=".82"/>`;
+    g += `<path data-qa="ice-crust" d="M${n(w * 0.18)} ${n(t - 5.6)} Q${n(w * 0.36)} ${n(t - 2.6)} ${n(w * 0.56)} ${n(t - 5.2)}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="${kind === 'tile' ? 1 : 1.2}" stroke-linecap="round" opacity=".62"/>`;
   }
   g += '</g>';
   return g;
@@ -156,7 +165,7 @@ export function snowman(T, cx, gy, s = 1) {
 }
 
 // Pine-needle garland swag with glowing lamps, snow clumps, crystal drops and a gold star.
-export const SWAG = { x0: 432, y0: 31, x1: 730, y1: 31, qx: 582, qy: 90 };
+export const SWAG = { x0: 432, y0: 33, x1: 730, y1: 33, qx: 582, qy: 92 };
 export const swagPt = (t) => {
   const u = 1 - t, { x0, y0, x1, y1, qx, qy } = SWAG;
   return [u * u * x0 + 2 * u * t * qx + t * t * x1, u * u * y0 + 2 * u * t * qy + t * t * y1];
@@ -218,7 +227,7 @@ export function garland(T, anim) {
   }
   SWAG_BULBS.forEach((t, i) => {
     const [x, y] = pt(t); const k = SWAG_BULB_COLS[i];
-    const inner = `<circle cy="4.4" r="12.5" fill="url(#qa-bulbGlow${k})"/><rect x="-2.9" y="-.8" width="5.8" height="3.6" rx="1.2" fill="${T.dark ? '#D9B25C' : '#B98A2E'}" stroke="rgba(60,35,5,.5)" stroke-width=".45"/><ellipse data-qa="bulb" cy="6" rx="3.7" ry="5.3" fill="url(#qa-bulbLamp${k})" stroke="rgba(255,255,255,.35)" stroke-width=".5"/><ellipse cx="-1.15" cy="4" rx="1.05" ry="1.7" fill="rgba(255,255,255,.92)"/><path d="M-2.6 8.4Q0 11 2.6 8.4" fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".7" stroke-linecap="round"/>`;
+    const inner = `<circle cy="4.4" r="12.5" fill="url(#qa-bulbGlow${k})"/><rect x="-2.9" y="-.8" width="5.8" height="3.6" rx="1.2" fill="${T.dark ? '#D9B25C' : '#B98A2E'}" stroke="rgba(60,35,5,.5)" stroke-width=".45"/><ellipse data-qa="bulb" cy="6" rx="3.7" ry="5.3" fill="url(#qa-bulbLamp${k})" stroke="rgba(255,255,255,.35)" stroke-width=".5"/><ellipse cx="-1.15" cy="4" rx="1.05" ry="1.7" fill="rgba(255,255,255,.92)"/><path d="M-2.6 8.4Q0 11 2.6 8.4" fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".7" stroke-linecap="round"/><path data-qa="frosted-bulb" d="M2.9 3.8Q3.6 8.6 .2 10.8" fill="none" stroke="rgba(236,252,255,.82)" stroke-width="1" stroke-linecap="round"/><ellipse cx=".3" cy=".9" rx="2.8" ry="1.25" fill="#F8FDFF" opacity=".94"/>`;
     g += `<path d="M${n(x)} ${n(y)}v2.4" stroke="rgba(8,20,34,.7)" stroke-width="1.1"/>`;
     g += `<g transform="translate(${n(x)} ${n(y + 2.4)})">${anim ? `<g class="qa-sway" style="--dl:-${n(i * 0.43, 2)}s"><g class="qa-tw" style="--dl:-${n(i * 0.37, 2)}s">${inner}</g></g>` : inner}</g>`;
   });
@@ -230,38 +239,37 @@ export function garland(T, anim) {
   return g;
 }
 
-// Bottom-left cluster: gifts stack, small pine, candy cane, holly, snow piles.
+// Bottom-left cluster (v5, compact below the window): pine, two gifts, candy cane, holly, snow piles.
 export function clusterLeft(T) {
   let g = '<g id="qa-cluster-left">';
-  g += `<path d="M12 468 C14 455 28 449 44 451 C58 446 72 453 76 468 Z" fill="url(#qa-mound)"/>`;
-  g += `<use href="#qa-pine" transform="translate(30 452) scale(.72)"/>`;
-  g += giftBox(T, { x: 35, y: 434, w: 27, h: 26, grad: 'gRed', ribbon: 'rGold', dots: true, rot: -2 });
-  g += giftBox(T, { x: 23.5, y: 443.5, w: 21, h: 17.5, grad: 'gBlue', ribbon: 'rRed', rot: -1 });
-  g += giftBox(T, { x: 42, y: 421.5, w: 17, h: 12.5, grad: 'gGold', ribbon: 'rRed', rot: 5 });
-  g += candyCane(T, 53.5, 431, 0.66, 9);
-  g += holly(T, 54, 458, [[-150, 0.42], [-30, 0.38], [100, 0.28]], [[-2, -2.2, 2.0], [3.2, -1.4, 1.8], [0.4, 1.8, 1.6]]);
-  g += `<path d="M16 466 C22 458 40 456 55 460 C66 457 76 461 80 468 Z" fill="url(#qa-capFill)" stroke="${T.capStroke}" stroke-width=".8"/>`;
-  g += `<ellipse cx="26" cy="466.4" rx="10" ry="1.8" fill="rgba(255,255,255,.85)"/>`;
-  g += sparkle(27, 416, 3.4, T.sparkGold, 0.95);
-  g += sparkle(62, 412, 2.4, T.sparkIce, 0.9);
-  g += sparkle(70, 440, 1.8, T.spark, 0.85);
+  g += `<path d="M8 472 C11 459 26 452 42 454 C58 449 70 458 74 472 Z" fill="url(#qa-mound)"/>`;
+  g += `<use href="#qa-pine" transform="translate(23 472) scale(.60)"/>`;
+  g += giftBox(T, { x: 31.5, y: 449, w: 22, h: 21, grad: 'gRed', ribbon: 'rGold', dots: true, rot: -2 });
+  g += giftBox(T, { x: 45, y: 458, w: 15, h: 14, grad: 'gBlue', ribbon: 'rRed', rot: -1 });
+  g += candyCane(T, 56, 443, 0.55, 9);
+  g += holly(T, 60, 468, [[-150, 0.36], [-30, 0.32], [100, 0.24]], [[-2, -2.2, 1.8], [3.2, -1.4, 1.6], [0.4, 1.8, 1.4]]);
+  g += `<path d="M10 470 C17 462 36 460 51 464 C63 461 72 465 76 472 Z" fill="url(#qa-capFill)" stroke="${T.capStroke}" stroke-width=".8"/>`;
+  g += `<ellipse cx="22" cy="470.4" rx="9" ry="1.7" fill="rgba(255,255,255,.85)"/>`;
+  g += sparkle(20, 444, 3.2, T.sparkGold, 0.95);
+  g += sparkle(72, 443, 2.2, T.sparkIce, 0.9);
+  g += sparkle(69, 454, 1.7, T.spark, 0.85);
   g += '</g>';
   return g;
 }
 
-// Bottom-right cluster: snowman, decorated pine, gift, holly, snow piles.
+// Bottom-right cluster (v5, compact below the window): snowman, decorated pine, gift, holly, snow piles.
 export function clusterRight(T) {
   let g = '<g id="qa-cluster-right">';
-  g += `<path d="M764 468 C766 455 782 449 796 451 C808 446 822 454 826 468 Z" fill="url(#qa-mound)"/>`;
-  g += `<use href="#qa-pine" transform="translate(808.5 452.5) scale(.74)"/>`;
-  g += giftBox(T, { x: 801.5, y: 447, w: 15, h: 13.5, grad: 'gRed', ribbon: 'rGold', rot: 4 });
-  g += snowman(T, 785, 460.5, 0.92);
-  g += holly(T, 777, 460.5, [[-158, 0.34], [-40, 0.3], [92, 0.24]], [[-1.6, -1.6, 1.7], [2.4, -1.1, 1.5]]);
-  g += `<path d="M764 466 C770 458 790 456 802 460 C812 457 820 461 824 468 Z" fill="url(#qa-capFill)" stroke="${T.capStroke}" stroke-width=".8"/>`;
-  g += `<ellipse cx="808" cy="466.6" rx="11" ry="1.8" fill="rgba(255,255,255,.85)"/>`;
-  g += sparkle(814, 407, 3.0, T.sparkGold, 0.95);
-  g += sparkle(773, 426, 2.2, T.spark, 0.9);
-  g += sparkle(796, 441, 1.8, T.sparkIce, 0.85);
+  g += `<path d="M744 472 C747 459 764 452 783 454 C800 449 820 456 828 472 Z" fill="url(#qa-mound)"/>`;
+  g += `<use href="#qa-pine" transform="translate(810 472.5) scale(.60)"/>`;
+  g += giftBox(T, { x: 755, y: 459, w: 14, h: 12.5, grad: 'gRed', ribbon: 'rGold', rot: 4 });
+  g += snowman(T, 787, 472.5, 0.62);
+  g += holly(T, 773, 467, [[-158, 0.30], [-40, 0.26], [92, 0.22]], [[-1.4, -1.4, 1.5], [2.2, -1.0, 1.3]]);
+  g += `<path d="M762 471 C768 463 790 461 803 465 C814 462 822 466 826 473 Z" fill="url(#qa-capFill)" stroke="${T.capStroke}" stroke-width=".8"/>`;
+  g += `<ellipse cx="808" cy="471" rx="9" ry="1.6" fill="rgba(255,255,255,.85)"/>`;
+  g += sparkle(821, 441, 2.8, T.sparkGold, 0.95);
+  g += sparkle(752, 447, 2.0, T.spark, 0.9);
+  g += sparkle(802, 456, 1.7, T.sparkIce, 0.85);
   g += '</g>';
   return g;
 }
@@ -282,6 +290,9 @@ function bauble(T, o, anim) {
   b += `<rect x="${n(x - capW / 2)}" y="${n(capTop)}" width="${n(capW)}" height="${n(capH)}" rx="${n(capH * 0.32)}" fill="url(#qa-starG)" stroke="rgba(120,70,5,.5)" stroke-width=".4"/>`;
   b += `<ellipse cx="${n(x - capW * 0.08)}" cy="${n(capTop + 0.2)}" rx="${n(capW * 0.74)}" ry="${n(capH * 0.44)}" fill="${T.capTop}" opacity=".95"/>`;
   b += `<ellipse cx="${n(x - capW * 0.2)}" cy="${n(capTop - 0.5)}" rx="${n(capW * 0.42)}" ry="${n(capH * 0.26)}" fill="rgba(255,255,255,.95)"/>`;
+  // v5: frozen lower-right crescent + rime bead on each glass bauble
+  b += `<path data-qa="frosted-ornament" d="M${n(x - r * 0.56)} ${n(cy + r * 0.42)}A${n(r * 0.72)} ${n(r * 0.72)} 0 0 0 ${n(x + r * 0.5)} ${n(cy + r * 0.62)}" fill="none" stroke="rgba(236,252,255,.78)" stroke-width="${n(Math.max(.8, r * 0.15))}" stroke-linecap="round"/>`;
+  b += `<path d="M${n(x + r * 0.62)} ${n(cy + r * 0.08)}l${n(r * 0.22)} ${n(r * 0.22)}l${n(-r * 0.22)} ${n(r * 0.22)}l${n(-r * 0.22)} ${n(-r * 0.22)}Z" fill="rgba(240,252,255,.82)"/>`;
   g += anim ? `<g class="qa-sway" style="--dl:${dl}">${b}</g>` : b;
   g += '</g>';
   return g;
@@ -292,10 +303,10 @@ export function edgeOrnaments(T, anim) {
   let g = '<g id="qa-edge-orn">';
   const warmRing = T.dark ? 'rgba(255,240,200,.68)' : 'rgba(120,70,5,.48)';
   const iceRing = T.dark ? 'rgba(230,248,255,.75)' : 'rgba(30,110,160,.55)';
-  g += bauble(T, { x: 37, cy: 60, r: 6.8, grad: 'ornGold', glow: 'bulbGlow0', ring: warmRing, topFrom: 44, dl: '-0.6s' }, anim);
-  g += bauble(T, { x: 743, cy: 57.5, r: 7.4, grad: 'ornRed', glow: 'bulbGlow1', ring: T.dark ? 'rgba(255,225,215,.7)' : 'rgba(140,40,20,.45)', topFrom: 33, dl: '-1.4s' }, anim);
-  g += bauble(T, { x: 772, cy: 58.5, r: 6.4, grad: 'ornGold', glow: 'bulbGlow0', ring: warmRing, topFrom: 33, dl: '-2.1s' }, anim);
-  g += bauble(T, { x: 804, cy: 59.5, r: 6.8, grad: 'ornIce', glow: 'bulbGlow2', ring: iceRing, topFrom: 44, dl: '-2.8s' }, anim);
+  g += bauble(T, { x: 46, cy: 61, r: 6.8, grad: 'ornGold', glow: 'bulbGlow0', ring: warmRing, topFrom: 42, dl: '-0.6s' }, anim);
+  g += bauble(T, { x: 744, cy: 60, r: 7.4, grad: 'ornRed', glow: 'bulbGlow1', ring: T.dark ? 'rgba(255,225,215,.7)' : 'rgba(140,40,20,.45)', topFrom: 36, dl: '-1.4s' }, anim);
+  g += bauble(T, { x: 772, cy: 61, r: 6.4, grad: 'ornGold', glow: 'bulbGlow0', ring: warmRing, topFrom: 36, dl: '-2.1s' }, anim);
+  g += bauble(T, { x: 798.5, cy: 62, r: 6.8, grad: 'ornIce', glow: 'bulbGlow2', ring: iceRing, topFrom: 42, dl: '-2.8s' }, anim);
   g += '</g>';
   return g;
 }

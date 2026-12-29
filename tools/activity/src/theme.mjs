@@ -68,6 +68,16 @@ export function makeTheme(mode) {
     dropFill: d ? 'rgba(210,240,255,.16)' : 'rgba(255,255,255,.46)',
     dropEdge: d ? 'rgba(225,246,255,.42)' : 'rgba(70,145,200,.4)',
 
+    // v5 frost/rime tokens
+    frostVeil: d ? 'rgba(198,238,255,.46)' : 'rgba(255,255,255,.88)',
+    frostVeilSoft: d ? 'rgba(165,228,255,.18)' : 'rgba(255,255,255,.40)',
+    frostRime: d ? 'rgba(222,247,255,.62)' : 'rgba(255,255,255,.94)',
+    frostRimeSoft: d ? 'rgba(165,228,255,.34)' : 'rgba(86,164,214,.32)',
+    frostCrystal: d ? '#DFF8FF' : '#F8FDFF',
+    frostCrystalEdge: d ? 'rgba(120,216,255,.65)' : 'rgba(54,144,200,.55)',
+    frostShadow: d ? 'rgba(30,105,165,.46)' : 'rgba(74,154,210,.40)',
+    frostGlaze: d ? 'rgba(188,235,255,.22)' : 'rgba(255,255,255,.64)',
+
     // v4 interactive + detail tokens
     hovFill: d ? 'rgba(255,255,255,.10)' : 'rgba(8,86,140,.10)',
     hovStroke: d ? 'rgba(200,242,255,.92)' : 'rgba(8,104,160,.9)',
@@ -252,8 +262,15 @@ export function defsFor(T, W, lay) {
   out.push(lin('qa-carrot', [[0, '#FFB25C'], [1, '#F47B20']], 0, 0, 1, 0));
   out.push(lin('qa-cardRim', T.cardRim, 0, 0, 1, 1));
   out.push(lin('qa-hair', [[0, 'rgba(0,0,0,0)'], [0.5, T.hair], [1, 'rgba(0,0,0,0)']], 0, 0, 1, 0));
+  // v5 frost / rime gradients
+  out.push(rad('qa-frostVeil', [[0, T.frostVeil], [0.48, T.frostVeilSoft], [1, 'rgba(255,255,255,0)']]));
+  out.push(lin('qa-frostBand', [[0, 'rgba(255,255,255,0)'], [0.45, T.frostVeil], [0.72, T.frostRimeSoft], [1, 'rgba(255,255,255,0)']], 0, 0, 1, 0));
+  out.push(lin('qa-iceCrust', d
+    ? [[0, 'rgba(255,255,255,.92)'], [0.42, 'rgba(214,244,255,.74)'], [0.78, 'rgba(136,214,250,.52)'], [1, 'rgba(80,180,232,.22)']]
+    : [[0, '#FFFFFF'], [0.44, 'rgba(244,253,255,.95)'], [0.78, 'rgba(168,224,250,.74)'], [1, 'rgba(120,198,240,.40)']], 0, 0, 0, 1));
+  out.push(lin('qa-rimeEdge', [[0, 'rgba(255,255,255,0)'], [0.36, T.frostRime], [0.64, T.frostRimeSoft], [1, 'rgba(255,255,255,0)']], 0, 0, 1, 0));
   // clips
-  out.push(`<clipPath id="qa-cardclip"><rect x="0" y="0" width="840" height="480" rx="28"/></clipPath>`);
+  out.push(`<clipPath id="qa-cardclip"><rect x="0" y="0" width="840" height="480" rx="${W.CARD_R || 30}"/></clipPath>`);
   out.push(`<clipPath id="qa-winclip"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/></clipPath>`);
   W.TILES.forEach((t, i) => out.push(`<clipPath id="qa-tclip${i}"><rect x="${t.x}" y="${t.y}" width="${W.TW}" height="${W.TH}" rx="${W.TR}"/></clipPath>`));
   out.push(`<clipPath id="qa-cclip"><rect x="${W.CAL.x}" y="${W.CAL.y}" width="${W.CAL.w}" height="${W.CAL.h}" rx="${W.CAL.r}"/></clipPath>`);

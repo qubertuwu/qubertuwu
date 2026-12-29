@@ -24,31 +24,31 @@ export const OUT_FLAKES = [
   [825, 312, 3.2, 'f', 0.82], [833, 362, 1.8, 'd', 0.6], [824, 414, 2.6, 'F', 0.75], [831, 442, 2.0, 'd', 0.65],
 ];
 export const IN_FLAKES = [
-  // left margin inside the window
-  [34, 72, 2.8, 'f', 0.5], [41, 96, 1.6, 'd', 0.45], [36, 124, 3.6, 'F', 0.42], [42, 158, 2.2, 'd', 0.45], [34, 190, 3.0, 'f', 0.42],
-  [40, 224, 1.8, 'd', 0.4], [35, 262, 3.4, 'f', 0.42], [43, 296, 2.2, 'd', 0.45], [36, 330, 2.8, 'F', 0.4], [41, 364, 1.8, 'd', 0.4], [35, 396, 3.0, 's', 0.85],
-  // right margin inside the window
-  [806, 76, 2.6, 'f', 0.5], [800, 104, 1.8, 'd', 0.45], [808, 136, 3.4, 'F', 0.42], [801, 178, 2.2, 'd', 0.45], [807, 222, 3.0, 'f', 0.42],
-  [799, 258, 1.8, 'd', 0.4], [808, 298, 3.4, 'f', 0.42], [801, 334, 2.2, 'd', 0.45], [809, 372, 2.8, 'F', 0.4], [802, 402, 1.8, 'd', 0.4], [807, 428, 2.6, 's', 0.8],
-  // vertical gap between metric tiles and calendar
-  [421, 136, 1.8, 'd', 0.4], [419, 168, 2.4, 'f', 0.42], [422, 204, 1.6, 'd', 0.38], [420, 238, 2.2, 'F', 0.4], [422, 272, 1.8, 'd', 0.4], [419, 306, 2.4, 'f', 0.4], [421, 336, 1.6, 'd', 0.38],
-  // horizontal gap between the two metric rows
-  [70, 236, 1.8, 'd', 0.42], [118, 234, 2.6, 'f', 0.4], [164, 237, 1.6, 'd', 0.4], [214, 235, 2.4, 'F', 0.38], [262, 237, 1.8, 'd', 0.4], [310, 234, 2.4, 'f', 0.4], [358, 236, 1.6, 'd', 0.38], [398, 235, 2.0, 's', 0.8],
+  // left margin inside the window (window x=33, content starts x=57)
+  [42, 74, 2.6, 'f', 0.5], [50, 100, 1.6, 'd', 0.45], [44, 128, 3.2, 'F', 0.42], [51, 160, 2.0, 'd', 0.45], [43, 194, 2.8, 'f', 0.42],
+  [49, 226, 1.8, 'd', 0.4], [44, 264, 3.2, 'f', 0.42], [51, 298, 2.1, 'd', 0.45], [44, 332, 2.6, 'F', 0.4], [50, 366, 1.8, 'd', 0.4], [45, 404, 2.8, 's', 0.85],
+  // right margin inside the window (content ends x=783, window ends x=807)
+  [797, 76, 2.6, 'f', 0.5], [790, 104, 1.8, 'd', 0.45], [798, 136, 3.2, 'F', 0.42], [791, 178, 2.2, 'd', 0.45], [797, 218, 2.8, 'f', 0.42],
+  [790, 256, 1.8, 'd', 0.4], [798, 296, 3.2, 'f', 0.42], [791, 332, 2.2, 'd', 0.45], [799, 370, 2.6, 'F', 0.4], [792, 404, 1.8, 'd', 0.4], [797, 428, 2.6, 's', 0.8],
+  // vertical gap between metric tiles and calendar (x 413..427)
+  [418.5, 136, 1.8, 'd', 0.4], [420, 166, 2.4, 'f', 0.42], [418.5, 200, 1.6, 'd', 0.38], [421, 232, 2.2, 'F', 0.4], [419, 266, 1.8, 'd', 0.4], [420.5, 300, 2.4, 'f', 0.4], [419, 330, 1.6, 'd', 0.38],
+  // horizontal gap between the two metric rows (y 224..236)
+  [72, 230.2, 1.8, 'd', 0.42], [118, 229.4, 2.4, 'f', 0.4], [164, 230.8, 1.6, 'd', 0.4], [214, 229.8, 2.2, 'F', 0.38], [262, 230.4, 1.8, 'd', 0.4], [310, 229.4, 2.4, 'f', 0.4], [358, 230.2, 1.6, 'd', 0.38], [392, 230.3, 2.0, 's', 0.8],
   // gap between the title and the garland
-  [423, 68, 1.8, 'd', 0.42], [420, 88, 2.4, 'f', 0.4], [425, 108, 1.6, 'd', 0.4],
-  // thin band below the legend
-  [150, 439, 1.6, 'd', 0.4], [346, 441, 1.8, 'f', 0.38], [470, 438, 1.5, 'd', 0.4], [650, 440, 1.8, 'f', 0.38], [720, 438, 1.4, 'd', 0.4],
+  [424.5, 68, 1.8, 'd', 0.42], [422.5, 88, 2.4, 'f', 0.4], [425, 108, 1.6, 'd', 0.4],
+  // thin band below the legend (text ends ~y=417, window bottom 442)
+  [150, 429.5, 1.6, 'd', 0.4], [346, 431.2, 1.8, 'f', 0.38], [470, 429, 1.5, 'd', 0.4], [650, 430.4, 1.8, 'f', 0.38], [720, 429.2, 1.4, 'd', 0.4],
 ];
 // [x, y, r, tint, opacity] tint: gold | ice | snow
 export const SPARKS = [
-  [424, 70, 4.4, 'gold', 0.95], [38, 122, 3.0, 'ice', 0.85], [804, 66, 3.2, 'ice', 0.85], [810, 286, 2.6, 'snow', 0.8], [36, 318, 2.6, 'snow', 0.8],
-  [640, 436, 3.2, 'gold', 0.9], [160, 436, 2.8, 'ice', 0.85], [300, 438, 2.2, 'gold', 0.75], [500, 438, 2.4, 'ice', 0.75], [768, 360, 3.0, 'ice', 0.8],
-  [72, 358, 2.4, 'gold', 0.8], [300, 30, 2.8, 'snow', 0.9], [500, 28, 2.2, 'snow', 0.85], [680, 32, 2.6, 'snow', 0.9], [110, 32, 2.4, 'ice', 0.85],
-  [252, 34, 2.0, 'ice', 0.8], [772, 32, 2.2, 'gold', 0.85], [14, 70, 2.6, 'gold', 0.8], [828, 292, 2.4, 'gold', 0.8],
-  [452, 44, 2.2, 'snow', 0.85], [610, 28, 2.0, 'gold', 0.85], [738, 34, 2.4, 'ice', 0.85], [790, 38, 2.0, 'snow', 0.8], [430, 62, 2.4, 'gold', 0.9],
-  [438, 106, 2.2, 'ice', 0.85], [718, 98, 2.4, 'ice', 0.85], [780, 120, 2.0, 'gold', 0.8], [410, 382, 2.2, 'ice', 0.8], [418, 348, 1.8, 'snow', 0.8],
-  [30, 166, 2.2, 'snow', 0.8], [810, 162, 2.2, 'gold', 0.8], [30, 252, 1.8, 'ice', 0.8], [810, 338, 2.0, 'ice', 0.8], [140, 446, 2.0, 'ice', 0.8],
-  [756, 444, 1.8, 'gold', 0.8], [238, 233, 1.8, 'snow', 0.8], [592, 234, 1.8, 'ice', 0.8],
+  [424.5, 70, 4.2, 'gold', 0.95], [45, 128, 2.8, 'ice', 0.85], [796, 66, 3.0, 'ice', 0.85], [799, 286, 2.6, 'snow', 0.8], [44, 318, 2.6, 'snow', 0.8],
+  [640, 431, 3.0, 'gold', 0.9], [160, 430, 2.6, 'ice', 0.85], [300, 431, 2.2, 'gold', 0.75], [500, 431, 2.4, 'ice', 0.75], [793, 354, 2.8, 'ice', 0.8],
+  [44, 352, 2.2, 'gold', 0.8], [300, 21, 2.6, 'snow', 0.9], [500, 19, 2.2, 'snow', 0.85], [680, 23, 2.4, 'snow', 0.9], [110, 20, 2.2, 'ice', 0.85],
+  [252, 23, 2.0, 'ice', 0.8], [772, 22, 2.2, 'gold', 0.85], [15, 72, 2.4, 'gold', 0.8], [821, 292, 2.4, 'gold', 0.8],
+  [452, 24, 2.2, 'snow', 0.85], [610, 22, 2.0, 'gold', 0.85], [738, 24, 2.2, 'ice', 0.85], [790, 28, 2.0, 'snow', 0.8], [431, 57, 2.2, 'gold', 0.9],
+  [421, 118, 2.0, 'ice', 0.85], [790, 112, 2.2, 'ice', 0.85], [789, 240, 2.0, 'gold', 0.8], [422, 342, 2.0, 'ice', 0.8], [413, 302, 1.8, 'snow', 0.8],
+  [40, 166, 2.2, 'snow', 0.8], [797, 162, 2.2, 'gold', 0.8], [40, 252, 1.8, 'ice', 0.8], [797, 338, 2.0, 'ice', 0.8], [140, 432.5, 2.0, 'ice', 0.8],
+  [756, 432.6, 1.8, 'gold', 0.8], [224, 230.5, 1.8, 'snow', 0.8], [413, 229, 1.8, 'ice', 0.8],
 ];
 
 const REFL = ['qa-reflWarm', 'qa-reflRed', 'qa-reflCyan', 'qa-reflGreen'];
@@ -125,7 +125,7 @@ export function outerFerns(T) {
 export function innerFerns(T) {
   const fi = T.fernIn;
   let g = '';
-  for (const [x, y, a, len, seed] of [[28, 86, -24, 54, 5], [812, 84, 204, 52, 17], [28, 388, -48, 42, 29], [812, 410, 232, 40, 41], [30, 56, 28, 32, 61], [812, 352, 152, 34, 67]]) {
+  for (const [x, y, a, len, seed] of [[44, 84, -24, 54, 5], [796, 82, 204, 52, 17], [44, 392, -48, 42, 29], [797, 402, 232, 40, 41], [43, 58, 28, 32, 61], [796, 356, 152, 34, 67]]) {
     g += fernSvg(fern(x, y, a, len, seed), fi.c, fi.w, fi.op);
   }
   return g;
@@ -159,8 +159,8 @@ export function windowGlass(T, anim) {
   // inner bottom shadow (thick glass base)
   g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#qa-innerShade)" opacity=".9"/>`;
   // condensation: bubbles + droplets on the window glass (margins / gaps only)
-  for (const [bx, by, br, bo] of [[38, 128, 3.6, 1], [41, 302, 2.6, 0.9], [806, 112, 3.2, 0.95], [803, 356, 4.0, 0.95], [808, 226, 2.4, 0.85], [231, 236, 2.2, 0.85], [388, 236, 2.0, 0.8], [421, 186, 2.0, 0.85], [421, 276, 2.6, 0.85], [36, 214, 2.2, 0.85], [806, 414, 2.2, 0.85], [421, 214, 1.8, 0.82], [420, 122, 1.7, 0.8], [36, 388, 1.9, 0.82], [806, 140, 1.8, 0.8]]) g += bubble(bx, by, br, bo);
-  for (const [dx, dy, ds, dr] of [[33, 182, 1.0, -8], [44, 258, 0.85, 4], [806, 170, 1.0, 6], [798, 318, 0.85, -4], [421, 152, 0.75, 0], [421, 316, 0.8, 0], [229, 184, 0.8, -3], [418, 232, 0.8, 4], [421, 118, 0.7, -3], [420, 296, 0.7, 3], [806, 282, 0.8, 4], [35, 122, 0.75, -5], [806, 390, 0.72, 5], [36, 342, 0.72, 0]]) g += drop(T, dx, dy, ds, dr);
+  for (const [bx, by, br, bo] of [[44, 132, 3.4, 1], [48, 300, 2.4, 0.9], [45, 372, 2.4, 0.9], [47, 210, 2.0, 0.85], [795, 114, 3.0, 0.95], [793, 350, 3.8, 0.95], [798, 228, 2.2, 0.85], [794, 400, 2.0, 0.85], [792, 146, 1.8, 0.8], [420, 232, 2.0, 0.85], [421, 185, 1.8, 0.82], [421, 276, 2.4, 0.85], [420, 122, 1.7, 0.8], [418, 340, 1.8, 0.82], [229, 230.6, 2.0, 0.85], [388, 230.4, 1.8, 0.8], [160, 231, 1.8, 0.82], [95, 431, 1.7, 0.8], [724, 432, 1.7, 0.8]]) g += bubble(bx, by, br, bo);
+  for (const [dx, dy, ds, dr] of [[41, 184, 1.0, -8], [49, 258, 0.85, 4], [43, 122, 0.75, -5], [44, 342, 0.72, 0], [42, 410, 0.8, 2], [796, 170, 1.0, 6], [790, 318, 0.85, -4], [795, 282, 0.8, 4], [794, 390, 0.72, 5], [421, 152, 0.75, 0], [420, 316, 0.8, 0], [420, 296, 0.7, 3], [420, 118, 0.7, -3], [212, 230.8, 0.8, -3], [350, 230.5, 0.7, 4]]) g += drop(T, dx, dy, ds, dr);
   g += '</g>';
   // bottom + side ice rims
   g += `<path d="M${x + w - 3} ${y + 140} V${y + h - r + 2} A${r - 2.8} ${r - 2.8} 0 0 1 ${x + w - r + 2} ${y + h - 3} H${x + 420}" fill="none" stroke="${T.winRimBottom}" stroke-width="1.8" stroke-linecap="round" opacity="${T.winRimBottomOp}"/>`;
@@ -177,16 +177,17 @@ export function windowGlass(T, anim) {
 }
 
 export function windowCap(T) {
-  let g = snowCap(T, 24, 24.5, 792, 28, { t: 17, amp: 4.1, waves: 17, hang: 27 }, 'window');
-  for (const [ix, iy, len, w] of [[38, 43, 11, 3.4], [52, 44, 7, 2.8], [70, 43, 12, 3.2], [96, 44, 6, 2.5], [128, 43, 9, 3.0], [166, 44, 5.5, 2.4], [205, 43, 10, 3.0], [246, 44, 6, 2.4], [286, 43, 8, 2.8], [330, 44, 5, 2.2], [372, 43, 11, 3.0], [418, 44, 6, 2.4], [462, 43, 9, 2.8], [502, 44, 5.5, 2.3], [548, 43, 12, 3.1], [590, 44, 7, 2.6], [634, 43, 9, 2.8], [672, 44, 5.5, 2.3], [706, 43, 10, 2.9]]) {
-    g += icicle(T, ix, iy, len, w);
+  const { x, y, w, r } = L.WIN;
+  let g = snowCap(T, x, y - 1.5, w, r, { t: 17, amp: 4.1, waves: 17, hang: 27 }, 'window');
+  for (const [ix, iy, len, ww] of [[50, 49.0, 11, 3.4], [96, 49.6, 6, 2.5], [146, 48.8, 9, 3.0], [196, 49.6, 5.5, 2.4], [248, 48.8, 10, 3.0], [300, 49.6, 6, 2.4], [352, 48.8, 8, 2.6], [404, 49.6, 5, 2.2], [458, 48.8, 11, 3.0], [508, 49.6, 6, 2.4], [562, 48.8, 9, 2.8], [612, 49.6, 5.5, 2.3], [666, 48.8, 12, 3.1], [714, 49.6, 7, 2.6], [759, 48.8, 9, 2.8], [792, 49.6, 5.5, 2.3]]) {
+    g += icicle(T, ix, iy, len, ww);
   }
-  // v4: extra short icicles between the long ones + melt drops under a few tips
-  for (const [ix, iy, len, w] of [[82, 43.4, 4.2, 1.8], [145, 43.6, 4.8, 1.9], [228, 43.6, 4.4, 1.8], [350, 44, 4.0, 1.7], [440, 43.6, 4.6, 1.8], [520, 43.8, 4.2, 1.7], [562, 43.6, 5.0, 1.9], [610, 43.8, 4.4, 1.8], [652, 44, 4.0, 1.7], [688, 43.6, 4.8, 1.9], [742, 43.4, 5.2, 2.0]]) {
-    g += icicle(T, ix, iy, len, w);
+  // v4/v5: extra short icicles between the long ones + melt drops under a few tips
+  for (const [ix, iy, len, ww] of [[70, 49.1, 4.2, 1.8], [120, 49.4, 4.8, 1.9], [171, 49.3, 4.4, 1.8], [223, 49.4, 4.0, 1.7], [274, 49.2, 4.6, 1.8], [377, 49.4, 4.2, 1.7], [431, 49.2, 4.8, 1.9], [481, 49.4, 4.4, 1.8], [535, 49.2, 4.2, 1.7], [587, 49.4, 5.0, 1.9], [638, 49.3, 4.4, 1.8], [691, 49.4, 4.0, 1.7]]) {
+    g += icicle(T, ix, iy, len, ww);
   }
-  for (const [dx, dy, r] of [[38, 55.6, 1.25], [70, 56.4, 1.2], [128, 53.6, 1.05], [205, 54.6, 1.15], [372, 55.6, 1.2], [462, 53.6, 1.05], [548, 56.6, 1.25], [634, 53.6, 1.05], [706, 54.4, 1.1]]) {
-    g += `<circle data-qa="meltdrop" cx="${dx}" cy="${n(dy)}" r="${r}" fill="url(#qa-crystal)" stroke="${T.icicleEdge}" stroke-width=".35" opacity=".9"/>`;
+  for (const [dx, dy, rr] of [[50, 61.8, 1.25], [146, 59.6, 1.15], [248, 60.6, 1.2], [458, 61.6, 1.2], [562, 59.6, 1.05], [666, 62.6, 1.25], [759, 59.6, 1.05], [96, 57.2, 0.95], [300, 57.4, 0.95]]) {
+    g += `<circle data-qa="meltdrop" cx="${dx}" cy="${n(dy)}" r="${rr}" fill="url(#qa-crystal)" stroke="${T.icicleEdge}" stroke-width=".35" opacity=".9"/>`;
   }
   return g;
 }
@@ -223,7 +224,7 @@ export function headerBg(T, lay, anim) {
   g += `<circle cx="${n(dx)}" cy="${dy}" r="8.5" fill="url(#qa-dotGlow)"${anim ? ' class="qa-dot"' : ''}/>`;
   g += `<circle cx="${n(dx)}" cy="${dy}" r="3.2" fill="${T.dotFill}"/><circle cx="${n(dx - 0.9)}" cy="${dy - 1}" r="1" fill="rgba(255,255,255,.78)"/>`;
   g += `<path d="M${n(dx - 2.6)} ${dy + 2.4}A3.4 3.4 0 0 1 ${n(dx + 1.6)} ${dy - 2.4}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".7" stroke-linecap="round"/>`;
-  g += `<rect x="48" y="115" width="744" height="1.2" fill="url(#qa-hair)"/>`;
+  g += `<rect x="${L.SAFE.x0}" y="115.5" width="${L.SAFE.x1 - L.SAFE.x0}" height="1.2" fill="url(#qa-hair)"/>`;
   return g;
 }
 
@@ -249,14 +250,14 @@ export function tilesBg(T, data, anim) {
     g += `<path d="M${x + 16} ${y + 3.4} H${x + w - 24}" stroke="${T.tileHi}" stroke-width="1.7" stroke-linecap="round" opacity="${T.tileHiOp}"/>`;
     g += `<path d="M${x + 18} ${y + h - 2.2} H${x + w - 30}" stroke="${T.winRimBottom}" stroke-width="1.5" stroke-linecap="round" opacity="${T.dark ? '.45' : '.8'}"/>`;
     g += snowCap(T, x, y, w, r, { t: 6.4, amp: 1.7, waves: 6, hang: 14 }, 'tile');
-    g += seal(T, x + 34.2, y + 33.4, data.metrics[i].icon);
+    g += seal(T, x + L.TILE_ICON.dx, y + L.TILE_ICON.dy, data.metrics[i].icon);
     g += snowPillow(T, x + w - 34, y + h - 1.6, 27, 6.4);
-    g += bubble(x + w - 18, y + 23, 3.2, 0.92);
-    g += drop(T, x + w - 10.4, y + 42, 0.8, 5);
-    g += bubble(x + w - 11, y + 58, 1.9, 0.82);
+    g += bubble(x + w - 17, y + 21, 3.1, 0.92);
+    g += drop(T, x + w - 10, y + 39, 0.8, 5);
+    g += bubble(x + w - 10.5, y + 55, 1.9, 0.82);
     // v4 micro droplets + patterned glint triplets on the tile glass
-    g += bubble(x + w - 9, y + 74, 1.4, 0.8);
-    g += drop(T, x + w - 15, y + 90, 0.68, -4);
+    g += bubble(x + w - 8.6, y + 70, 1.4, 0.8);
+    g += drop(T, x + w - 14.5, y + 85, 0.68, -4);
     for (const [gx, gy] of [[x + 16, y + 16], [x + 21, y + 16], [x + 26, y + 16]]) g += `<circle cx="${gx}" cy="${gy}" r="${gx === x + 21 ? 1.15 : 0.85}" fill="${T.glint}" opacity=".62"/>`;
     g += `<path d="M${x + w - 22} ${y + 10} l2.4 -2.4 l2.4 2.4 l-2.4 2.4 Z" fill="${T.glint}" opacity=".7"/><path d="M${x + w - 30} ${y + 12} l1.5 -1.5 l1.5 1.5 l-1.5 1.5 Z" fill="${T.glint}" opacity=".5"/>`;
   });
@@ -281,34 +282,34 @@ export function dayCell(T, i, d, anim) {
   const cx = x + L.DAYW / 2, cy = y + L.DAYH / 2;
   const lvl = levelOf(d);
   if (d.future) {
-    return `<g><rect data-qa="day" data-day="${d.date}" data-state="future" x="${n(x)}" y="${n(y)}" width="${L.DAYW}" height="${L.DAYH}" rx="12" fill="${T.futureFill}" stroke="${T.futureStroke}" stroke-width="1.4" stroke-dasharray="4.2 3.6" stroke-linecap="round"/><path d="M${n(x + 9)} ${n(y + 4.2)} H${n(x + L.DAYW - 10)}" stroke="${T.glassEdge}" stroke-width="1.2" stroke-linecap="round" opacity=".55"/></g>`;
+    return `<g><rect data-qa="day" data-day="${d.date}" data-state="future" x="${n(x)}" y="${n(y)}" width="${L.DAYW}" height="${L.DAYH}" rx="${L.DR}" fill="${T.futureFill}" stroke="${T.futureStroke}" stroke-width="1.4" stroke-dasharray="4.2 3.6" stroke-linecap="round"/><path d="M${n(x + 9)} ${n(y + 4.2)} H${n(x + L.DAYW - 10)}" stroke="${T.glassEdge}" stroke-width="1.2" stroke-linecap="round" opacity=".55"/></g>`;
   }
   if (d.today) {
     let g = '';
     g += `<circle class="qa-today" cx="${n(cx)}" cy="${n(cy)}" r="35" fill="url(#qa-todayGlow)"/>`;
-    g += `<rect x="${n(x)}" y="${n(y + 2.2)}" width="${L.DAYW}" height="${L.DAYH}" rx="12" fill="${T.todayShadow}"/>`;
-    g += `<rect data-qa="day" data-day="${d.date}" data-state="today" x="${n(x)}" y="${n(y)}" width="${L.DAYW}" height="${L.DAYH}" rx="12" fill="url(#qa-todayBase)"/>`;
-    g += `<rect x="${n(x)}" y="${n(y)}" width="${L.DAYW}" height="${L.DAYH}" rx="12" fill="url(#qa-todayFill)"/>`;
-    g += `<rect x="${n(x + 1)}" y="${n(y + 1)}" width="${L.DAYW - 2}" height="${L.DAYH - 2}" rx="11" fill="url(#qa-dayShade)"/>`;
+    g += `<rect x="${n(x)}" y="${n(y + 2.2)}" width="${L.DAYW}" height="${L.DAYH}" rx="${L.DR}" fill="${T.todayShadow}"/>`;
+    g += `<rect data-qa="day" data-day="${d.date}" data-state="today" x="${n(x)}" y="${n(y)}" width="${L.DAYW}" height="${L.DAYH}" rx="${L.DR}" fill="url(#qa-todayBase)"/>`;
+    g += `<rect x="${n(x)}" y="${n(y)}" width="${L.DAYW}" height="${L.DAYH}" rx="${L.DR}" fill="url(#qa-todayFill)"/>`;
+    g += `<rect x="${n(x + 1)}" y="${n(y + 1)}" width="${L.DAYW - 2}" height="${L.DAYH - 2}" rx="${L.DR - 1}" fill="url(#qa-dayShade)"/>`;
     g += `<path d="M${n(x + 8.6)} ${n(y + 3.4)} H${n(x + L.DAYW - 11)}" stroke="${T.daySpec}" stroke-width="1.7" stroke-linecap="round" opacity=".85"/>`;
     g += `<path d="M${n(x + 9.5)} ${n(y + L.DAYH - 2.4)} H${n(x + L.DAYW - 9.5)}" stroke="${T.winRimBottom}" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>`;
-    g += `<rect x="${n(x + 2.4)}" y="${n(y + 2.4)}" width="${L.DAYW - 4.8}" height="${L.DAYH - 4.8}" rx="9.8" fill="none" stroke="${T.todayRing}" stroke-width="2.4"/>`;
-    g += `<rect x="${n(x + 5.4)}" y="${n(y + 5.4)}" width="${L.DAYW - 10.8}" height="${L.DAYH - 10.8}" rx="7" fill="none" stroke="${T.todayInnerRing}" stroke-width="1"/>`;
+    g += `<rect x="${n(x + 2.4)}" y="${n(y + 2.4)}" width="${L.DAYW - 4.8}" height="${L.DAYH - 4.8}" rx="${L.DR - 2.2}" fill="none" stroke="${T.todayRing}" stroke-width="2.4"/>`;
+    g += `<rect x="${n(x + 5.4)}" y="${n(y + 5.4)}" width="${L.DAYW - 10.8}" height="${L.DAYH - 10.8}" rx="${L.DR - 5.8}" fill="none" stroke="${T.todayInnerRing}" stroke-width="1"/>`;
     g += sparkle(cx + 14.5, y + 6.2, 4.8, T.sparkGold, 1, anim ? 'qa-sp' : '', '-.8s');
     g += sparkle(cx - 15, y + 35.4, 2.4, T.sparkIce, 0.9);
     return g;
   }
   let g = '';
   if (lvl === 4) g += `<circle${anim ? ` class="qa-halo" style="--dl:-${n((i % 5) * 0.7, 2)}s"` : ''} cx="${n(cx)}" cy="${n(cy)}" r="37" fill="url(#qa-peakGlow)"/>`;
-  g += `<rect x="${n(x)}" y="${n(y + 2.2)}" width="${L.DAYW}" height="${L.DAYH}" rx="12" fill="${T.dayShadow}"/>`;
-  g += `<rect data-qa="day" data-day="${d.date}" data-level="${lvl}" x="${n(x)}" y="${n(y)}" width="${L.DAYW}" height="${L.DAYH}" rx="12" fill="url(#qa-dayT${lvl})"/>`;
+  g += `<rect x="${n(x)}" y="${n(y + 2.2)}" width="${L.DAYW}" height="${L.DAYH}" rx="${L.DR}" fill="${T.dayShadow}"/>`;
+  g += `<rect data-qa="day" data-day="${d.date}" data-level="${lvl}" x="${n(x)}" y="${n(y)}" width="${L.DAYW}" height="${L.DAYH}" rx="${L.DR}" fill="url(#qa-dayT${lvl})"/>`;
   // dark theme levels 3-4 use navy numerals on bright cyan, so no dark bottom shade there
-  if (!(T.dark && lvl >= 3)) g += `<rect x="${n(x + 1)}" y="${n(y + 1)}" width="${L.DAYW - 2}" height="${L.DAYH - 2}" rx="11" fill="url(#qa-dayShade)"/>`;
+  if (!(T.dark && lvl >= 3)) g += `<rect x="${n(x + 1)}" y="${n(y + 1)}" width="${L.DAYW - 2}" height="${L.DAYH - 2}" rx="${L.DR - 1}" fill="url(#qa-dayShade)"/>`;
   g += `<rect x="${n(x + 2)}" y="${n(y + 1.5)}" width="${L.DAYW - 4}" height="11.2" rx="9" fill="url(#qa-dayHi)"/>`;
   g += `<path d="M${n(x + 9)} ${n(y + 3.4)} H${n(x + L.DAYW - 10)}" stroke="${T.daySpec}" stroke-width="1.5" stroke-linecap="round" opacity="${lvl >= 3 ? '.8' : '.55'}"/>`;
   g += `<path d="M${n(x + 8.6)} ${n(y + L.DAYH - 2.3)} H${n(x + L.DAYW - 8.6)}" stroke="${T.winRimBottom}" stroke-width="1.3" stroke-linecap="round" opacity="${lvl >= 3 ? '.62' : '.4'}"/>`;
-  g += `<rect x="${n(x)}" y="${n(y)}" width="${L.DAYW}" height="${L.DAYH}" rx="12" fill="none" stroke="${T.dayStroke[lvl]}" stroke-width="${lvl >= 2 ? 1.3 : 1.1}"/>`;
-  g += `<rect x="${n(x + 1.8)}" y="${n(y + 1.8)}" width="${L.DAYW - 3.6}" height="${L.DAYH - 3.6}" rx="10.2" fill="none" stroke="${T.dayRim[lvl]}" stroke-width=".8" opacity=".8"/>`;
+  g += `<rect x="${n(x)}" y="${n(y)}" width="${L.DAYW}" height="${L.DAYH}" rx="${L.DR}" fill="none" stroke="${T.dayStroke[lvl]}" stroke-width="${lvl >= 2 ? 1.3 : 1.1}"/>`;
+  g += `<rect x="${n(x + 1.8)}" y="${n(y + 1.8)}" width="${L.DAYW - 3.6}" height="${L.DAYH - 3.6}" rx="${L.DR - 2.4}" fill="none" stroke="${T.dayRim[lvl]}" stroke-width=".8" opacity=".8"/>`;
   if (lvl === 4) g += sparkle(x + L.DAYW - 7.2, y + 7.2, 3.9, T.sparkGold, 1, anim ? 'qa-sp' : '', '-1.7s');
   return g;
 }
@@ -342,25 +343,25 @@ export function calendarBg(T, data, lay, anim) {
   data.days.forEach((d, i) => { g += dayCell(T, i, d, anim); });
   g += '</g>';
   // glass margin bubbles / droplets
-  g += bubble(x + w - 8, y + 15, 2.6, 0.9);
-  g += bubble(x + w - 8, y + 112, 3.0, 0.9);
-  g += bubble(x + 6, y + 211, 2.4, 0.88);
-  g += drop(T, x + w - 8.5, y + 168, 0.8, 4);
-  g += drop(T, x + 5, y + 74, 0.75, -4);
+  g += bubble(x + w - 6.2, y + 15, 2.4, 0.9);
+  g += bubble(x + w - 6.2, y + 112, 2.8, 0.9);
+  g += bubble(x + 6.5, y + 202, 2.2, 0.88);
+  g += drop(T, x + w - 6.5, y + 168, 0.8, 4);
+  g += drop(T, x + 6, y + 74, 0.75, -4);
   // v4 micro bubbles / droplets on the calendar glass margin + caustic glints
-  g += bubble(x + w - 8, y + 56, 2.1, 0.88);
-  g += bubble(x + 6, y + 150, 2.0, 0.85);
-  g += bubble(x + w - 7.5, y + 202, 1.7, 0.82);
-  g += drop(T, x + w - 7.8, y + 132, 0.72, -3);
-  g += drop(T, x + 5.4, y + 112, 0.68, 5);
-  g += drop(T, x + w - 7.2, y + 86, 0.64, 0);
-  for (const [gx, gy, rr] of [[x + 12, y + 44, 1.5], [x + 17.4, y + 48.6, 1.1], [x + 24, y + 44.4, 0.95], [x + w - 18, y + 212, 1.4], [x + w - 23, y + 216.4, 1.05]]) {
+  g += bubble(x + w - 6.4, y + 56, 2.0, 0.88);
+  g += bubble(x + 6.5, y + 146, 1.9, 0.85);
+  g += bubble(x + w - 5.8, y + 194, 1.6, 0.82);
+  g += drop(T, x + w - 6.0, y + 132, 0.72, -3);
+  g += drop(T, x + 6.2, y + 112, 0.68, 5);
+  g += drop(T, x + w - 5.8, y + 86, 0.64, 0);
+  for (const [gx, gy, rr] of [[x + 12, y + 44, 1.5], [x + 17.4, y + 48.6, 1.1], [x + 24, y + 44.4, 0.95], [x + w - 16, y + 204, 1.4], [x + w - 21, y + 208.4, 1.05]]) {
     g += `<path d="M${gx} ${n(gy - rr)}L${n(gx + rr)} ${gy}L${gx} ${n(gy + rr)}L${n(gx - rr)} ${gy}Z" fill="${T.glint}" opacity=".62"/>`;
   }
   // intensity ramp chips (LESS [][][][][] MORE)
   for (let i = 0; i < 5; i++) {
-    const cx = lay.chipsX + i * 12, cy = 328.3;
-    g += `<rect data-qa="chip" x="${n(cx)}" y="${cy}" width="9" height="9" rx="2.8" fill="url(#qa-dayT${i})" stroke="${T.dayStroke[i]}" stroke-width=".9"/>`;
+    const cx = lay.chipsX + i * 12, cy = L.CAL_LEGEND_Y - 8.4;
+    g += `<rect data-qa="chip" x="${n(cx)}" y="${cy}" width="9" height="9" rx="3" fill="url(#qa-dayT${i})" stroke="${T.dayStroke[i]}" stroke-width=".9"/>`;
     if (i >= 3) g += `<path d="M${n(cx + 1.8)} ${n(cy + 1.9)} H${n(cx + 7.2)}" stroke="rgba(255,255,255,.5)" stroke-width=".8" stroke-linecap="round"/>`;
   }
   g += snowPillow(T, x + w - 40, y + h - 1.6, 32, 6.8);
@@ -409,11 +410,12 @@ export function langBar(T, langs, lay, anim) {
 
 // ---------------------------------------------------------------- misc decor in the safe zones
 export function divider(T) {
-  let g = `<rect x="48" y="${L.DIVIDER_Y - 0.6}" width="348" height="1.2" fill="url(#qa-hair)"/>`;
-  g += `<rect x="444" y="${L.DIVIDER_Y - 0.6}" width="348" height="1.2" fill="url(#qa-hair)"/>`;
-  g += `<path d="M420 345.8L423.4 351L420 356.2L416.6 351Z" fill="url(#qa-crystal)" stroke="${T.icicleEdge}" stroke-width=".5"/><path d="M418.8 350.8L420 347.6L421.2 350.8L420 354.2Z" fill="rgba(255,255,255,.7)"/>`;
-  g += sparkle(410, 351, 2.2, T.sparkIce, 0.9);
-  g += sparkle(430, 351, 2.2, T.sparkIce, 0.9);
+  const y = L.DIVIDER_Y;
+  let g = `<rect x="${L.SAFE.x0}" y="${y - 0.6}" width="338" height="1.2" fill="url(#qa-hair)"/>`;
+  g += `<rect x="445" y="${y - 0.6}" width="338" height="1.2" fill="url(#qa-hair)"/>`;
+  g += `<path d="M420 ${y - 5.2}L423.4 ${y}L420 ${y + 5.2}L416.6 ${y}Z" fill="url(#qa-crystal)" stroke="${T.icicleEdge}" stroke-width=".5"/><path d="M418.8 ${y - 0.2}L420 ${y - 3.4}L421.2 ${y - 0.2}L420 ${y + 3.2}Z" fill="rgba(255,255,255,.7)"/>`;
+  g += sparkle(410, y, 2.2, T.sparkIce, 0.9);
+  g += sparkle(430, y, 2.2, T.sparkIce, 0.9);
   return g;
 }
 

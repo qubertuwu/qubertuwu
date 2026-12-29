@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// GitHub activity banner v4 for qubertuwu — Qubert OS / Ice Station, festive liquid glass.
-// Deterministic build: data.json -> graphics-only SVG (incl. v4 CSS animations + flat <a> hit layer) + text manifest
-// -> outline-text.py -> dist/monitor-{dark,light}-v4.svg (outlined text, primary)
+// GitHub activity banner v5 for qubertuwu — Qubert OS / Ice Station, frosted liquid glass.
+// Deterministic build: data.json -> graphics-only SVG (incl. CSS animations + flat <a> hit layer + v5 frost) + text manifest
+// -> outline-text.py -> dist/monitor-{dark,light}-v5.svg (outlined text, primary)
 //    + dist/activity.html (interactive, self-contained: outlined SVGs inline + JS tooltips/ripple/snow)
-//    + index.html (static capture page with live HTML text for Figma; v3/v2 SVGs remain as older artifacts).
+//    + index.html (static capture page with live HTML text for Figma; v4/v3/v2 SVGs remain as older artifacts).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +63,8 @@ const W = meas.widths;
 
 // ---------------------------------------------------------------- derived layout
 const pillW = Math.ceil(W.pill + 13.3 + 30); // 13.3 right pad, 30 left (dot + gaps)
-const PILL = { x: 792 - pillW, y: L.PILL.y, w: pillW, h: L.PILL.h, dotX: 792 - pillW + 17 };
+const PILL_RIGHT = L.SAFE.x1; // 783: 24px inner padding from the window right edge (807)
+const PILL = { x: PILL_RIGHT - pillW, y: L.PILL.y, w: pillW, h: L.PILL.h, dotX: PILL_RIGHT - pillW + 17 };
 
 const items = data.languages.map((l, i) => ({
   ...l,
@@ -87,7 +88,7 @@ const itemGap = (legendRight - legendLeft - itemWidths.reduce((a, b) => a + b, 0
 
 // Chips row: LESS [][][][][] MORE, sitting under the grid at x=444.., baseline y=337
 const chipSize = 9, chipGap = 3, chipStep = chipSize + chipGap;
-const chipsX = 444 + W['scale-less'] + 7;
+const chipsX = L.CAL_HEAD_X + W['scale-less'] + 7;
 const moreX = chipsX + 5 * chipSize + 4 * chipGap + 6;
 
 const lay = {
@@ -105,18 +106,18 @@ function buildRuns(T) {
 
   // header
   add({ id: 'title', font: 'unb600', text: 'GitHub activity', size: 33, ls: -0.66, x: L.HEAD_X, y: L.HEAD_Y, anchor: 'start', fill: T.title });
-  add({ id: 'pill', font: 'mono600', text: `UPDATED ${data.displayDate}`, size: 10.5, ls: 0.84, x: Number(n(PILL.x + 30)), y: Number(n(PILL.y + 17.8)), anchor: 'start', fill: T.pillText });
+  add({ id: 'pill', font: 'mono600', text: `UPDATED ${data.displayDate}`, size: 10.5, ls: 0.84, x: Number(n(PILL.x + 30)), y: Number(n(PILL.y + 18)), anchor: 'start', fill: T.pillText });
 
   // metric tiles
   L.TILES.forEach((t, i) => {
     const m = data.metrics[i];
-    add({ id: `tile${i}-value`, font: 'unb600', text: String(m.value), size: 34, ls: -0.68, x: t.x + 64, y: t.y + 49, anchor: 'start', fill: T.tileNum });
-    add({ id: `tile${i}-label`, font: 'golos500', text: m.label, size: 14, x: t.x + 14, y: t.y + 84, anchor: 'start', fill: T.tileLabel });
+    add({ id: `tile${i}-value`, font: 'unb600', text: String(m.value), size: 34, ls: -0.68, x: t.x + L.TILE_VALUE.dx, y: t.y + L.TILE_VALUE.dy, anchor: 'start', fill: T.tileNum });
+    add({ id: `tile${i}-label`, font: 'golos500', text: m.label, size: 14, x: t.x + L.TILE_LABEL.dx, y: t.y + L.TILE_LABEL.dy, anchor: 'start', fill: T.tileLabel });
   });
 
   // calendar
-  add({ id: 'cal-head', font: 'golos600', text: CAL_HEAD, size: 18, x: 444, y: L.CAL_HEAD_Y, anchor: 'start', fill: T.calHead });
-  add({ id: 'cal-range', font: 'mono500', text: RANGE_TEXT, size: 9.5, ls: 0.76, x: 776, y: L.CAL_RANGE_Y, anchor: 'end', fill: T.calRange });
+  add({ id: 'cal-head', font: 'golos600', text: CAL_HEAD, size: 18, x: L.CAL_HEAD_X, y: L.CAL_HEAD_Y, anchor: 'start', fill: T.calHead });
+  add({ id: 'cal-range', font: 'mono500', text: RANGE_TEXT, size: 9.5, ls: 0.76, x: L.CAL_RANGE_X, y: L.CAL_RANGE_Y, anchor: 'end', fill: T.calRange });
   data.weekdays.forEach((wd, i) => {
     add({ id: `wd${i}`, font: 'mono500', text: wd, size: 10, x: n(colCX(i)), y: L.WEEKDAY_Y, anchor: 'middle', fill: T.weekday });
   });
@@ -125,11 +126,11 @@ function buildRuns(T) {
     let fill = T.dayText[levelOf(d) ?? 0], opacity = 1;
     if (d.future) { fill = T.futureText; opacity = T.futureOpacity; }
     else if (d.today) { fill = T.todayText; }
-    const run = { id: `day${i}`, font: 'golos600', text: String(d.day), size: 16, x: n(colCX(c)), y: n(rowY(r) + 26.1), anchor: 'middle', fill };
+    const run = { id: `day${i}`, font: 'golos600', text: String(d.day), size: 16, x: n(colCX(c)), y: n(rowY(r) + 25.2), anchor: 'middle', fill };
     if (opacity !== 1) run.opacity = opacity;
     add(run);
   });
-  add({ id: 'scale-less', font: 'mono500', text: 'LESS', size: 9.2, ls: 0.7, x: 444, y: L.CAL_LEGEND_Y, anchor: 'start', fill: T.scaleText });
+  add({ id: 'scale-less', font: 'mono500', text: 'LESS', size: 9.2, ls: 0.7, x: L.CAL_HEAD_X, y: L.CAL_LEGEND_Y, anchor: 'start', fill: T.scaleText });
   add({ id: 'scale-more', font: 'mono500', text: 'MORE', size: 9.2, ls: 0.7, x: n(moreX), y: L.CAL_LEGEND_Y, anchor: 'start', fill: T.scaleText });
 
   // languages
@@ -173,14 +174,14 @@ function gfxSvg(T, anim) {
   return assertClean(`<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480">\n<defs>\n${defs}\n</defs>\n${body}\n${anim ? STYLE + '\n' : ''}<!--QA-TEXT-->\n</svg>\n`, `gfx-${T.mode}`);
 }
 
-// ---------------------------------------------------------------- build both themes (v4 primary)
+// ---------------------------------------------------------------- build both themes (v5 primary)
 const themes = {};
 for (const mode of ['dark', 'light']) {
   const T = makeTheme(mode);
   const gfxPath = path.join(BUILD, `monitor-${mode}-gfx.svg`);
   fs.writeFileSync(gfxPath, gfxSvg(T, true));
   const runs = buildRuns(T).map((r) => ({ ...r, x: Number(r.x), y: Number(r.y) }));
-  themes[mode] = { gfx: `.build/monitor-${mode}-gfx.svg`, out: `dist/monitor-${mode}-v4.svg`, runs };
+  themes[mode] = { gfx: `.build/monitor-${mode}-gfx.svg`, out: `dist/monitor-${mode}-v5.svg`, runs };
 }
 // Measure every text run once (both themes share strings) so QA can compute exact text boxes.
 function measureRuns(req) {
@@ -191,13 +192,13 @@ function measureRuns(req) {
 const allReq = themes.dark.runs.map((r) => ({ k: r.id, font: r.font, text: r.text, size: r.size, ls: r.ls || 0 }));
 let allW = measureRuns(allReq);
 // Auto-fit oversized metric values (e.g. 5-digit numbers in the smoke test): shrink the numeral size to fit
-// the 102px value slot without moving the tile grid or changing v3 sizes for short values.
+// the 98px value slot without moving the tile grid or changing sizes for short values.
 const resized = [];
 for (const mode of ['dark', 'light']) {
   for (const r of themes[mode].runs) {
     r.w = allW[r.id];
-    if (/^tile\d-value$/.test(r.id) && r.w > 102) {
-      const fit = Math.max(15, Math.floor((r.size * 102 / r.w) * 100) / 100);
+    if (/^tile\d-value$/.test(r.id) && r.w > L.TILE_VALUE_SLOT) {
+      const fit = Math.max(15, Math.floor((r.size * L.TILE_VALUE_SLOT / r.w) * 100) / 100);
       if (fit < r.size) { resized.push({ r, size: fit }); r.size = fit; }
     }
   }
@@ -212,10 +213,10 @@ const manifest = { themes };
 fs.writeFileSync(path.join(ROOT, 'text-manifest.json'), JSON.stringify(manifest, null, 1));
 console.log(runPy(['outline', path.join(ROOT, 'text-manifest.json')]));
 
-// Post-process: add role/aria-label to production v4 roots. Older v3/v2 SVGs stay on disk untouched.
+// Post-process: add role/aria-label to production v5 roots. Older v4/v3/v2 SVGs stay on disk untouched.
 const OUTLINED = {};
 for (const mode of ['dark', 'light']) {
-  const dest = path.join(ROOT, 'dist', `monitor-${mode}-v4.svg`);
+  const dest = path.join(ROOT, 'dist', `monitor-${mode}-v5.svg`);
   let svg = fs.readFileSync(dest, 'utf8');
   svg = svg.replace('<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480">',
     `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480" role="img" aria-label="${esc(ARIA)}">`);
@@ -259,7 +260,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=888">
-<title>${esc(data.login)} — GitHub activity banner v4 (dark + light)</title>
+<title>${esc(data.login)} — GitHub activity banner v5 (dark + light)</title>
 <style>
 @font-face{font-family:'Unbounded';src:url('fonts/Unbounded-var.ttf') format('truetype');font-weight:200 900;font-style:normal;font-display:block}
 @font-face{font-family:'Golos Text';src:url('fonts/GolosText-var.ttf') format('truetype');font-weight:400 900;font-style:normal;font-display:block}
@@ -269,7 +270,7 @@ const html = `<!doctype html>
 html,body{margin:0;padding:0;background:#0e1116}
 body{width:888px;padding:24px;font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
 .page{width:840px;display:flex;flex-direction:column;gap:28px}
-.banner{position:relative;width:840px;height:480px;border-radius:28px;overflow:hidden;background:#0e1116}
+.banner{position:relative;width:840px;height:480px;border-radius:30px;overflow:hidden;background:#0e1116}
 .banner>svg{display:block;width:840px;height:480px}
 .text-layer{position:absolute;inset:0;pointer-events:none}
 .t{position:absolute;margin:0;padding:0;white-space:pre;line-height:1;font-kerning:normal;font-variant-ligatures:none;font-feature-settings:"kern" 1,"liga" 0,"clig" 0,"calt" 0;font-synthesis:none}
@@ -297,19 +298,53 @@ ${stage('light', makeTheme('light'))}
 fs.writeFileSync(path.join(ROOT, 'index.html'), assertClean(html, 'index.html'));
 
 // ---------------------------------------------------------------- activity.html (self-contained interactive page)
+// htmlpreview.github.io (the safe-browsing-clean mirror used for docs/activity.html) iterates HTML
+// anchors and crashes on SVG anchors (their .href is an SVGAnimatedString). For the interactive page we
+// therefore strip the SVG hit layer and render the same 53 zones as HTML <a> overlays, positioned in %.
+function overlayHitsFromSvg(svg) {
+  const gm = svg.match(/<g id="qa-hits"[^>]*>([\s\S]*?)<\/g>/);
+  if (!gm) throw new Error('qa-hits layer not found');
+  const anchors = [...gm[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  return anchors.map((m) => {
+    const src = m[1];
+    const get = (name) => { const r = src.match(new RegExp(`\\b${name}="([^"]*)"`)); return r ? r[1] : ''; };
+    const k = get('data-k'), kind = get('data-kind'), tip = get('data-tip'), sub = get('data-tip-sub'), href = get('href');
+    const inner = m[2];
+    const r = inner.match(/<rect pointer-events="all" x="([\d.\-]+)" y="([\d.\-]+)" width="([\d.\-]+)" height="([\d.\-]+)"(?: rx="([\d.\-]+)")?/);
+    const c = inner.match(/<circle pointer-events="all" cx="([\d.\-]+)" cy="([\d.\-]+)" r="([\d.\-]+)"/);
+    let style;
+    if (r) {
+      const [x, y, w, h] = r.slice(1, 5).map(Number); const rx = Number(r[5] || 0);
+      style = `left:${(x / 840 * 100).toFixed(4)}%;top:${(y / 480 * 100).toFixed(4)}%;width:${(w / 840 * 100).toFixed(4)}%;height:${(h / 480 * 100).toFixed(4)}%;border-radius:${rx ? ((rx / w * 100).toFixed(2) + '% / ' + (rx / h * 100).toFixed(2) + '%') : '0'}`;
+    } else if (c) {
+      const [cx, cy, rad] = c.slice(1, 4).map(Number);
+      style = `left:${((cx - rad) / 840 * 100).toFixed(4)}%;top:${((cy - rad) / 480 * 100).toFixed(4)}%;width:${(2 * rad / 840 * 100).toFixed(4)}%;height:${(2 * rad / 480 * 100).toFixed(4)}%;border-radius:50%`;
+    } else throw new Error(`no hit shape for ${k}`);
+    return `<a class="qa-hit" data-k="${k}" data-kind="${kind}" data-tip="${tip}" data-tip-sub="${sub}" href="${href}" target="_blank" rel="noopener" aria-label="${tip} — ${sub}" style="${style}"></a>`;
+  }).join('');
+}
+function stripSvgHits(svg) {
+  const out = svg.replace(/<g id="qa-hits"[^>]*>[\s\S]*?<\/g>/, '');
+  if (/<a\b/.test(out)) throw new Error('SVG still has <a> elements after stripping qa-hits');
+  return out;
+}
 function inlineOutlined(svg, prefix) {
-  // Inline outlined v4 SVG; role group keeps the <a> links exposed in the accessibility tree.
-  let s = svg.replace('<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480" role="img"',
+  // Inline outlined v5 SVG without its hit layer (HTML overlay anchors are added by showcase()).
+  let s = stripSvgHits(svg);
+  s = s.replace('<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480" role="img"',
     '<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480" role="group"');
   if (prefix) s = s.replaceAll('id="qa-', `id="${prefix}qa-`).replaceAll('url(#qa-', `url(#${prefix}qa-`).replaceAll('href="#qa-', `href="#${prefix}qa-`);
   return s;
 }
 function showcase(mode, title, hint) {
-  const svg = inlineOutlined(OUTLINED[mode], mode === 'dark' ? '' : 'l');
+  const raw = OUTLINED[mode];
+  const svg = inlineOutlined(raw, mode === 'dark' ? '' : 'l');
+  const hits = overlayHitsFromSvg(raw);
   return `<section class="showcase" aria-labelledby="h-${mode}">
 <div class="bar"><h2 id="h-${mode}">${title}</h2><span class="hint">${hint}</span></div>
 <div class="card" data-mode="${mode}">
 ${svg}
+${hits}
 </div>
 </section>`;
 }
@@ -331,9 +366,12 @@ h1{font-size:23px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em;font-wei
 .bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 h2{font-size:15px;margin:0;font-weight:650;letter-spacing:.01em}
 .hint{font-size:12px;color:#8fa9c6}
-.card{position:relative;width:840px;max-width:100%;aspect-ratio:840/480;border-radius:28px;overflow:hidden;background:#0e1116;box-shadow:0 18px 42px rgba(0,0,0,.38);transition:transform .22s ease,box-shadow .22s ease;isolation:isolate}
+.card{position:relative;width:840px;max-width:100%;aspect-ratio:840/480;border-radius:30px;overflow:hidden;background:#0e1116;box-shadow:0 18px 42px rgba(0,0,0,.38);transition:transform .22s ease,box-shadow .22s ease;isolation:isolate}
 .card>svg{display:block;width:100%;height:auto}
-.card::after{content:"";position:absolute;inset:0;border-radius:28px;pointer-events:none;z-index:4;opacity:0;transition:opacity .2s ease;background:radial-gradient(320px circle at var(--mx,50%) var(--my,40%),rgba(255,255,255,.20),rgba(255,255,255,0) 66%)}
+.card .qa-hit{position:absolute;z-index:3;display:block;text-decoration:none;background:transparent;transition:background .16s ease,box-shadow .16s ease;-webkit-tap-highlight-color:transparent}
+.card .qa-hit:hover,.card .qa-hit:focus-visible{background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1.6px rgba(200,242,255,.92),0 0 16px rgba(130,215,255,.28);outline:none}
+.card[data-mode="light"] .qa-hit:hover,.card[data-mode="light"] .qa-hit:focus-visible{background:rgba(255,255,255,.34);box-shadow:inset 0 0 0 1.6px rgba(20,95,150,.72),0 0 14px rgba(60,150,220,.22)}
+.card::after{content:"";position:absolute;inset:0;border-radius:30px;pointer-events:none;z-index:4;opacity:0;transition:opacity .2s ease;background:radial-gradient(320px circle at var(--mx,50%) var(--my,40%),rgba(255,255,255,.20),rgba(255,255,255,0) 66%)}
 .card:hover,.card:focus-within{transform:translateY(-4px);box-shadow:0 28px 58px rgba(0,0,0,.52),0 0 0 1px rgba(165,225,255,.30)}
 .card:hover::after,.card:focus-within::after{opacity:1}
 .ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:5;border:2px solid rgba(255,255,255,.75);background:radial-gradient(circle,rgba(255,255,255,.38),rgba(255,255,255,0) 70%);transform:translate(-50%,-50%) scale(.12);animation:qa-ripple .62s ease-out forwards}
@@ -349,7 +387,7 @@ h2{font-size:15px;margin:0;font-weight:650;letter-spacing:.01em}
 @keyframes qa-snowfall{0%{transform:translate3d(0,-8vh,0) rotate(0)}100%{transform:translate3d(var(--w,0),106vh,0) rotate(220deg)}}
 .foot{margin-top:8px;color:#819bb8;font-size:12px;line-height:1.55}
 .foot code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#b9d8f3}
-@media (max-width:889px){body{padding:20px 14px 44px}.card{border-radius:20px}.card::after{border-radius:20px}}
+@media (max-width:889px){body{padding:20px 14px 44px}.card{border-radius:22px}.card::after{border-radius:22px}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover,.card:focus-within{transform:none}.card::after,#tip{transition:none}.sf,.ripple,.burst{display:none}}
 `;
 const ACTIVITY_JS = `
@@ -451,7 +489,7 @@ const ACTIVITY = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(data.login)} — GitHub activity banner v4</title>
+<title>${esc(data.login)} — GitHub activity banner v5</title>
 <style>${ACTIVITY_CSS}</style>
 </head>
 <body data-login="${esc(data.login)}">
@@ -459,7 +497,7 @@ const ACTIVITY = `<!doctype html>
 <div id="tip" role="tooltip" aria-hidden="true"><b></b><span></span></div>
 <div class="wrap">
 <header class="top">
-<div><h1>${esc(data.login)} · GitHub activity banner <span style="color:#8fd8ff">v4</span></h1>
+<div><h1>${esc(data.login)} · GitHub activity banner <span style="color:#8fd8ff">v5</span></h1>
 <p class="sub">Two themes, inline SVG, CSS-only motion. Hover or focus a zone for details; click to open GitHub in a new tab.</p></div>
 <div class="controls" role="group" aria-label="Snowfall intensity">
 <span class="lbl">Snowfall</span>
@@ -485,4 +523,4 @@ console.log('legend item gap', n(itemGap), 'pill', JSON.stringify(PILL));
 console.log('widths', JSON.stringify({ title: W.title, pill: W.pill, calHead: W['cal-head'], calRange: W['cal-range'], langHead: W['lang-head'], less: W['scale-less'], more: W['scale-more'] }));
 console.log('wrote index.html', fs.statSync(path.join(ROOT, 'index.html')).size, 'bytes');
 console.log('wrote dist/activity.html', fs.statSync(path.join(ROOT, 'dist', 'activity.html')).size, 'bytes');
-console.log('range', RANGE_TEXT, '| head', CAL_HEAD, '| v4 svg bytes', ['dark','light'].map((m)=>fs.statSync(path.join(ROOT, 'dist', `monitor-${m}-v4.svg`)).size).join('/'));
+console.log('range', RANGE_TEXT, '| head', CAL_HEAD, '| v5 svg bytes', ['dark','light'].map((m)=>fs.statSync(path.join(ROOT, 'dist', `monitor-${m}-v5.svg`)).size).join('/'));
