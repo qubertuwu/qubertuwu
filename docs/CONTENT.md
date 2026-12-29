@@ -97,21 +97,20 @@ Title max 24 characters.
 | Card action | OPEN ↗ | ОТКРЫТЬ ↗ |
 | Site heading | Projects | Проекты |
 
-**System Monitor (values from `data/stats.json`, snapshot 28.12.2026; refresh script planned)**
+**GitHub activity (values from `tools/activity/data.json`, live fetch 2×/day)**
 
 | Label EN | Label RU | Value |
 |---|---|---|
-| SYSTEM MONITOR | СИСТЕМНЫЙ МОНИТОР | — |
-| COMMITS · {{YEAR}} | КОММИТЫ · {{YEAR}} | {{STAT_COMMITS}} |
-| FOLLOWERS | ПОДПИСЧИКИ | {{STAT_FOLLOWERS}} |
-| STARS | ЗВЁЗДЫ | {{STAT_STARS}} |
-| PUBLIC REPOS | ПУБЛИЧНЫЕ РЕПО | {{STAT_REPOS}} |
-| TOP LANGUAGES | ЯЗЫКИ | {{LANG_1}} {{LANG_1_PCT}}% … {{LANG_5}} {{LANG_5_PCT}}% |
-| 52-WEEK ACTIVITY | АКТИВНОСТЬ ЗА 52 НЕДЕЛИ | {{WEEKLY_COMMITS[52]}} |
-| JAN — DEC {{YEAR}} | ЯНВ — ДЕК {{YEAR}} | — |
-| PEAK WEEK | ПИК НЕДЕЛИ | {{STAT_PEAK_WEEK}} |
-| ACTIVE WEEKS | АКТИВНЫЕ НЕДЕЛИ | {{STAT_ACTIVE_WEEKS}} |
-| UPDATED {{STATS_DATE}} | ОБНОВЛЕНО {{STATS_DATE}} | — |
+| GitHub activity | Активность на GitHub | — |
+| Stars earned | Получено звёзд | {{STARS_EARNED}} |
+| Contributions this year | Вклад за этот год | {{CONTRIBUTIONS_YEAR}} |
+| Public repos | Публичные репо | {{PUBLIC_REPOS}} |
+| Followers | Подписчики | {{FOLLOWERS}} |
+| Last 21 days | Последние 21 день | {{WINDOW_FROM}} — {{WINDOW_TO}} |
+| Less / More | Меньше / Больше | — |
+| Languages across my repositories | Языки в моих репозиториях | {{LANG_1}} {{LANG_1_PCT}}% … {{LANG_6}} {{LANG_6_PCT}}% |
+| UPDATED {{UPDATED_DATE}} | ОБНОВЛЕНО {{UPDATED_DATE}} | — |
+| Off / Light / Snow / Blizzard (page only) | Выкл / Легкий / Снег / Метель | — |
 
 ## 6. Contacts
 
@@ -170,7 +169,7 @@ Title max 24 characters.
 | about | About me: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control. | Обо мне: 18-летний full-stack разработчик. Программы и утилиты для Windows и Linux. Веб-дизайн, 3D-модели, автоматизация и управление ИИ. |
 | stack | Stack: C#, C++, CSS, Java, Rust, Python on Linux, NixOS and CachyOS | Стек: C#, C++, CSS, Java, Rust, Python на Linux, NixOS и CachyOS |
 | project-N | Project {{N}}: {{PROJECT_N.title}} | Проект {{N}}: {{PROJECT_N.title}} |
-| monitor | GitHub activity for {{LOGIN}}: {{STAT_COMMITS}} commits in {{YEAR}}, {{STAT_REPOS}} public repos, {{STAT_STARS}} stars, {{STAT_FOLLOWERS}} followers; top language {{LANG_1}} | Активность на GitHub {{LOGIN}}: {{STAT_COMMITS}} коммитов за {{YEAR}}, {{STAT_REPOS}} публичных репозиториев, {{STAT_STARS}} звёзд, {{STAT_FOLLOWERS}} подписчиков; основной язык {{LANG_1}} |
+| activity | GitHub activity for {{LOGIN}}: stars earned, contributions this year, public repos and followers, a last 21 days contribution calendar and programming-language breakdown in a festive winter liquid-glass card; click to open the interactive banner | Активность на GitHub {{LOGIN}}: звёзды, вклад за этот год, публичные репозитории и подписчики, календарь за последние 21 день и языки программирования в праздничной зимней liquid-glass карточке; нажмите, чтобы открыть интерактивный баннер |
 | tools | Tools: Antigravity, OpenCode, Gemini 4 Neon, Gemini 4 Carbon, Git, GitHub Actions, Figma, Blender, VS Code | Инструменты: Antigravity, OpenCode, Gemini 4 Neon, Gemini 4 Carbon, Git, GitHub Actions, Figma, Blender, VS Code |
 | footer | Ice shelf with a pixel snowman on the taskbar and a Ded Moroz cameo | Ледяная полка с пиксельным снеговиком на таскбаре и Дедом Морозом |
 | snowman (site) | Pixel snowman, Qubert OS mascot | Пиксельный снеговик, маскот Qubert OS |
@@ -179,7 +178,7 @@ Title max 24 characters.
 
 **README assembly order (both languages)**
 1. Language line.
-2. One centered `<p>` with images separated by `<br>`: titlebar, hero, about, stack, project-1 + project-2 (one line), project-3 + project-4 (one line), monitor, tools, footer. Each image uses its alt text above; project images are wrapped in links.
+2. Centered blocks: titlebar, hero, about, stack, projects; then the linked **GitHub activity** block (`<a href="https://qubertuwu.github.io/qubertuwu/activity.html"><picture>…</picture></a>`, dark/light via `prefers-color-scheme`, `data/readme-monitor.html`); then tools, footer. Each image uses its alt text above; project images are wrapped in links.
 3. Links row.
 
 ---

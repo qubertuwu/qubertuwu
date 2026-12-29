@@ -1,0 +1,71 @@
+name: GitHub activity banner
+
+on:
+  schedule:
+    # Twice a day (UTC): 05:43 and 17:43 — about 08:43 / 20:43 Kaliningrad, 12 h apart.
+    - cron: "43 5,17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: banner-activity-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build/QA dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin
+          python3 -m pip install --quiet --disable-pip-version-check uharfbuzz fonttools pillow numpy
+
+      - name: Fetch live GitHub activity
+        run: node tools/fetch-activity.mjs --out tools/activity/data.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build activity SVGs and interactive page
+        run: node tools/activity/build.mjs
+        env:
+          FONTENV_PY: python3
+
+      - name: QA the generated banner
+        run: python3 tools/activity/qa.py
+
+      - name: Publish assets and interactive page
+        run: |
+          cp tools/activity/dist/monitor-dark-v4.svg assets/activity-dark-v1.svg
+          cp tools/activity/dist/monitor-light-v4.svg assets/activity-light-v1.svg
+          cp tools/activity/dist/activity.html docs/activity.html
+
+      - name: Commit and push if anything changed
+        run: |
+          if [ -z "$(git status --porcelain -- assets/activity-dark-v1.svg assets/activity-light-v1.svg docs/activity.html tools/activity/data.json)" ]; then
+            echo "Activity banner is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/activity-dark-v1.svg assets/activity-light-v1.svg docs/activity.html tools/activity/data.json
+          git commit -m "chore: refresh GitHub activity banner"
+          git pull --rebase --autostash origin master
+          git push origin master

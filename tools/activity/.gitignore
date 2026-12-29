@@ -1,0 +1,8 @@
+# Generated locally by build.mjs / qa.py; committed outputs live in assets/ and docs/
+.build/
+dist/
+index.html
+text-manifest.json
+previews/
+__pycache__/
+*.pyc

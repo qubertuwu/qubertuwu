@@ -1,0 +1,290 @@
+{
+  "login": "qubertuwu",
+  "updated": "2026-12-29",
+  "displayDate": "29.12.2026",
+  "collected": "2026-12-29",
+  "year": 2026,
+  "metrics": [
+    {
+      "value": "11",
+      "label": "Stars earned",
+      "icon": "star"
+    },
+    {
+      "value": "320",
+      "label": "Contributions this year",
+      "icon": "activity"
+    },
+    {
+      "value": "11",
+      "label": "Public repos",
+      "icon": "repo"
+    },
+    {
+      "value": "4",
+      "label": "Followers",
+      "icon": "users"
+    }
+  ],
+  "contributions": 320,
+  "days": [
+    {
+      "date": "2026-12-13",
+      "day": 13,
+      "month": 12,
+      "weekday": 6,
+      "count": 6,
+      "level": 1,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-14",
+      "day": 14,
+      "month": 12,
+      "weekday": 0,
+      "count": 2,
+      "level": 1,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-15",
+      "day": 15,
+      "month": 12,
+      "weekday": 1,
+      "count": 1,
+      "level": 1,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-16",
+      "day": 16,
+      "month": 12,
+      "weekday": 2,
+      "count": 4,
+      "level": 1,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-17",
+      "day": 17,
+      "month": 12,
+      "weekday": 3,
+      "count": 7,
+      "level": 2,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-18",
+      "day": 18,
+      "month": 12,
+      "weekday": 4,
+      "count": 20,
+      "level": 4,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-19",
+      "day": 19,
+      "month": 12,
+      "weekday": 5,
+      "count": 19,
+      "level": 4,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-20",
+      "day": 20,
+      "month": 12,
+      "weekday": 6,
+      "count": 0,
+      "level": 0,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-21",
+      "day": 21,
+      "month": 12,
+      "weekday": 0,
+      "count": 7,
+      "level": 2,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-22",
+      "day": 22,
+      "month": 12,
+      "weekday": 1,
+      "count": 10,
+      "level": 2,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-23",
+      "day": 23,
+      "month": 12,
+      "weekday": 2,
+      "count": 5,
+      "level": 1,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-24",
+      "day": 24,
+      "month": 12,
+      "weekday": 3,
+      "count": 0,
+      "level": 0,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-25",
+      "day": 25,
+      "month": 12,
+      "weekday": 4,
+      "count": 4,
+      "level": 1,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-26",
+      "day": 26,
+      "month": 12,
+      "weekday": 5,
+      "count": 1,
+      "level": 1,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-27",
+      "day": 27,
+      "month": 12,
+      "weekday": 6,
+      "count": 9,
+      "level": 2,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-28",
+      "day": 28,
+      "month": 12,
+      "weekday": 0,
+      "count": 4,
+      "level": 1,
+      "future": false,
+      "today": false
+    },
+    {
+      "date": "2026-12-29",
+      "day": 29,
+      "month": 12,
+      "weekday": 1,
+      "count": 0,
+      "level": 0,
+      "future": false,
+      "today": true
+    },
+    {
+      "date": "2026-12-30",
+      "day": 30,
+      "month": 12,
+      "weekday": 2,
+      "count": null,
+      "level": null,
+      "future": true,
+      "today": false
+    },
+    {
+      "date": "2026-12-31",
+      "day": 31,
+      "month": 12,
+      "weekday": 3,
+      "count": null,
+      "level": null,
+      "future": true,
+      "today": false
+    },
+    {
+      "date": "2027-01-01",
+      "day": 1,
+      "month": 1,
+      "weekday": 4,
+      "count": null,
+      "level": null,
+      "future": true,
+      "today": false
+    },
+    {
+      "date": "2027-01-02",
+      "day": 2,
+      "month": 1,
+      "weekday": 5,
+      "count": null,
+      "level": null,
+      "future": true,
+      "today": false
+    }
+  ],
+  "weekdays": [
+    "S",
+    "M",
+    "T",
+    "W",
+    "T",
+    "F",
+    "S"
+  ],
+  "languages": [
+    {
+      "name": "Rust",
+      "pct": 43,
+      "color": "#E4572E",
+      "seg": "#FF8A5B -> #E4572E"
+    },
+    {
+      "name": "TypeScript",
+      "pct": 31,
+      "color": "#4CC3F2",
+      "seg": "#7AD8FF -> #3BB4E8"
+    },
+    {
+      "name": "MDX",
+      "pct": 20,
+      "color": "#22D3EE",
+      "seg": "#67E8F9 -> #22D3EE"
+    },
+    {
+      "name": "QML",
+      "pct": 3,
+      "color": "#F5B942",
+      "seg": "#FFD978 -> #F5B942"
+    },
+    {
+      "name": "JavaScript",
+      "pct": 2,
+      "color": "#A5E4FF",
+      "seg": "#C5EEFF -> #8FD6F8"
+    },
+    {
+      "name": "Other",
+      "pct": 1,
+      "color": "#7C9CC4",
+      "seg": "#93A9C9 -> #6B81A3"
+    }
+  ],
+  "source": "GitHub profile, repositories, repository languages and contributions calendar collected 2026-12-29"
+}

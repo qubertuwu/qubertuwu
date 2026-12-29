@@ -88,7 +88,7 @@ Near layer only: the inner sprite also rotates 0 → 60deg (linear, over the fal
 | about | none | 0 | 76 words of reading; motion would compete |
 | stack | none | 0 | Icons are reference data |
 | project-1…4 | none | 0 | Clickable cards. GitHub shows no hover on images, so motion would suggest interaction that doesn't exist |
-| monitor | Scene/bg fade-in, 9 falling crystals, 5 twinkling margin sparkles, 7 blinking garland bulbs + 2 twinkling charms, ECG/status-dot pulse, glass sheen sweep, chart scanline, peak sparkle — CSS only. 30 animated nodes per theme. | 30 (per theme) | Outlined numbers, labels and bars stay fully static/readable; all motion is decorative and disabled under reduced motion |
+| activity | 19 CSS `@keyframes` / 19 classes / 204 animated nodes per theme: garland bulbs and hanging ornaments, status dot, snow drift, 39 micro-flakes, 13 falling sparks, 30 icicles glint, glass sheen, caustic bulb reflections, bubbles/droplets, swirls, aurora, snow caps, ripple. Reduced motion disables all animations. | 204 (per theme) | All numbers, tile labels, calendar dates, language legend and decoration stay readable/static; motion is decorative |
 | tools | none | 0 | List data |
 | footer | Snowman blink, 6 s cycle, eyes group scaleY (origin center): 0–98% 1, 98–99% 1 → 0.1 (60 ms), 99–100% 0.1 → 1 (60 ms) = one 120 ms blink at 5.88–6.00 s. 6 flakes (mid layer params, fall 0 → 120 px onto the shelf, 13 s, delays 0/−2.17/−4.33/−6.5/−8.67/−10.83 s, x 96/232/368/504/600/680). Specular on the shelf's top edge every 7 s. | 15 | Moroz is a static cameo: one living character (the snowman) is enough |
 
@@ -184,7 +184,7 @@ B → A plays steps 5 → 1 in reverse, 180 ms each, no stagger.
 | about ×2 | 40 each | 34 each | 0 |
 | stack (shared) | 40 | 20 | 0 |
 | project-1…4 ×2 | 40 each | 10 each | 0 |
-| monitor ×2 | 100 each | 98 each | 30 |
+| activity ×2 | 320 each | 310 each | 204 |
 | tools (shared) | 40 | 18 | 0 |
 | footer (shared) | 40 | 32 | 15 |
 | **All README assets, both languages** | **400** | **396** | — |
@@ -537,3 +537,13 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Reduced motion:** `@media (prefers-reduced-motion: reduce)` sets `animation:none!important` for `.q-anim` and all `q-*` classes — Chromium reports 30 animations normal → 0 reduced in both themes; static frame still shows all numbers, outlined labels, garland bulbs, snow and decor.
 - **Validation:** XML ok; 169 unique ids per theme, 0 duplicates; 0 missing `href`/`url(#…)` targets; 0 `<text>`, `<script>`, `<foreignObject>`, SMIL or external URLs; SVG rendered at 840×220 with no console errors.
 
+---
+
+## Appendix — Banner v9.21 motion — GitHub activity v4
+
+- **Assets:** `assets/activity-{dark,light}-v1.svg` (840×480, 309 212 / 309 214 B; CSS-only animation in `<style><![CDATA[...]]></style>`, no scripts, no external URLs); interactive page `docs/activity.html` (self-contained JS, 0 dependencies).
+- **Animations per theme:** 19 `@keyframes`, 19 classes, 204 animated nodes (Web Animations API in Chromium): garland bulb flicker, hanging glass ornaments, status dot pulse, snow drift, 39 micro-flakes, 13 falling sparks, icicle glints, glass sheen sweeps, caustic bulb reflections, bubbles/droplets, snow swirls, aurora, melting drops, snow caps and ripple-style highlights. Values, labels, dates, legend and the whole static frame remain complete.
+- **Reduced motion:** `@media (prefers-reduced-motion: reduce)` disables all animations; both themes report 0 running animations.
+- **Interactive page (`docs/activity.html`):** inline both outlined SVGs; 53 clickable `<a>` zones per theme with `<title>` tooltips (title, date pill, 4 metric tiles, 21 day cells, 6 language segments, 6 legend items, seasonal decor). JS adds hover lift + cursor glow, click ripple and 14-particle snow burst, snowfall intensity Off / Light 18 / Snow 42 / Blizzard 84 (Snow default), keyboard Tab/Enter/Esc, reduced-motion support; 0 console errors in Playwright (29 link clicks tested).
+- **Validation:** XML ok, 53 unique links per theme, 0 duplicate ids / dangling refs, no `<text>/<script>/<foreignObject>/SMIL`; `python3 tools/activity/qa.py` passes all checks (one anti-alias edge warning allowed); build is deterministic; GitHub Actions workflow `.github/workflows/activity.yml` runs fetch → build → QA twice a day (05:43 / 17:43 UTC) and on `workflow_dispatch`.
+- **Previous version v9.20:** historical appendix below; old SYSTEM MONITOR assets/generator (`monitor-*-v1.svg`, `build-monitor.mjs`, `monitor-src/`, `shape-monitor-text.py`, `monitor-text-shapes.json`, `stats.json`) removed in v9.21.
