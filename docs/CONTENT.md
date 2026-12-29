@@ -178,7 +178,7 @@ Title max 24 characters.
 
 **README assembly order (both languages)**
 1. Language line.
-2. Centered blocks: titlebar, hero, about, stack, projects; then the linked **GitHub activity** block (`<a href="https://qubertuwu.github.io/qubertuwu/activity.html"><picture>…</picture></a>`, dark/light via `prefers-color-scheme`, `data/readme-monitor.html`); then tools, footer. Each image uses its alt text above; project images are wrapped in links.
+2. Centered blocks: titlebar, hero, about, stack, projects; then the linked **GitHub activity** block (`<a href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/qubertuwu/qubertuwu/master/docs/activity.html"><picture>…</picture></a>`, dark/light via `prefers-color-scheme`, `data/readme-monitor.html`; the htmlpreview mirror avoids the host-level Safe Browsing flag on `qubertuwu.github.io`); then tools, footer. Each image uses its alt text above; project images are wrapped in links.
 3. Links row.
 
 ---
