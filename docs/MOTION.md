@@ -556,3 +556,9 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Checks:** XML ok, 53 links/theme, 128 unique ids per SVG, 0 dup / dangling refs, no `<text>/<script>/<foreignObject>/SMIL`; `python3 tools/activity/qa.py` ALL CHECKS PASSED (contrast dark min 4.68 / light min 5.14; snow-cap shadow check unchanged).
 - **Figma:** «Qubert — GitHub Activity Banner — v5 FINAL», fileKey `hdlrSkwR73j5WPhsM7MJ6T`, node `1-2`.
 - **Previous v9.21/v9.20:** historical appendices below.
+
+## Appendix — Banner v9.23 motion — GitHub activity v6
+
+- **Assets:** `assets/activity-{dark,light}-v6.svg` (840×480, 315 412 / 315 398 Б); `docs/activity.html` 620 297 Б; `index.html` 486 561 Б.
+- **Motion unchanged from v5:** 19 `@keyframes` / 204 animated nodes per theme; `prefers-reduced-motion: reduce` disables all. `compose()` wraps every layer in `<g clip-path="url(#qa-cardclip)">` and adds static `card-rim` frames above the clipped content.
+- **Interactive page:** htmlpreview-compatible HTML overlay anchors (`<a class="qa-hit">`, 106 total) unchanged; live checks after deploy: tooltip, Blizzard → 84 snowflakes, real click opens GitHub, 0 errors.

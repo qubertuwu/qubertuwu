@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""QA for the GitHub activity banner v5 deliverables.
+"""QA for the GitHub activity banner v6 deliverables.
 
 Validates:
-  * dist/monitor-{dark,light}-v5.svg  (XML, structure, unique ids/refs, no forbidden tags/tokens, v4/v5 size budget,
+  * dist/monitor-{dark,light}-v6.svg  (XML, structure, unique ids/refs, no forbidden tags/tokens, v4/v6 size budget,
                                         CSS keyframes + animated nodes + reduced-motion, clickable <a> link map,
                                         no nested anchors, non-overlapping hit zones, decor counters, snow-cap guard)
   * dist/activity.html                (self-contained interactive page: both outlined themes inline, unique ids,
@@ -175,7 +175,7 @@ def expected_hrefs():
 
 
 # --------------------------------------------------------------------------- SVG validation
-def validate_svg(mode, suffix="v5", verbose=True):
+def validate_svg(mode, suffix="v6", verbose=True):
     path = os.path.join(ROOT, "dist", f"monitor-{mode}-{suffix}.svg")
     raw = open(path, encoding="utf-8").read()
     label = f"{mode}-{suffix}"
@@ -528,7 +528,7 @@ def validate_activity():
     raw = open(path, encoding="utf-8").read()
     check_clean_tokens(raw, "activity.html")
     check_no_eyebrow(raw, "activity.html")
-    check(f"<title>{DATA['login']} — GitHub activity banner v5</title>" in raw, "activity.html: title not data-driven")
+    check(f"<title>{DATA['login']} — GitHub activity banner v6</title>" in raw, "activity.html: title not data-driven")
     check(f'<body data-login="{DATA["login"]}">' in raw, "activity.html: body data-login missing")
     # self-contained: zero external dependencies
     check(not re.findall(r"<script[^>]*\bsrc=", raw), "activity.html: external script found")
@@ -634,8 +634,8 @@ def contrast_checks():
         print(f"    future numerals (intentionally dim): " + ", ".join(f"{d['id']} p05 {d['p05']:.2f}" for d in fut))
         print(f"    tile values p05: " + ", ".join(f"{d['id']} {d['p05']:.1f}" for d in w if d["id"].startswith("tile") and "value" in d["id"]))
         print(f"    labels/legend p05: " + ", ".join(f"{d['id']} {d['p05']:.1f}" for d in w if d["id"] in ("tile0-label", "tile1-label", "leg0-name", "leg0-pct", "lang-head", "cal-head")))
-    # No-regression floor vs v5 measured p05 values (v5 frosted glass: dark min non-future 4.68, light 5.14; future dark 3.89-4.65, light 2.88-3.02).
-    # v5 adds frost veil/glaze over the panels, which slightly lowers the darkest-on-brightest edge cases; absolute floor stays 4.5:1.
+    # No-regression floor vs v6 measured p05 values (v6 frosted glass: dark min non-future 4.68, light 5.14; future dark 3.89-4.65, light 2.88-3.02).
+    # v6 adds frost veil/glaze over the panels, which slightly lowers the darkest-on-brightest edge cases; absolute floor stays 4.5:1.
     floors = {"dark": (4.65, 3.85), "light": (5.10, 2.85)}
     # The v3 no-regression floors are tied to the production data.json raster; alternate-data smoke runs
     # (SMOKE=1) still enforce the absolute a11y thresholds above but skip the production-only floors.
@@ -644,9 +644,9 @@ def contrast_checks():
             nf = [d for d in worst[m] if d["id"] not in future_ids]
             fu = [d for d in worst[m] if d["id"] in future_ids]
             if nf:
-                check(min(d["p05"] for d in nf) >= floors[m][0], f"{m}: non-future contrast regressed below v5 floor {floors[m][0]} (min {min(d['p05'] for d in nf):.2f})")
+                check(min(d["p05"] for d in nf) >= floors[m][0], f"{m}: non-future contrast regressed below v6 floor {floors[m][0]} (min {min(d['p05'] for d in nf):.2f})")
             if fu:
-                check(min(d["p05"] for d in fu) >= floors[m][1], f"{m}: future numeral contrast regressed below v5 floor {floors[m][1]} (min {min(d['p05'] for d in fu):.2f})")
+                check(min(d["p05"] for d in fu) >= floors[m][1], f"{m}: future numeral contrast regressed below v6 floor {floors[m][1]} (min {min(d['p05'] for d in fu):.2f})")
     # hard-fail if any non-future run has min contrast below 3.5
     low = [f"{m}:{d['id']} {d['min']:.2f}" for m in worst for d in worst[m] if d["id"] not in future_ids and d["min"] < 3.5]
     if low:
@@ -667,7 +667,7 @@ def validate_cap_shadow():
     # parsed stops per theme
     stop_rgb = {}
     for mode in ("dark", "light"):
-        root = ET.parse(os.path.join(ROOT, "dist", f"monitor-{mode}-v5.svg")).getroot()
+        root = ET.parse(os.path.join(ROOT, "dist", f"monitor-{mode}-v6.svg")).getroot()
         grad = next((el for el in root.iter() if el.tag == NS + "linearGradient" and el.get("id") == "qa-capShadow"), None)
         if not check(grad is not None, f"{mode}: gradient qa-capShadow missing"):
             continue
@@ -732,11 +732,11 @@ def validate_cap_shadow():
 
 
 if __name__ == "__main__":
-    print("== Production SVG validation (v5 primary) ==")
+    print("== Production SVG validation (v6 primary) ==")
     res = {}
     for mode in ("dark", "light"):
-        res[mode] = validate_svg(mode, "v5", verbose=True)
-    print("  v5 is primary; historical v4/v3/v2 SVGs, if present on disk, are not required in this repository build")
+        res[mode] = validate_svg(mode, "v6", verbose=True)
+    print("  v6 is primary; historical v4/v3/v2 SVGs, if present on disk, are not required in this repository build")
     print("== Manifest / content validation ==")
     validate_manifest()
     print("== index.html validation ==")

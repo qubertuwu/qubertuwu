@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// GitHub activity banner v5 for qubertuwu — Qubert OS / Ice Station, frosted liquid glass.
-// Deterministic build: data.json -> graphics-only SVG (incl. CSS animations + flat <a> hit layer + v5 frost) + text manifest
-// -> outline-text.py -> dist/monitor-{dark,light}-v5.svg (outlined text, primary)
+// GitHub activity banner v6 for qubertuwu — Qubert OS / Ice Station, frosted liquid glass.
+// Deterministic build: data.json -> graphics-only SVG (incl. CSS animations + flat <a> hit layer + v6 frost) + text manifest
+// -> outline-text.py -> dist/monitor-{dark,light}-v6.svg (outlined text, primary)
 //    + dist/activity.html (interactive, self-contained: outlined SVGs inline + JS tooltips/ripple/snow)
 //    + index.html (static capture page with live HTML text for Figma; v4/v3/v2 SVGs remain as older artifacts).
 import fs from 'node:fs';
@@ -174,14 +174,14 @@ function gfxSvg(T, anim) {
   return assertClean(`<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480">\n<defs>\n${defs}\n</defs>\n${body}\n${anim ? STYLE + '\n' : ''}<!--QA-TEXT-->\n</svg>\n`, `gfx-${T.mode}`);
 }
 
-// ---------------------------------------------------------------- build both themes (v5 primary)
+// ---------------------------------------------------------------- build both themes (v6 primary)
 const themes = {};
 for (const mode of ['dark', 'light']) {
   const T = makeTheme(mode);
   const gfxPath = path.join(BUILD, `monitor-${mode}-gfx.svg`);
   fs.writeFileSync(gfxPath, gfxSvg(T, true));
   const runs = buildRuns(T).map((r) => ({ ...r, x: Number(r.x), y: Number(r.y) }));
-  themes[mode] = { gfx: `.build/monitor-${mode}-gfx.svg`, out: `dist/monitor-${mode}-v5.svg`, runs };
+  themes[mode] = { gfx: `.build/monitor-${mode}-gfx.svg`, out: `dist/monitor-${mode}-v6.svg`, runs };
 }
 // Measure every text run once (both themes share strings) so QA can compute exact text boxes.
 function measureRuns(req) {
@@ -213,10 +213,10 @@ const manifest = { themes };
 fs.writeFileSync(path.join(ROOT, 'text-manifest.json'), JSON.stringify(manifest, null, 1));
 console.log(runPy(['outline', path.join(ROOT, 'text-manifest.json')]));
 
-// Post-process: add role/aria-label to production v5 roots. Older v4/v3/v2 SVGs stay on disk untouched.
+// Post-process: add role/aria-label to production v6 roots. Older v4/v3/v2 SVGs stay on disk untouched.
 const OUTLINED = {};
 for (const mode of ['dark', 'light']) {
-  const dest = path.join(ROOT, 'dist', `monitor-${mode}-v5.svg`);
+  const dest = path.join(ROOT, 'dist', `monitor-${mode}-v6.svg`);
   let svg = fs.readFileSync(dest, 'utf8');
   svg = svg.replace('<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480">',
     `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480" role="img" aria-label="${esc(ARIA)}">`);
@@ -260,7 +260,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=888">
-<title>${esc(data.login)} — GitHub activity banner v5 (dark + light)</title>
+<title>${esc(data.login)} — GitHub activity banner v6 (dark + light)</title>
 <style>
 @font-face{font-family:'Unbounded';src:url('fonts/Unbounded-var.ttf') format('truetype');font-weight:200 900;font-style:normal;font-display:block}
 @font-face{font-family:'Golos Text';src:url('fonts/GolosText-var.ttf') format('truetype');font-weight:400 900;font-style:normal;font-display:block}
@@ -329,7 +329,7 @@ function stripSvgHits(svg) {
   return out;
 }
 function inlineOutlined(svg, prefix) {
-  // Inline outlined v5 SVG without its hit layer (HTML overlay anchors are added by showcase()).
+  // Inline outlined v6 SVG without its hit layer (HTML overlay anchors are added by showcase()).
   let s = stripSvgHits(svg);
   s = s.replace('<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480" role="img"',
     '<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480" role="group"');
@@ -489,7 +489,7 @@ const ACTIVITY = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(data.login)} — GitHub activity banner v5</title>
+<title>${esc(data.login)} — GitHub activity banner v6</title>
 <style>${ACTIVITY_CSS}</style>
 </head>
 <body data-login="${esc(data.login)}">
@@ -497,7 +497,7 @@ const ACTIVITY = `<!doctype html>
 <div id="tip" role="tooltip" aria-hidden="true"><b></b><span></span></div>
 <div class="wrap">
 <header class="top">
-<div><h1>${esc(data.login)} · GitHub activity banner <span style="color:#8fd8ff">v5</span></h1>
+<div><h1>${esc(data.login)} · GitHub activity banner <span style="color:#8fd8ff">v6</span></h1>
 <p class="sub">Two themes, inline SVG, CSS-only motion. Hover or focus a zone for details; click to open GitHub in a new tab.</p></div>
 <div class="controls" role="group" aria-label="Snowfall intensity">
 <span class="lbl">Snowfall</span>
@@ -523,4 +523,4 @@ console.log('legend item gap', n(itemGap), 'pill', JSON.stringify(PILL));
 console.log('widths', JSON.stringify({ title: W.title, pill: W.pill, calHead: W['cal-head'], calRange: W['cal-range'], langHead: W['lang-head'], less: W['scale-less'], more: W['scale-more'] }));
 console.log('wrote index.html', fs.statSync(path.join(ROOT, 'index.html')).size, 'bytes');
 console.log('wrote dist/activity.html', fs.statSync(path.join(ROOT, 'dist', 'activity.html')).size, 'bytes');
-console.log('range', RANGE_TEXT, '| head', CAL_HEAD, '| v5 svg bytes', ['dark','light'].map((m)=>fs.statSync(path.join(ROOT, 'dist', `monitor-${m}-v5.svg`)).size).join('/'));
+console.log('range', RANGE_TEXT, '| head', CAL_HEAD, '| v6 svg bytes', ['dark','light'].map((m)=>fs.statSync(path.join(ROOT, 'dist', `monitor-${m}-v6.svg`)).size).join('/'));

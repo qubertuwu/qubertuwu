@@ -436,7 +436,9 @@ export function snowScatter(T, anim) {
 
 // Full graphics-only layer stack (no text). Order matters.
 export function compose(T, anim, data, lay) {
-  let g = '';
+  // v6: round the WHOLE card (background, aurora, snow, decor) through the outer
+  // rounded clip. Without this wrapper the backdrop <rect> left square corners on GitHub.
+  let g = '<g clip-path="url(#qa-cardclip)">';
   g += backdrop(T, anim);
   g += outerFlakes(T, anim);
   g += outerFerns(T);
@@ -456,6 +458,13 @@ export function compose(T, anim, data, lay) {
   g += snowScatter(T, anim);
   g += v4Snow(T, anim);
   g += hitLayer(T, data, lay, anim);
+  g += '</g>';
+  // outer frame rim: makes the card edge and the 33/32px inset read clearly on
+  // both GitHub themes, matching the 1px framed look of the other Qubert banners.
+  const frostEdge = T.dark ? 'rgba(165,228,255,.30)' : 'rgba(24,92,150,.34)';
+  const frostHi = T.dark ? 'rgba(242,251,255,.10)' : 'rgba(255,255,255,.62)';
+  g += `<rect data-qa="card-rim" x=".8" y=".8" width="838.4" height="478.4" rx="29.2" fill="none" stroke="${frostEdge}" stroke-width="1.6"/>`;
+  g += `<rect data-qa="card-rim" x="2.4" y="2.4" width="835.2" height="475.2" rx="27.6" fill="none" stroke="${frostHi}" stroke-width=".8"/>`;
   return g;
 }
 
