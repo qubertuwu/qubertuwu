@@ -562,3 +562,4 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Assets:** `assets/activity-{dark,light}-v6.svg` (840×480, 315 412 / 315 398 Б); `docs/activity.html` 620 297 Б; `index.html` 486 561 Б.
 - **Motion unchanged from v5:** 19 `@keyframes` / 204 animated nodes per theme; `prefers-reduced-motion: reduce` disables all. `compose()` wraps every layer in `<g clip-path="url(#qa-cardclip)">` and adds static `card-rim` frames above the clipped content.
 - **Interactive page:** htmlpreview-compatible HTML overlay anchors (`<a class="qa-hit">`, 106 total) unchanged; live checks after deploy: tooltip, Blizzard → 84 snowflakes, real click opens GitHub, 0 errors.
+- **Figma:** «Qubert — GitHub Activity Banner — v6 FINAL», fileKey `4wpDogi7qtVmbbWkbP1EHB`, node `1-2` — https://www.figma.com/design/4wpDogi7qtVmbbWkbP1EHB?node-id=1-2.
