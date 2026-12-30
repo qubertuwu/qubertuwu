@@ -1,8 +1,8 @@
 {
   "login": "qubertuwu",
-  "updated": "2026-12-29",
-  "displayDate": "29.12.2026",
-  "collected": "2026-12-29",
+  "updated": "2026-12-30",
+  "displayDate": "30.12.2026",
+  "collected": "2026-12-30",
   "year": 2026,
   "metrics": [
     {
@@ -196,17 +196,17 @@
       "count": 6,
       "level": 2,
       "future": false,
-      "today": true
+      "today": false
     },
     {
       "date": "2026-12-30",
       "day": 30,
       "month": 12,
       "weekday": 2,
-      "count": null,
-      "level": null,
-      "future": true,
-      "today": false
+      "count": 0,
+      "level": 0,
+      "future": false,
+      "today": true
     },
     {
       "date": "2026-12-31",
@@ -286,5 +286,5 @@
       "seg": "#93A9C9 -> #6B81A3"
     }
   ],
-  "source": "GitHub profile, repositories, repository languages and contributions calendar collected 2026-12-29"
+  "source": "GitHub profile, repositories, repository languages and contributions calendar collected 2026-12-30"
 }
