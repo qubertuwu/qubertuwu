@@ -15,5 +15,5 @@
 </div>
 <div align="center">&nbsp;</div>
 <div align="center">
-<a href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/qubertuwu/qubertuwu/master/docs/activity.html"><picture><source media="(prefers-color-scheme: light)" srcset="assets/activity-light-v6.svg"><img src="assets/activity-dark-v6.svg" width="100%" align="top" alt="GitHub activity for qubertuwu: stars earned, contributions this year, public repos and followers, a last 21 days contribution calendar and programming-language breakdown in a festive winter liquid-glass card; click to open the interactive banner"></picture></a>
+<a href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/qubertuwu/qubertuwu/master/docs/activity.html"><picture><source media="(prefers-color-scheme: light)" srcset="assets/activity-light-v7.svg"><img src="assets/activity-dark-v7.svg" width="100%" align="top" alt="GitHub activity for qubertuwu: stars earned, contributions this year, public repos and followers, a last 21 days contribution calendar and programming-language breakdown in a festive winter liquid-glass card; click to open the interactive banner"></picture></a>
 </div>

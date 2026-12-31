@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// GitHub activity banner v6 for qubertuwu — Qubert OS / Ice Station, frosted liquid glass.
-// Deterministic build: data.json -> graphics-only SVG (incl. CSS animations + flat <a> hit layer + v6 frost) + text manifest
-// -> outline-text.py -> dist/monitor-{dark,light}-v6.svg (outlined text, primary)
+// GitHub activity banner v7 for qubertuwu — Qubert OS / Ice Station, frosted liquid glass.
+// Deterministic build: data.json -> graphics-only SVG (incl. CSS animations + flat <a> hit layer + v7 frost) + text manifest
+// -> outline-text.py -> dist/monitor-{dark,light}-v7.svg (outlined text, primary)
 //    + dist/activity.html (interactive, self-contained: outlined SVGs inline + JS tooltips/ripple/snow)
 //    + index.html (static capture page with live HTML text for Figma; v4/v3/v2 SVGs remain as older artifacts).
 import fs from 'node:fs';
@@ -48,7 +48,7 @@ const legendPcts = data.languages.map((l, i) => ({ k: `leg${i}.pct`, font: 'golo
 const measReq = [
   ...legendNames,
   ...legendPcts,
-  { k: 'title', font: 'unb600', text: 'GitHub activity', size: 33, ls: -0.66 },
+  { k: 'title', font: 'golos600', text: 'GitHub activity', size: 31, ls: 0 },
   { k: 'pill', font: 'mono600', text: `UPDATED ${data.displayDate}`, size: 10.5, ls: 0.84 },
   { k: 'scale-less', font: 'mono500', text: 'LESS', size: 9.2, ls: 0.7 },
   { k: 'scale-more', font: 'mono500', text: 'MORE', size: 9.2, ls: 0.7 },
@@ -104,14 +104,14 @@ function buildRuns(T) {
   const runs = [];
   const add = (o) => runs.push(o);
 
-  // header
-  add({ id: 'title', font: 'unb600', text: 'GitHub activity', size: 33, ls: -0.66, x: L.HEAD_X, y: L.HEAD_Y, anchor: 'start', fill: T.title });
+  // header (v7: Golos Text SemiBold 600, matching the Projects banner)
+  add({ id: 'title', font: 'golos600', text: 'GitHub activity', size: 31, ls: 0, x: L.HEAD_X, y: L.HEAD_Y, anchor: 'start', fill: T.title });
   add({ id: 'pill', font: 'mono600', text: `UPDATED ${data.displayDate}`, size: 10.5, ls: 0.84, x: Number(n(PILL.x + 30)), y: Number(n(PILL.y + 18)), anchor: 'start', fill: T.pillText });
 
   // metric tiles
   L.TILES.forEach((t, i) => {
     const m = data.metrics[i];
-    add({ id: `tile${i}-value`, font: 'unb600', text: String(m.value), size: 34, ls: -0.68, x: t.x + L.TILE_VALUE.dx, y: t.y + L.TILE_VALUE.dy, anchor: 'start', fill: T.tileNum });
+    add({ id: `tile${i}-value`, font: 'golos600', text: String(m.value), size: 34, ls: 0, x: t.x + L.TILE_VALUE.dx, y: t.y + L.TILE_VALUE.dy, anchor: 'start', fill: T.tileNum });
     add({ id: `tile${i}-label`, font: 'golos500', text: m.label, size: 14, x: t.x + L.TILE_LABEL.dx, y: t.y + L.TILE_LABEL.dy, anchor: 'start', fill: T.tileLabel });
   });
 
@@ -174,14 +174,14 @@ function gfxSvg(T, anim) {
   return assertClean(`<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480">\n<defs>\n${defs}\n</defs>\n${body}\n${anim ? STYLE + '\n' : ''}<!--QA-TEXT-->\n</svg>\n`, `gfx-${T.mode}`);
 }
 
-// ---------------------------------------------------------------- build both themes (v6 primary)
+// ---------------------------------------------------------------- build both themes (v7 primary)
 const themes = {};
 for (const mode of ['dark', 'light']) {
   const T = makeTheme(mode);
   const gfxPath = path.join(BUILD, `monitor-${mode}-gfx.svg`);
   fs.writeFileSync(gfxPath, gfxSvg(T, true));
   const runs = buildRuns(T).map((r) => ({ ...r, x: Number(r.x), y: Number(r.y) }));
-  themes[mode] = { gfx: `.build/monitor-${mode}-gfx.svg`, out: `dist/monitor-${mode}-v6.svg`, runs };
+  themes[mode] = { gfx: `.build/monitor-${mode}-gfx.svg`, out: `dist/monitor-${mode}-v7.svg`, runs };
 }
 // Measure every text run once (both themes share strings) so QA can compute exact text boxes.
 function measureRuns(req) {
@@ -193,12 +193,15 @@ const allReq = themes.dark.runs.map((r) => ({ k: r.id, font: r.font, text: r.tex
 let allW = measureRuns(allReq);
 // Auto-fit oversized metric values (e.g. 5-digit numbers in the smoke test): shrink the numeral size to fit
 // the 98px value slot without moving the tile grid or changing sizes for short values.
+// v7: the same treatment for tile labels -> 144px slot (TW 172 - 2*14 padding).
 const resized = [];
 for (const mode of ['dark', 'light']) {
   for (const r of themes[mode].runs) {
     r.w = allW[r.id];
-    if (/^tile\d-value$/.test(r.id) && r.w > L.TILE_VALUE_SLOT) {
-      const fit = Math.max(15, Math.floor((r.size * L.TILE_VALUE_SLOT / r.w) * 100) / 100);
+    const slot = /^tile\d-value$/.test(r.id) ? L.TILE_VALUE_SLOT
+      : /^tile\d-label$/.test(r.id) ? L.TILE_LABEL_SLOT : 0;
+    if (slot && r.w > slot) {
+      const fit = Math.max(11, Math.floor((r.size * slot / r.w) * 100) / 100);
       if (fit < r.size) { resized.push({ r, size: fit }); r.size = fit; }
     }
   }
@@ -208,15 +211,23 @@ if (resized.length) {
   const w2 = measureRuns(req2);
   for (const { r } of resized) r.w = w2[r.id];
 }
+// Hard guarantee: nothing overflows its slot (defeats font metric drift).
+for (const mode of ['dark', 'light']) {
+  for (const r of themes[mode].runs) {
+    const slot = /^tile\d-value$/.test(r.id) ? L.TILE_VALUE_SLOT
+      : /^tile\d-label$/.test(r.id) ? L.TILE_LABEL_SLOT : 0;
+    if (slot && r.w > slot) throw new Error(`${mode}/${r.id}: width ${r.w.toFixed(1)} exceeds slot ${slot} ("${r.text}")`);
+  }
+}
 
 const manifest = { themes };
 fs.writeFileSync(path.join(ROOT, 'text-manifest.json'), JSON.stringify(manifest, null, 1));
 console.log(runPy(['outline', path.join(ROOT, 'text-manifest.json')]));
 
-// Post-process: add role/aria-label to production v6 roots. Older v4/v3/v2 SVGs stay on disk untouched.
+// Post-process: add role/aria-label to production v7 roots. Older SVGs stay on disk untouched.
 const OUTLINED = {};
 for (const mode of ['dark', 'light']) {
-  const dest = path.join(ROOT, 'dist', `monitor-${mode}-v6.svg`);
+  const dest = path.join(ROOT, 'dist', `monitor-${mode}-v7.svg`);
   let svg = fs.readFileSync(dest, 'utf8');
   svg = svg.replace('<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480">',
     `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480" role="img" aria-label="${esc(ARIA)}">`);
@@ -260,7 +271,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=888">
-<title>${esc(data.login)} — GitHub activity banner v6 (dark + light)</title>
+<title>${esc(data.login)} — GitHub activity banner v7 (dark + light)</title>
 <style>
 @font-face{font-family:'Unbounded';src:url('fonts/Unbounded-var.ttf') format('truetype');font-weight:200 900;font-style:normal;font-display:block}
 @font-face{font-family:'Golos Text';src:url('fonts/GolosText-var.ttf') format('truetype');font-weight:400 900;font-style:normal;font-display:block}
@@ -285,7 +296,7 @@ ${stage('light', makeTheme('light'))}
 (async () => {
   try {
     await document.fonts.ready;
-    await Promise.all(['600 33px "Unbounded"', '500 14px "Golos Text"', '600 16px "Golos Text"', '500 10px "JetBrains Mono"', '600 10px "JetBrains Mono"'].map((f) => document.fonts.load(f)));
+    await Promise.all(['600 31px "Golos Text"', '600 34px "Golos Text"', '500 14px "Golos Text"', '600 16px "Golos Text"', '500 10px "JetBrains Mono"', '600 10px "JetBrains Mono"'].map((f) => document.fonts.load(f)));
     await document.fonts.ready;
   } catch (e) {}
   document.documentElement.dataset.fonts = 'ready';
@@ -329,7 +340,7 @@ function stripSvgHits(svg) {
   return out;
 }
 function inlineOutlined(svg, prefix) {
-  // Inline outlined v6 SVG without its hit layer (HTML overlay anchors are added by showcase()).
+  // Inline outlined v7 SVG without its hit layer (HTML overlay anchors are added by showcase()).
   let s = stripSvgHits(svg);
   s = s.replace('<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480" role="img"',
     '<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480" role="group"');
@@ -489,7 +500,7 @@ const ACTIVITY = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(data.login)} — GitHub activity banner v6</title>
+<title>${esc(data.login)} — GitHub activity banner v7</title>
 <style>${ACTIVITY_CSS}</style>
 </head>
 <body data-login="${esc(data.login)}">
@@ -497,7 +508,7 @@ const ACTIVITY = `<!doctype html>
 <div id="tip" role="tooltip" aria-hidden="true"><b></b><span></span></div>
 <div class="wrap">
 <header class="top">
-<div><h1>${esc(data.login)} · GitHub activity banner <span style="color:#8fd8ff">v6</span></h1>
+<div><h1>${esc(data.login)} · GitHub activity banner <span style="color:#8fd8ff">v7</span></h1>
 <p class="sub">Two themes, inline SVG, CSS-only motion. Hover or focus a zone for details; click to open GitHub in a new tab.</p></div>
 <div class="controls" role="group" aria-label="Snowfall intensity">
 <span class="lbl">Snowfall</span>
@@ -523,4 +534,4 @@ console.log('legend item gap', n(itemGap), 'pill', JSON.stringify(PILL));
 console.log('widths', JSON.stringify({ title: W.title, pill: W.pill, calHead: W['cal-head'], calRange: W['cal-range'], langHead: W['lang-head'], less: W['scale-less'], more: W['scale-more'] }));
 console.log('wrote index.html', fs.statSync(path.join(ROOT, 'index.html')).size, 'bytes');
 console.log('wrote dist/activity.html', fs.statSync(path.join(ROOT, 'dist', 'activity.html')).size, 'bytes');
-console.log('range', RANGE_TEXT, '| head', CAL_HEAD, '| v6 svg bytes', ['dark','light'].map((m)=>fs.statSync(path.join(ROOT, 'dist', `monitor-${m}-v6.svg`)).size).join('/'));
+console.log('range', RANGE_TEXT, '| head', CAL_HEAD, '| v7 svg bytes', ['dark','light'].map((m)=>fs.statSync(path.join(ROOT, 'dist', `monitor-${m}-v7.svg`)).size).join('/'));

@@ -116,8 +116,25 @@ export function outerFlakes(T, anim) {
 export function outerFerns(T) {
   const fo = T.fernOut;
   let g = '<g id="qa-outer-ferns">';
-  for (const [x, y, a, len, seed] of [[8, 62, -22, 44, 11], [832, 60, 202, 44, 23], [8, 444, -58, 40, 31], [832, 442, 238, 40, 47]]) {
+  for (const [x, y, a, len, seed] of [[8, 62, -22, 50, 11], [832, 60, 202, 50, 23], [8, 444, -58, 44, 31], [832, 442, 238, 44, 47], [14, 34, -46, 34, 71], [826, 33, 226, 34, 83]]) {
     g += fernSvg(fern(x, y, a, len, seed), fo.c, fo.w * 1.05, fo.op);
+  }
+  g += '</g>';
+  return g;
+}
+
+// v7: icicles hanging from the card's OUTER top edge (Projects-style frozen rim), full width.
+// Tops start at y=1.2 so they tuck under the double card rim; the rounded card clip trims the
+// corner-most ones naturally along the r30 arc.
+export function cardIcicles(T) {
+  let g = '<g id="qa-card-icicles">';
+  const lens = [12, 6, 8.5, 5, 15, 7, 5.5, 10.5, 6.5, 13, 7.5, 5, 9, 6, 14, 7, 5.5, 11, 6.5, 8, 5, 12.5, 7, 5.5, 9.5, 6, 13.5, 7.5, 5, 10, 6.5, 8.5, 5.5, 12];
+  for (let i = 0; i < lens.length; i++) {
+    const x = 24 + i * 24;
+    const len = lens[i];
+    const w = 1.7 + (len / 15) * 1.5;
+    const yb = 1.2 + len;
+    g += `<path data-qa="icicle" d="M${n(x - w)} 1.2H${n(x + w)}L${n(x + w * 0.25)} ${n(yb)}Q${n(x)} ${n(yb + 2)} ${n(x - w * 0.25)} ${n(yb)}Z" fill="url(#qa-icicle)" stroke="${T.icicleEdge}" stroke-width=".55"/>`;
   }
   g += '</g>';
   return g;
@@ -165,13 +182,17 @@ export function windowGlass(T, anim) {
   // bottom + side ice rims
   g += `<path d="M${x + w - 3} ${y + 140} V${y + h - r + 2} A${r - 2.8} ${r - 2.8} 0 0 1 ${x + w - r + 2} ${y + h - 3} H${x + 420}" fill="none" stroke="${T.winRimBottom}" stroke-width="1.8" stroke-linecap="round" opacity="${T.winRimBottomOp}"/>`;
   g += `<path d="M${x + 3} ${y + 200} V${y + h - r + 2} A${r - 2.8} ${r - 2.8} 0 0 0 ${x + r - 2} ${y + h - 3} H${x + 150}" fill="none" stroke="${T.winRimBottom}" stroke-width="1.6" stroke-linecap="round" opacity="${T.winRimBottomOp * 0.75}"/>`;
-  // bright gradient rim + specular edges
-  g += `<rect x="${x + 1.2}" y="${y + 1.2}" width="${w - 2.4}" height="${h - 2.4}" rx="${r - 1.2}" fill="none" stroke="url(#qa-rimG)" stroke-width="2.2"/>`;
+  // bright gradient rim + specular edges (v7: stronger liquid-glass edge, like the Projects cards)
+  g += `<rect x="${x + 1.2}" y="${y + 1.2}" width="${w - 2.4}" height="${h - 2.4}" rx="${r - 1.2}" fill="none" stroke="url(#qa-rimG)" stroke-width="2.6"/>`;
   g += `<path d="M${x + 4.2} ${y + 72} V${y + 146}" stroke="${T.winSpecHi}" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`;
   g += `<path d="M${x + w - 4.2} ${y + 168} V${y + 292}" stroke="${T.winSpecHi}" stroke-width="1.5" stroke-linecap="round" opacity=".62"/>`;
+  // v7: bright corner arcs where the snow cap does not cover the glass edge
+  g += `<path d="M${x + 3.4} ${y + 66} V${y + r} A${r} ${r} 0 0 1 ${x + r} ${y + 3.4}" fill="none" stroke="${T.winSpecHi}" stroke-width="2" stroke-linecap="round" opacity=".85"/>`;
+  g += `<path d="M${x + w - 3.4} ${y + 66} V${y + r} A${r} ${r} 0 0 0 ${x + w - r} ${y + 3.4}" fill="none" stroke="${T.winSpecHi}" stroke-width="1.8" stroke-linecap="round" opacity=".66"/>`;
   g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="url(#qa-winStroke)" stroke-width="1.8"/>`;
   g += `<rect x="${x + 1.6}" y="${y + 1.6}" width="${w - 3.2}" height="${h - 3.2}" rx="${r - 1.6}" fill="none" stroke="${T.dark ? 'rgba(6,11,24,.35)' : 'rgba(18,80,130,.16)'}" stroke-width="1"/>`;
-  g += `<rect x="${x + 3.4}" y="${y + 3.4}" width="${w - 6.8}" height="${h - 6.8}" rx="${r - 3.4}" fill="none" stroke="${T.glassEdge}" stroke-width=".9" opacity=".7"/>`;
+  g += `<rect x="${x + 3.4}" y="${y + 3.4}" width="${w - 6.8}" height="${h - 6.8}" rx="${r - 3.4}" fill="none" stroke="${T.glassEdge}" stroke-width="1.1" opacity=".95"/>`;
+  g += `<rect x="${x + 6.4}" y="${y + 6.4}" width="${w - 12.8}" height="${h - 12.8}" rx="${r - 6.4}" fill="none" stroke="${T.glassEdge}" stroke-width=".8" opacity=".45"/>`;
   if (anim) g += `<rect class="qa-breath" x="${x + 2.6}" y="${y + 2.6}" width="${w - 5.2}" height="${h - 5.2}" rx="${r - 2.6}" fill="none" stroke="${T.tileHi}" stroke-width="1.15"/>`;
   return g;
 }
@@ -247,8 +268,8 @@ export function tilesBg(T, data, anim) {
     g += `<rect x="${x + 0.8}" y="${y + 0.8}" width="${w - 1.6}" height="${h - 1.6}" rx="${r - 0.8}" fill="none" stroke="url(#qa-tileStroke)" stroke-width="1.4"/>`;
     if (anim) g += `<rect class="qa-breath" style="--sd:-${n(i * 0.8, 2)}s" x="${x + 2.6}" y="${y + 2.6}" width="${w - 5.2}" height="${h - 5.2}" rx="${r - 2.6}" fill="none" stroke="${T.tileHi}" stroke-width=".9"/>`;
     g += `<rect x="${x + 2.4}" y="${y + 2.4}" width="${w - 4.8}" height="${h - 4.8}" rx="${r - 2.4}" fill="none" stroke="${T.glassEdge}" stroke-width=".8" opacity=".8"/>`;
-    g += `<path d="M${x + 16} ${y + 3.4} H${x + w - 24}" stroke="${T.tileHi}" stroke-width="1.7" stroke-linecap="round" opacity="${T.tileHiOp}"/>`;
-    g += `<path d="M${x + 18} ${y + h - 2.2} H${x + w - 30}" stroke="${T.winRimBottom}" stroke-width="1.5" stroke-linecap="round" opacity="${T.dark ? '.45' : '.8'}"/>`;
+    g += `<path d="M${x + 16} ${y + 3.4} H${x + w - 24}" stroke="${T.tileHi}" stroke-width="2" stroke-linecap="round" opacity="${T.tileHiOp}"/>`;
+    g += `<path d="M${x + 18} ${y + h - 2.2} H${x + w - 30}" stroke="${T.winRimBottom}" stroke-width="1.8" stroke-linecap="round" opacity="${T.dark ? '.55' : '.85'}"/>`;
     g += snowCap(T, x, y, w, r, { t: 6.4, amp: 1.7, waves: 6, hang: 14 }, 'tile');
     g += seal(T, x + L.TILE_ICON.dx, y + L.TILE_ICON.dy, data.metrics[i].icon);
     g += snowPillow(T, x + w - 34, y + h - 1.6, 27, 6.4);
@@ -334,7 +355,7 @@ export function calendarBg(T, data, lay, anim) {
   g += `<rect x="${x + 0.8}" y="${y + 0.8}" width="${w - 1.6}" height="${h - 1.6}" rx="${r - 0.8}" fill="none" stroke="url(#qa-calStroke)" stroke-width="1.4"/>`;
   if (anim) g += `<rect class="qa-breath" style="--sd:-1.7s" x="${x + 2.6}" y="${y + 2.6}" width="${w - 5.2}" height="${h - 5.2}" rx="${r - 2.6}" fill="none" stroke="${T.tileHi}" stroke-width=".9"/>`;
   g += `<rect x="${x + 2.4}" y="${y + 2.4}" width="${w - 4.8}" height="${h - 4.8}" rx="${r - 2.4}" fill="none" stroke="${T.glassEdge}" stroke-width=".8" opacity=".8"/>`;
-  g += `<path d="M${x + 20} ${y + 3.4} H${x + w - 28}" stroke="${T.tileHi}" stroke-width="1.6" stroke-linecap="round" opacity="${T.tileHiOp}"/>`;
+  g += `<path d="M${x + 20} ${y + 3.4} H${x + w - 28}" stroke="${T.tileHi}" stroke-width="1.9" stroke-linecap="round" opacity="${T.tileHiOp}"/>`;
   g += `<path d="M${x + 3} ${y + 60} V${y + 118}" stroke="${T.winSpecHi}" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>`;
   g += `<path d="M${x + w - 3} ${y + 56} V${y + 104}" stroke="${T.winSpecHi}" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>`;
   g += `<path d="M${x + 24} ${y + h - 2.2} H${x + w - 44}" stroke="${T.winRimBottom}" stroke-width="1.5" stroke-linecap="round" opacity="${T.dark ? '.45' : '.8'}"/>`;
@@ -438,9 +459,11 @@ export function snowScatter(T, anim) {
 export function compose(T, anim, data, lay) {
   // v6: round the WHOLE card (background, aurora, snow, decor) through the outer
   // rounded clip. Without this wrapper the backdrop <rect> left square corners on GitHub.
+  // v7: outer top-edge icicle rim (cardIcicles) + stronger glass edges + icy bottom-right glow.
   let g = '<g clip-path="url(#qa-cardclip)">';
   g += backdrop(T, anim);
   g += outerFlakes(T, anim);
+  g += cardIcicles(T);
   g += outerFerns(T);
   g += windowGlass(T, anim);
   g += tilesBg(T, data, anim);

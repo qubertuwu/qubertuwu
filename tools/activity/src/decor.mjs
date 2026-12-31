@@ -179,6 +179,11 @@ export function garland(T, anim) {
   const tan = (t) => { const u = 1 - t; const dx = 2 * u * (qx - x0) + 2 * t * (x1 - qx), dy = 2 * u * (qy - y0) + 2 * t * (y1 - qy); const l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
   let g = '<g id="qa-garland">';
   const wire = `M${x0} ${y0}Q${qx} ${qy} ${x1} ${y1}`;
+  // v7: the swag is hung from the card's frozen top edge instead of floating in mid-air.
+  for (const hx of [x0, x1]) {
+    g += `<path d="M${hx} 1.4V${y0}" stroke="rgba(8,20,34,.7)" stroke-width="1.2"/>`;
+    g += `<circle cx="${hx}" cy="2.6" r="2.2" fill="url(#qa-crystal)" stroke="${T.icicleEdge}" stroke-width=".5"/>`;
+  }
   g += `<path d="${wire}" fill="none" stroke="${T.dark ? 'rgba(2,8,18,.55)' : 'rgba(20,70,110,.28)'}" stroke-width="3.4" stroke-linecap="round" transform="translate(0 2.4)"/>`;
   g += `<path d="${wire}" fill="none" stroke="#143B2C" stroke-width="4.8" stroke-linecap="round"/>`;
   g += `<path d="${wire}" fill="none" stroke="#2F7E58" stroke-width="2.1" stroke-linecap="round"/>`;
@@ -303,10 +308,10 @@ export function edgeOrnaments(T, anim) {
   let g = '<g id="qa-edge-orn">';
   const warmRing = T.dark ? 'rgba(255,240,200,.68)' : 'rgba(120,70,5,.48)';
   const iceRing = T.dark ? 'rgba(230,248,255,.75)' : 'rgba(30,110,160,.55)';
-  g += bauble(T, { x: 46, cy: 61, r: 6.8, grad: 'ornGold', glow: 'bulbGlow0', ring: warmRing, topFrom: 42, dl: '-0.6s' }, anim);
-  g += bauble(T, { x: 744, cy: 60, r: 7.4, grad: 'ornRed', glow: 'bulbGlow1', ring: T.dark ? 'rgba(255,225,215,.7)' : 'rgba(140,40,20,.45)', topFrom: 36, dl: '-1.4s' }, anim);
-  g += bauble(T, { x: 772, cy: 61, r: 6.4, grad: 'ornGold', glow: 'bulbGlow0', ring: warmRing, topFrom: 36, dl: '-2.1s' }, anim);
-  g += bauble(T, { x: 798.5, cy: 62, r: 6.8, grad: 'ornIce', glow: 'bulbGlow2', ring: iceRing, topFrom: 42, dl: '-2.8s' }, anim);
+  g += bauble(T, { x: 46, cy: 61, r: 6.8, grad: 'ornGold', glow: 'bulbGlow0', ring: warmRing, topFrom: 1.4, dl: '-0.6s' }, anim);
+  g += bauble(T, { x: 744, cy: 60, r: 7.4, grad: 'ornRed', glow: 'bulbGlow1', ring: T.dark ? 'rgba(255,225,215,.7)' : 'rgba(140,40,20,.45)', topFrom: 1.4, dl: '-1.4s' }, anim);
+  g += bauble(T, { x: 772, cy: 61, r: 6.4, grad: 'ornGold', glow: 'bulbGlow0', ring: warmRing, topFrom: 1.4, dl: '-2.1s' }, anim);
+  g += bauble(T, { x: 798.5, cy: 62, r: 6.8, grad: 'ornIce', glow: 'bulbGlow2', ring: iceRing, topFrom: 1.4, dl: '-2.8s' }, anim);
   g += '</g>';
   return g;
 }

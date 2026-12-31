@@ -14,7 +14,7 @@ export const L = {
   DAYW: 41, DAYH: 39, DGAPX: 7.5, DGAPY: 6.5, DR: 14,
   GX0: 439, GY0: 175.5,
   BAR: { x: 57, y: 374.5, w: 726, h: 16, r: 8, gap: 4 },
-  HEAD_X: 115, HEAD_Y: 99.5, HEAD_SIZE: 33,
+  HEAD_X: 115, HEAD_Y: 99.5, HEAD_SIZE: 31,
   SEAL: { x: 84, y: 86.5, r: 19.2 },
   PILL: { y: 80.5, h: 28 },
   CAL_HEAD_X: 444, CAL_RANGE_X: 767,
@@ -27,6 +27,9 @@ export const L = {
   TILE_VALUE: { dx: 64, dy: 47 },
   TILE_LABEL: { dx: 14, dy: 82 },
   TILE_VALUE_SLOT: 98,
+  // v7: metric labels auto-shrink into TW - 2*14 = 144 px so long strings
+  // (e.g. "Contributions this year") never touch the tile edge.
+  TILE_LABEL_SLOT: 144,
 };
 
 export const colX = (i) => L.GX0 + i * (L.DAYW + L.DGAPX);

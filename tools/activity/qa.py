@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""QA for the GitHub activity banner v6 deliverables.
+"""QA for the GitHub activity banner v7 deliverables.
 
 Validates:
-  * dist/monitor-{dark,light}-v6.svg  (XML, structure, unique ids/refs, no forbidden tags/tokens, v4/v6 size budget,
+  * dist/monitor-{dark,light}-v7.svg  (XML, structure, unique ids/refs, no forbidden tags/tokens, v4/v7 size budget,
                                         CSS keyframes + animated nodes + reduced-motion, clickable <a> link map,
                                         no nested anchors, non-overlapping hit zones, decor counters, snow-cap guard)
   * dist/activity.html                (self-contained interactive page: both outlined themes inline, unique ids,
@@ -175,7 +175,7 @@ def expected_hrefs():
 
 
 # --------------------------------------------------------------------------- SVG validation
-def validate_svg(mode, suffix="v6", verbose=True):
+def validate_svg(mode, suffix="v7", verbose=True):
     path = os.path.join(ROOT, "dist", f"monitor-{mode}-{suffix}.svg")
     raw = open(path, encoding="utf-8").read()
     label = f"{mode}-{suffix}"
@@ -289,7 +289,7 @@ def validate_svg(mode, suffix="v6", verbose=True):
 
     # ---- v4 micro-detail counters
     decor_count = {k: len(qa(k)) for k in ("bell", "candle", "tree-star", "mini-gift", "holly-sprig", "snow-trickle", "meltdrop", "fall-spark", "micro-flake", "bulb", "chip")}
-    for k, n_exp in (("bell", 2), ("candle", 2), ("tree-star", 2), ("mini-gift", 2), ("holly-sprig", 2), ("snow-trickle", 4), ("meltdrop", 9), ("fall-spark", 13)):
+    for k, n_exp in (("bell", 2), ("candle", 2), ("tree-star", 2), ("mini-gift", 4), ("holly-sprig", 2), ("snow-trickle", 4), ("meltdrop", 9), ("fall-spark", 13)):
         check(decor_count[k] == n_exp, f"{label}: expected {n_exp} {k}, got {decor_count[k]}")
     check(decor_count["micro-flake"] >= 35, f"{label}: expected >= 35 micro-flakes, got {decor_count['micro-flake']}")
     for gid in ("qa-v4-decor", "qa-v4-snow", "qa-hits", "qa-text", "qa-garland", "qa-cluster-left", "qa-cluster-right"):
@@ -445,6 +445,9 @@ def validate_manifest():
             # value slot: fits between x+64 and the tile's right inner padding even for 5-digit numbers
             vr = run_text(mode, f"tile{i}-value")
             check(vr["x"] + vr["w"] <= TILES[i]["x"] + 162, f"{mode}: tile{i} value overflows its slot ({vr['x'] + vr['w']:.1f} > {TILES[i]['x'] + 162})")
+            # v7 label slot: x+14 .. tile right - 14 (auto-shrunk by build.mjs)
+            lr = run_text(mode, f"tile{i}-label")
+            check(lr["x"] + lr["w"] <= TILES[i]["x"] + 158, f"{mode}: tile{i} label overflows its slot ({lr['x'] + lr['w']:.1f} > {TILES[i]['x'] + 158})")
         check(t("cal-head") == exp_head, f"{mode}: calendar heading {t('cal-head')!r} != {exp_head!r}")
         check(t("cal-range") == exp_range, f"{mode}: calendar range {t('cal-range')!r} != {exp_range!r}")
         for i, wd in enumerate(DATA["weekdays"]):
@@ -528,7 +531,7 @@ def validate_activity():
     raw = open(path, encoding="utf-8").read()
     check_clean_tokens(raw, "activity.html")
     check_no_eyebrow(raw, "activity.html")
-    check(f"<title>{DATA['login']} — GitHub activity banner v6</title>" in raw, "activity.html: title not data-driven")
+    check(f"<title>{DATA['login']} — GitHub activity banner v7</title>" in raw, "activity.html: title not data-driven")
     check(f'<body data-login="{DATA["login"]}">' in raw, "activity.html: body data-login missing")
     # self-contained: zero external dependencies
     check(not re.findall(r"<script[^>]*\bsrc=", raw), "activity.html: external script found")
@@ -667,7 +670,7 @@ def validate_cap_shadow():
     # parsed stops per theme
     stop_rgb = {}
     for mode in ("dark", "light"):
-        root = ET.parse(os.path.join(ROOT, "dist", f"monitor-{mode}-v6.svg")).getroot()
+        root = ET.parse(os.path.join(ROOT, "dist", f"monitor-{mode}-v7.svg")).getroot()
         grad = next((el for el in root.iter() if el.tag == NS + "linearGradient" and el.get("id") == "qa-capShadow"), None)
         if not check(grad is not None, f"{mode}: gradient qa-capShadow missing"):
             continue
@@ -732,11 +735,11 @@ def validate_cap_shadow():
 
 
 if __name__ == "__main__":
-    print("== Production SVG validation (v6 primary) ==")
+    print("== Production SVG validation (v7 primary) ==")
     res = {}
     for mode in ("dark", "light"):
-        res[mode] = validate_svg(mode, "v6", verbose=True)
-    print("  v6 is primary; historical v4/v3/v2 SVGs, if present on disk, are not required in this repository build")
+        res[mode] = validate_svg(mode, "v7", verbose=True)
+    print("  v7 is primary; historical SVGs, if present on disk, are not required in this repository build")
     print("== Manifest / content validation ==")
     validate_manifest()
     print("== index.html validation ==")

@@ -63,6 +63,12 @@ export function v4Decor(T, anim) {
   g += candle(T, 751, 462.5, 0.95, anim, '-1.6s');
   g += miniGift(T, 113, 458.5, 12, 10.5, 'gGold', 'rRed');
   g += miniGift(T, 724, 459.5, 11.5, 10, 'gBlue', 'rGold');
+  // v7: bottom-centre village — tiny pines + gift pair so the whole drift reads as one
+  // scene below the garland instead of two clusters glued to the corners.
+  g += `<use href="#qa-pine" transform="translate(356 471.5) scale(.33)"/>`;
+  g += miniGift(T, 408, 461, 10.5, 9.5, 'gIce', 'rRed');
+  g += miniGift(T, 437, 462.5, 9, 8, 'gGold', 'rIce');
+  g += `<use href="#qa-pine" transform="translate(492 471) scale(.29)"/>`;
   g += hollySprig(T, 276, 466, 0.42, false, anim, '-1.2s');
   g += hollySprig(T, 548, 466.5, 0.4, true, anim, '-2.6s');
   // Snow tracks (tiny footprints) on the drift.
