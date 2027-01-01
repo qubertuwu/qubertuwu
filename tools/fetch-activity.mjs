@@ -5,6 +5,7 @@
 // Usage: node tools/fetch-activity.mjs [--out data/activity.json] [--login qubertuwu]
 // Env:   GITHUB_TOKEN (optional; strongly recommended in Actions to avoid low anonymous limits)
 //        ACTIVITY_LOGIN (alternative to --login), ACTIVITY_OUT (alternative to --out)
+//        ACTIVITY_TZ (IANA zone for the "today"/UPDATED date, default: OS timezone; Actions uses UTC)
 //
 // Data sources:
 //   - REST /users/{login}                              -> followers, public_repos
@@ -216,9 +217,15 @@ if (byDate.size < 300) throw new Error(`Contribution calendar parse looks incomp
 console.log(`[fetch-activity] contributions=${contributions} cells=${byDate.size}`);
 
 // ------------------------------------------------------------------ 21-day window (3 full Sun..Sat weeks ending with the current week)
+// v7.1: "today" is resolved in the banner's display timezone (ACTIVITY_TZ, e.g. Asia/Omsk)
+// instead of UTC, so the UPDATED pill and the today-marker flip at the user's local midnight,
+// not at 00:00 UTC. Falls back to the OS timezone when ACTIVITY_TZ is unset.
 const now = new Date();
-const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-const todayIso = iso(todayUtc);
+const TZ = process.env.ACTIVITY_TZ || undefined;
+const todayIso = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+}).format(now);
+const todayUtc = new Date(`${todayIso}T00:00:00Z`);
 // JS: Sunday=0. Window starts on Sunday two weeks before the current week's Sunday.
 const start = addDays(todayUtc, -todayUtc.getUTCDay() - 14);
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];

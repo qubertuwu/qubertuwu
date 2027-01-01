@@ -2,8 +2,9 @@ name: GitHub activity banner
 
 on:
   schedule:
-    # Twice a day (UTC): 05:43 and 17:43 — about 08:43 / 20:43 Kaliningrad, 12 h apart.
-    - cron: "43 5,17 * * *"
+    # Twice a day at 00:00 and 12:00 Asia/Omsk (UTC+6) = 18:00 and 06:00 UTC.
+    # The fetch step pins ACTIVITY_TZ=Asia/Omsk so the UPDATED date flips at local midnight.
+    - cron: "0 18,6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -42,6 +43,7 @@ jobs:
         run: node tools/fetch-activity.mjs --out tools/activity/data.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTIVITY_TZ: Asia/Omsk
 
       - name: Build activity SVGs and interactive page
         run: node tools/activity/build.mjs
