@@ -27,7 +27,7 @@ NS = 'http://www.w3.org/2000/svg'
 N = '{' + NS + '}'
 ET.register_namespace('', NS)
 
-VER = 'v4'
+VER = 'v5'
 ALT = ('Tech stack: C#, C++, Python, Rust, Java; Electron, Lua, CSS, Bash; Linux, CachyOS, NixOS; '
        'Gemini 4 Neon, Carbon, Helium; Git, GitHub Actions, Figma, Blender. '
        'Animated winter banner with falling snow, glowing ornaments and a shining tree star.')
@@ -182,6 +182,8 @@ CSS = (
     '.q-tin{animation:q-tin .5s ease-out var(--d,0ms) both}'
     '.q-medin{animation:q-medin .55s cubic-bezier(.22,.8,.24,1) 80ms both;transform-box:fill-box;transform-origin:50% 100%}'
     '.q-chip{animation:q-ctl-in 680ms cubic-bezier(.34,1.56,.64,1) var(--d,0ms) both,q-ctl-float var(--fd,4.8s) ease-in-out calc(var(--d,0ms) + 720ms) infinite alternate;transform-box:fill-box;transform-origin:50% 50%}'
+    '.q-ico-anim{animation:q-ico-bob var(--idur,4s) ease-in-out var(--idel,0s) infinite alternate;transform-box:fill-box;transform-origin:50% 50%}'
+    '.q-lbl-anim{animation:q-lbl-in 420ms cubic-bezier(.22,.8,.24,1) var(--d,0ms) both,q-lbl-breathe var(--bdur,4.4s) ease-in-out calc(var(--d,0ms) + 420ms + var(--bph,0s)) infinite alternate;transform-box:fill-box;transform-origin:50% 50%}'
     '.q-glint{opacity:0;animation:q-glint var(--gs,7.4s) linear infinite;animation-delay:var(--gd,0s)}'
     '.q-bauble{animation:q-sway var(--td,4.6s) ease-in-out var(--dl,0s) infinite alternate,q-glow var(--gd,3.8s) ease-in-out var(--gl,0s) infinite alternate;transform-box:fill-box;transform-origin:50% 0%}'
     '.q-tw{animation:q-tw var(--td,2.8s) ease-in-out var(--dl,0s) infinite alternate}'
@@ -202,6 +204,9 @@ CSS = (
     '@keyframes q-pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}'
     '@keyframes q-ctl-in{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}'
     '@keyframes q-ctl-float{from{translate:0 -1.4px}to{translate:0 1.4px}}'
+    '@keyframes q-ico-bob{from{transform:rotate(-5deg) translateY(-1px)}to{transform:rotate(5deg) translateY(1px)}}'
+    '@keyframes q-lbl-in{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}'
+    '@keyframes q-lbl-breathe{from{opacity:.82}to{opacity:1}}'
     '@keyframes q-glint{0%{opacity:0;transform:translateX(-30px)}5%{opacity:.5}16%{opacity:.5;transform:translateX(var(--gw,240px))}22%,100%{opacity:0;transform:translateX(var(--gw,240px))}}'
     '@keyframes q-medin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}'
     '@keyframes q-tin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}'
@@ -215,6 +220,99 @@ CSS = (
     '@keyframes q-star{from{opacity:.72;transform:scale(.94)}to{opacity:1;transform:scale(1.07)}}'
     '@media (prefers-reduced-motion:reduce){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}'
 )
+
+
+# ---------------------------------------------------------------------------
+# v9.25 unified light theme retint (light base is baked; patch after parsing)
+# ---------------------------------------------------------------------------
+def _grad_stops(g):
+    return [(s.get('offset', '0'), s.get('stop-color'), s.get('stop-opacity'))
+            for s in g if s.tag == N + 'stop']
+
+
+def _set_grad_stops(g, stops):
+    kids = [s for s in g if s.tag == N + 'stop']
+    assert len(kids) == len(stops), (len(kids), stops)
+    for s, (off, col, op) in zip(kids, stops):
+        if str(off) in ('0', '0.0'):
+            s.attrib.pop('offset', None)
+        else:
+            s.set('offset', str(off))
+        s.set('stop-color', col)
+        if op is None:
+            s.attrib.pop('stop-opacity', None)
+        else:
+            s.set('stop-opacity', str(op))
+
+
+def retint_light_defs(defs):
+    """Deeper sky, blue-tinted glass (not pure white), navy rims, blue frost."""
+    for d in defs:
+        if d.tag not in (N + 'linearGradient', N + 'radialGradient'):
+            continue
+        cols = [c for _, c, _ in _grad_stops(d)]
+        if cols == ['#F8FDFF', '#E6F6FF', '#C6E9FF']:
+            _set_grad_stops(d, [('0', '#E4F4FF', None), ('0.55', '#C4E8FF', None), ('1', '#9FD9F8', None)])
+        elif cols == ['white', '#EAF9FF', '#D2EEFF']:  # large glass panels
+            _set_grad_stops(d, [('0', '#DCF1FF', '.84'), ('0.5', '#D6F0FF', '.72'), ('1', '#C2E6FF', '.66')])
+        elif cols == ['white', '#ECF9FF', '#D4EEFF']:  # chip pills
+            _set_grad_stops(d, [('0', '#E0F2FF', '.86'), ('0.55', '#D6F0FF', '.72'), ('1', '#C4E8FF', '.68')])
+        elif cols == ['white', '#A5E4FF', '#3496C8']:  # panel rim
+            _set_grad_stops(d, [('0', '#121C33', '.32'), ('0.5', '#121C33', '.28'), ('1', '#121C33', '.32')])
+        elif cols == ['white', 'white', '#3496C8']:  # frame rim
+            _set_grad_stops(d, [('0', '#121C33', '.34'), ('0.55', '#121C33', '.34'), ('1', '#121C33', '.34')])
+
+
+def retint_light_scene(K):
+    """Navy chip/pill rims, stronger white highlights, navy outer frame contour."""
+    for el in K:
+        stroke = el.get('stroke')
+        if stroke == '#349CD0':
+            el.set('stroke', '#121C33')
+            if el.get('stroke-opacity') is not None:
+                el.set('stroke-opacity', '.30')
+        elif stroke in ('white', '#FFFFFF', '#ffffff'):
+            op = el.get('opacity')
+            if op is not None:
+                try:
+                    fop = float(op)
+                except ValueError:
+                    continue
+                if 0.30 <= fop < 0.45:  # weak highlight strokes: strengthen, never darken
+                    el.set('opacity', fnum(0.55, 2))
+    # 3.5px outer rim of the whole frame
+    assert K[1332].get('stroke') == 'white' and K[1332].get('stroke-width') == '3.5'
+    K[1332].set('stroke', '#121C33')
+    K[1332].set('opacity', '.34')
+
+
+def retint_light_frost(children):
+    """Navy panel outlines, blue frost glow/ticks; white snow and highlights stay."""
+    for c in children:
+        if c.tag == N + 'rect':
+            st = c.get('stroke')
+            sw = c.get('stroke-width')
+            if st == '#FFFFFF' and sw == '6.5':
+                c.set('stroke', '#6FB4E4')
+                c.set('opacity', '.50')
+            elif st == '#FFFFFF' and sw == '2.1':
+                c.set('stroke', '#121C33')
+                c.set('opacity', '.30')
+            elif st == '#FFFFFF' and c.get('stroke-dasharray'):
+                c.set('stroke', '#4FA9D6')
+                c.set('opacity', '.55')
+        for el in c.iter():
+            if el is c:
+                continue
+            st = el.get('stroke')
+            if st and st.startswith('rgba(255,255,255'):
+                try:
+                    fop = float(el.get('opacity', '1'))
+                except ValueError:
+                    fop = 1.0
+                if fop < 0.45:
+                    el.set('stroke', '#6FB4E4')
+                    el.set('opacity', '.5')
 
 
 # ---------------------------------------------------------------------------
@@ -242,10 +340,16 @@ def build(theme):
     assert K[1045].get('fill', '').startswith('url(#')
     assert K[1372].tag == N + 'path'
 
+    if not dark:
+        retint_light_defs(bdefs)
+        retint_light_scene(K)
+
     frost = ET.fromstring(load_src('frost-%s.svg.gz' % theme))
     fdefs = frost.find(N + 'defs')
     fg = [g for g in frost if g.tag == N + 'g' and g.get('clip-path')][0]
     fg_children = list(fg)
+    if not dark:
+        retint_light_frost(fg_children)
 
     # Detailed elements (text glyphs, chip pills/icons, ornaments, frost) keep
     # 2-decimal coordinates so small contours stay smooth; large backdrop art
@@ -324,11 +428,11 @@ def build(theme):
         lg('q-pglass-rim', [('0', '#FFFFFF', '.72'), ('.3', '#FFFFFF', '.08'), ('.65', '#A5E4FF', '.16'), ('1', '#7FE0FF', '.55')], x2='1', y2='1')
         lg('q-chipglass', [('0', '#FFFFFF', '.26'), ('.45', '#FFFFFF', '.05'), ('.62', '#FFFFFF', '0'), ('1', '#7FE0FF', '.14')], x2='0', y2='1')
     else:
-        rg('q-pglass-bot', [('0', '#FFFFFF', '.8'), ('.55', '#BEEBFF', '.35'), ('1', '#BEEBFF', '0')])
-        rg('q-pglass-top', [('0', '#FFFFFF', '.9'), ('1', '#FFFFFF', '0')])
-        lg('q-pglass-caustic', [('0', '#FFFFFF', '0'), ('.45', '#FFFFFF', '.8'), ('1', '#FFFFFF', '0')])
-        lg('q-pglass-rim', [('0', '#FFFFFF', '1'), ('.35', '#FFFFFF', '.25'), ('.7', '#A5E4FF', '.35'), ('1', '#2A9FD0', '.5')], x2='1', y2='1')
-        lg('q-chipglass', [('0', '#FFFFFF', '.7'), ('.5', '#FFFFFF', '.15'), ('.62', '#FFFFFF', '0'), ('1', '#6FC8EE', '.16')], x2='0', y2='1')
+        rg('q-pglass-bot', [('0', '#EAF7FF', '.5'), ('.55', '#BEEBFF', '.3'), ('1', '#BEEBFF', '0')])
+        rg('q-pglass-top', [('0', '#FFFFFF', '.72'), ('1', '#FFFFFF', '0')])
+        lg('q-pglass-caustic', [('0', '#FFFFFF', '0'), ('.45', '#FFFFFF', '.62'), ('1', '#FFFFFF', '0')])
+        lg('q-pglass-rim', [('0', '#FFFFFF', '.9'), ('.35', '#FFFFFF', '.22'), ('.7', '#A5E4FF', '.35'), ('1', '#4FA9D6', '.55')], x2='1', y2='1')
+        lg('q-chipglass', [('0', '#FFFFFF', '.6'), ('.5', '#FFFFFF', '.14'), ('.62', '#FFFFFF', '0'), ('1', '#6FC8EE', '.18')], x2='0', y2='1')
     for pid, px, pw in (('l', 66, 550), ('r', 630, 224)):
         defs.append(q('clipPath', {'id': 'q-panelclip-%s' % pid, 'clipPathUnits': 'userSpaceOnUse'}, [
             q('path', {'d': rr_path(px, 116, pw, 304, 24), 'data-keep': '2'})
@@ -524,19 +628,30 @@ def build(theme):
         ]))
     frame.append(q('g', {'id': 'q-snow'}, snow_dots))
 
-    # 4) chips: each chip + its outlined label in one pop/float group
+    # 4) chips: each chip pop/float group; icon bobs, label slides in + breathes
     chips_group = q('g', {'id': 'q-chips'})
     for k in range(19):
         s = CHIP_STARTS[k]
         e = CHIP_STARTS[k + 1] if k + 1 < 19 else CHIP_NEXT
         x, y, w, h = CHIP_RECTS[k]
-        # glass body, highlight, then the soft liquid-glass overlay before rim/icon
-        items = [K[s], K[s + 1], K[s + 2],
-                 q('path', {'d': rr_path(x, y, w, h, h / 2), 'fill': 'url(#q-chipglass)', 'data-keep': '2'})]
-        items.extend(K[s + 3:e])
-        items.append(T[7 + k])
         delay = 260 + k * 34
         ff = fnum(4.6 + (k % 5) * 0.35, 2) + 's'
+        idur = fnum(3.2 + (k % 5) * 0.4, 2) + 's'
+        idel = '-' + fnum(0.2 + (k * 0.47) % 4.0, 2) + 's'
+        bdur = fnum(3.8 + (k % 5) * 0.35, 2) + 's'
+        bph = fnum((k * 0.37) % 1.3, 2) + 's'
+        # glass body, highlight, liquid-glass overlay, rim, then icon + label
+        items = [K[s], K[s + 1], K[s + 2],
+                 q('path', {'d': rr_path(x, y, w, h, h / 2), 'fill': 'url(#q-chipglass)', 'data-keep': '2'}),
+                 K[s + 3],
+                 q('g', {'class': 'q-anim q-ico-anim',
+                         'style': '--idur:%s;--idel:%s' % (idur, idel)}, [
+                     K[j] for j in range(s + 4, e)
+                 ]),
+                 q('g', {'class': 'q-anim q-lbl-anim',
+                         'style': '--d:%dms;--bdur:%s;--bph:%s' % (delay + 80, bdur, bph)}, [
+                     T[7 + k]
+                 ])]
         chips_group.append(anim('q-chip', items, '--d:%dms;--fd:%s' % (delay, ff)))
     frame.append(chips_group)
 

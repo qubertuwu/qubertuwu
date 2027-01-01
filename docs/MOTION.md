@@ -570,3 +570,10 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Motion unchanged from v6:** 19 `@keyframes` / 204 animated nodes per theme, `prefers-reduced-motion: reduce` disables all. The hanging ornaments/swag are now attached to the frozen top edge (static `topFrom: 1.4` strings + crystal hooks at y 2.6); the 34 outer card-edge icicles (`cardIcicles`) and the 6 outer ferns are static.
 - **Interactive page:** htmlpreview-compatible HTML overlay anchors (106 total) unchanged; 53 links per theme.
 - **Schedule:** `.github/workflows/activity.yml` runs at `0 18,6 * * *` UTC = 00:00 / 12:00 Asia/Omsk with `ACTIVITY_TZ: Asia/Omsk`.
+
+## Appendix — Banner v9.25 motion — unified theme (hero v104 / strip v99, techstack v5, about v7, projects v15, socials v14)
+
+- **Hero card v104 + strip v99:** motion unchanged from v103/v98 (28 keyframes in the card; strip snow + control glints). The new icicle rim, sparkles, crystals and bead pendants are static; no animated nodes were added (existing 141/149 nodes already exceed the 75/90 budget).
+- **Tech stack v5:** new keyframes `q-ico-bob` (icon groups `g.q-ico-anim`: rotate −5°…5°, translateY −1…1 px, alternate, 3.2–4.8 s, staggered `--idel`), `q-lbl-in` (label groups `g.q-lbl-anim`: opacity 0→1, translateX −6→0 px, 420 ms, delay chip+80 ms) and `q-lbl-breathe` (opacity .82→1, alternate, 3.8–5.2 s, `--bph`); 19 icon + 19 label groups per theme, `transform-box: fill-box`, reduced-motion blanket rule still disables every `q-*` class; 154 animated nodes.
+- **About v7, Projects v15, Socials v14:** motion unchanged (about 21 keyframes, projects 17 `j-*` keyframes, socials 18 keyframes).
+- **Assets:** `hero-card-*-v104.svg`, `strip-*-v99.svg`, `techstack-*-v5.svg`, `about-*-v7.svg`, `projects-*-v15.svg`, `socials-*-v14.svg`; README/data readme blocks updated.

@@ -73,7 +73,7 @@ function palette(mode) {
   return {
     dark: d,
     bg: d ? [[0, C['night-900']], [0.46, C['night-800']], [1, C['night-900']]]
-          : [[0, C.snow], [0.48, C['ice-300'], 0.38], [1, C['ice-500'], 0.36]],
+          : [[0, '#E4F4FF'], [0.55, '#C4E8FF'], [1, '#9FD9F8']],
     aur1: d ? [[0, C['cyan-400'], 0.24], [0.42, C['cyan-400'], 0.08], [1, C['cyan-400'], 0]] : [[0, C.snow, 0.9], [0.42, C.snow, 0.35], [1, C.snow, 0]],
     aur2: [[0, C['ice-500'], d ? 0.2 : 0.24], [1, C['ice-500'], 0]],
     aur3: [[0, C['ice-300'], d ? 0.14 : 0.4], [1, C['ice-300'], 0]],
@@ -84,7 +84,7 @@ function palette(mode) {
     tw: d ? C['cyan-400'] : C['ice-500'],
     twGlow: [[0, d ? C['cyan-400'] : C['ice-500'], 0.42], [0.45, d ? C['cyan-400'] : C['ice-500'], 0.15], [1, d ? C['cyan-400'] : C['ice-500'], 0]],
     edge: d ? [[0, 'rgba(242,251,255,.62)'], [0.5, 'rgba(242,251,255,.14)'], [1, 'rgba(76,195,242,.4)']]
-            : [[0, 'rgba(255,255,255,1)'], [0.5, 'rgba(18,28,51,.12)'], [1, 'rgba(18,28,51,.24)']],
+            : [[0, 'rgba(255,255,255,.95)'], [0.5, 'rgba(18,28,51,.16)'], [1, 'rgba(18,28,51,.34)']],
     rule: d ? [[0, C['ice-300'], 0.5], [1, C['ice-300'], 0]] : [[0, C['ice-500'], 0.5], [1, C['ice-500'], 0]],
     sealA: d ? C.snow : C['night-800'],
     sealB: d ? C['ice-300'] : C['night-700'],
@@ -93,9 +93,9 @@ function palette(mode) {
     sealGlow: [[0, C['ice-500'], d ? 0.32 : 0.26], [1, C['ice-500'], 0]],
     title: d ? C.snow : C['night-900'],
     btnFill: d ? [[0, 'rgba(190,228,255,.26)'], [0.22, 'rgba(100,165,230,.16)'], [0.55, 'rgba(32,62,110,.58)'], [1, 'rgba(12,24,46,.88)']]
-              : [[0, 'rgba(255,255,255,.98)'], [0.3, 'rgba(246,252,255,.93)'], [0.68, 'rgba(226,244,255,.88)'], [1, 'rgba(204,235,252,.82)']],
+              : [[0, 'rgba(255,255,255,.82)'], [0.32, 'rgba(240,250,255,.80)'], [0.68, 'rgba(224,243,255,.76)'], [1, 'rgba(214,240,255,.72)']],
     rim: d ? [[0, 'rgba(242,251,255,.82)'], [0.2, 'rgba(200,236,255,.46)'], [0.46, 'rgba(76,195,242,.28)'], [0.72, 'rgba(76,195,242,.38)'], [1, 'rgba(165,228,255,.68)']]
-            : [[0, 'rgba(255,255,255,1)'], [0.2, 'rgba(242,251,255,.9)'], [0.46, 'rgba(124,180,220,.42)'], [0.72, 'rgba(76,195,242,.42)'], [1, 'rgba(18,28,51,.22)']],
+            : [[0, 'rgba(255,255,255,.95)'], [0.2, 'rgba(214,240,255,.82)'], [0.46, 'rgba(76,140,200,.5)'], [0.72, 'rgba(18,28,51,.28)'], [1, 'rgba(18,28,51,.34)']],
     sheenA: d ? [[0, 'rgba(242,251,255,.17)'], [0.62, 'rgba(242,251,255,.045)'], [1, 'rgba(242,251,255,0)']]
              : [[0, 'rgba(255,255,255,.9)'], [0.62, 'rgba(255,255,255,.2)'], [1, 'rgba(255,255,255,0)']],
     sheenB: d ? [[0, 'rgba(242,251,255,.08)'], [1, 'rgba(242,251,255,0)']] : [[0, 'rgba(255,255,255,.45)'], [1, 'rgba(255,255,255,0)']],
@@ -103,14 +103,15 @@ function palette(mode) {
     arcL: d ? [[0, 'rgba(242,251,255,.88)'], [1, 'rgba(242,251,255,0)']] : [[0, 'rgba(255,255,255,.98)'], [1, 'rgba(255,255,255,0)']],
     arcR: d ? [[0, 'rgba(242,251,255,0)'], [1, 'rgba(242,251,255,.88)']] : [[0, 'rgba(255,255,255,0)'], [1, 'rgba(255,255,255,.98)']],
     bot: [[0, C['ice-500'], 0], [0.5, C['ice-500'], d ? 0.55 : 0.42], [1, C['ice-500'], 0]],
-    btnShadow: d ? 'rgba(0,0,0,.46)' : 'rgba(18,28,51,.16)',
-    btnBotShadow: d ? 'rgba(4,8,18,.55)' : 'rgba(124,170,215,.32)',
+    btnShadow: d ? 'rgba(0,0,0,.46)' : 'rgba(18,28,51,.22)',
+    btnBotShadow: d ? 'rgba(4,8,18,.55)' : 'rgba(18,60,110,.22)',
     btnGlow: d ? 'rgba(34,211,238,.16)' : 'rgba(76,195,242,.14)',
-    cap: [[0, 'rgba(242,251,255,.98)'], [0.5, 'rgba(242,251,255,.9)'], [1, 'rgba(196,230,250,.72)']],
-    capShadow: d ? [[0, 'rgba(6,11,24,.55)'], [0.55, 'rgba(6,11,24,.25)'], [1, 'rgba(6,11,24,0)']] : [[0, 'rgba(18,28,51,.22)'], [0.55, 'rgba(18,28,51,.09)'], [1, 'rgba(18,28,51,0)']],
-    capEdge: d ? 'rgba(165,228,255,.62)' : 'rgba(76,195,242,.45)',
+    cap: d ? [[0, 'rgba(242,251,255,.98)'], [0.5, 'rgba(242,251,255,.9)'], [1, 'rgba(196,230,250,.72)']]
+            : [[0, 'rgb(255,255,255)'], [0.5, 'rgba(255,255,255,.96)'], [1, 'rgba(214,240,255,.9)']],
+    capShadow: d ? [[0, 'rgba(6,11,24,.55)'], [0.55, 'rgba(6,11,24,.25)'], [1, 'rgba(6,11,24,0)']] : [[0, 'rgba(18,60,110,.28)'], [0.55, 'rgba(18,60,110,.12)'], [1, 'rgba(18,60,110,0)']],
+    capEdge: d ? 'rgba(165,228,255,.62)' : 'rgba(18,60,110,.30)',
     capHi: d ? 'rgba(255,255,255,.82)' : 'rgba(255,255,255,.95)',
-    flake: d ? C.snow : C['ice-500'],
+    flake: d ? C.snow : '#4FA9D6',
     flakeAlt: d ? C['ice-300'] : C.frost,
     text: d ? C.snow : C['night-900'],
     glint: [[0, 'rgba(242,251,255,0)'], [0.5, d ? 'rgba(242,251,255,.34)' : 'rgba(255,255,255,.6)'], [1, 'rgba(242,251,255,0)']],
@@ -121,8 +122,8 @@ function palette(mode) {
     bankHi: 'rgba(255,255,255,.9)',
     snowDot: d ? C.snow : C['ice-500'],
     plqFill: d ? [[0, 'rgba(190,228,255,.22)'], [0.2, 'rgba(120,180,235,.14)'], [0.52, 'rgba(40,72,120,.58)'], [0.78, 'rgba(16,30,56,.9)'], [1, 'rgba(8,14,28,.95)']]
-              : [[0, 'rgba(255,255,255,.97)'], [0.3, 'rgba(246,252,255,.93)'], [0.62, 'rgba(228,245,255,.88)'], [1, 'rgba(206,236,253,.82)']],
-    plqShadow: d ? 'rgba(0,0,0,.5)' : 'rgba(18,28,51,.15)',
+              : [[0, 'rgba(255,255,255,.82)'], [0.32, 'rgba(240,250,255,.80)'], [0.64, 'rgba(224,243,255,.76)'], [1, 'rgba(214,240,255,.72)']],
+    plqShadow: d ? 'rgba(0,0,0,.5)' : 'rgba(18,28,51,.22)',
     brick: d ? [[0, rgb('#93554A')], [0.52, rgb('#65373A')], [1, rgb('#382130')]] : [[0, rgb('#F1B29A')], [0.5, rgb('#D88D77')], [1, rgb('#B46256')]],
     mortar: d ? 'rgba(21,11,19,.38)' : 'rgba(255,255,255,.38)',
     brickHi: d ? 'rgba(255,217,182,.16)' : 'rgba(255,255,255,.28)',
@@ -197,9 +198,9 @@ function palette(mode) {
     dustHex: d ? C.snow : C['ice-500'],
     glintP: [[0, 'rgba(242,251,255,0)'], [0.5, d ? 'rgba(242,251,255,.24)' : 'rgba(255,255,255,.5)'], [1, 'rgba(242,251,255,0)']],
     // ---- v2: unified with hero/socials night palette ----
-    bg0: d ? C['night-900'] : C.snow,
-    bg: d ? [[0, C['night-900']], [0.58, C['night-800']], [1, C['night-700']]] : [[0, C.snow], [0.58, 'rgba(165,228,255,.72)'], [1, 'rgba(76,195,242,.34)']],
-    glowA: d ? 'rgba(76,195,242,.22)' : 'rgba(255,255,255,.85)',
+    bg0: d ? C['night-900'] : '#E4F4FF',
+    bg: d ? [[0, C['night-900']], [0.58, C['night-800']], [1, C['night-700']]] : [[0, '#E4F4FF'], [0.55, '#C4E8FF'], [1, '#9FD9F8']],
+    glowA: d ? 'rgba(76,195,242,.22)' : 'rgba(255,255,255,.5)',
     glowB: d ? 'rgba(34,211,238,.10)' : 'rgba(76,195,242,.14)',
     vign: d ? 'rgba(6,11,24,.35)' : 'rgba(76,195,242,.10)',
     topBand: d ? 'rgba(242,251,255,.16)' : 'rgba(255,255,255,.42)',
@@ -208,23 +209,24 @@ function palette(mode) {
     rib1: d ? [[0, C['cyan-400'], 0.24], [0.55, C['cyan-400'], 0.13], [1, C['cyan-400'], 0]] : [[0, C['ice-500'], 0.18], [0.55, C['ice-500'], 0.10], [1, C['ice-500'], 0]],
     rib2: d ? [[0, C['ice-300'], 0.22], [0.55, C['ice-300'], 0.12], [1, C['ice-300'], 0]] : [[0, C['ice-500'], 0.14], [0.55, C['ice-500'], 0.08], [1, C['ice-500'], 0]],
     snowTop: d ? C.snow : 'rgb(255,255,255)',
-    snowBot: d ? 'rgba(165,228,255,.82)' : 'rgba(186,233,255,.96)',
-    snowEdge: d ? 'rgba(242,251,255,.60)' : 'rgba(46,150,205,.62)',
-    snowShadow: d ? 'rgba(4,10,22,.45)' : 'rgba(34,135,190,.36)',
-    frameA: d ? 'rgba(242,251,255,.58)' : 'rgba(255,255,255,1)',
-    frameM: d ? 'rgba(242,251,255,.14)' : 'rgba(18,28,51,.10)',
-    frameB: d ? 'rgba(76,195,242,.48)' : 'rgba(18,28,51,.24)',
-    inner: d ? 'rgba(242,251,255,.08)' : 'rgba(18,28,51,.06)',
+    snowBot: d ? 'rgba(165,228,255,.82)' : 'rgba(214,240,255,.98)',
+    snowEdge: d ? 'rgba(242,251,255,.60)' : 'rgba(79,169,214,.8)',
+    snowShadow: d ? 'rgba(4,10,22,.45)' : 'rgba(18,60,110,.28)',
+    outer: d ? 'rgba(242,251,255,.32)' : 'rgba(18,28,51,.34)',
+    frameA: d ? 'rgba(242,251,255,.58)' : 'rgba(255,255,255,.95)',
+    frameM: d ? 'rgba(242,251,255,.14)' : 'rgba(18,28,51,.16)',
+    frameB: d ? 'rgba(76,195,242,.48)' : 'rgba(18,28,51,.34)',
+    inner: d ? 'rgba(242,251,255,.08)' : 'rgba(255,255,255,.92)',
     glintC: d ? 'rgba(242,251,255,.85)' : 'rgba(255,255,255,.95)',
     tw: d ? C['cyan-400'] : C['ice-500'],
     twinkle: d ? C['cyan-400'] : C['ice-500'],
-    fern: d ? C['ice-300'] : C['ice-500'],
+    fern: d ? C['ice-300'] : '#4FA9D6',
     star: d ? C['ice-300'] : C['ice-500'],
     speck: d ? C.snow : C['night-700'],
     bokeh: d ? [[0, C['ice-300'], 0.20], [1, C['ice-300'], 0]] : [[0, C.snow, 0.60], [1, C.snow, 0]],
     freezeVeil: d ? 'rgba(165,228,255,.12)' : 'rgba(255,255,255,.22)',
     freezeRim: d ? 'rgba(215,243,255,.42)' : 'rgba(255,255,255,.72)',
-    freezeEdge: d ? 'rgba(165,228,255,.28)' : 'rgba(76,195,242,.22)',
+    freezeEdge: d ? 'rgba(165,228,255,.28)' : 'rgba(79,169,214,.42)',
     noise: d ? 'rgba(242,251,255,.14)' : 'rgba(18,28,51,.06)',
     decoBark: C.bark,
     decoBox: d ? 'rgba(165,228,255,.20)' : 'rgba(255,255,255,.76)',
@@ -247,8 +249,8 @@ function palette(mode) {
     mtnNear: d ? [[0, 'rgb(18,34,62)'], [0.5, 'rgb(11,21,42)'], [1, C['night-900']]]
                : [[0, C.snow], [0.48, 'rgb(232,246,255)'], [1, 'rgb(184,229,252)']],
     mtnSnow: d ? 'rgba(242,251,255,.86)' : 'rgba(255,255,255,.95)',
-    mtnSnowShade: d ? 'rgba(165,228,255,.38)' : 'rgba(76,195,242,.28)',
-    mtnEdge: d ? 'rgba(165,228,255,.30)' : 'rgba(76,195,242,.34)',
+    mtnSnowShade: d ? 'rgba(165,228,255,.38)' : 'rgba(18,60,110,.24)',
+    mtnEdge: d ? 'rgba(165,228,255,.30)' : 'rgba(18,60,110,.30)',
     pine: d ? [[0, 'rgb(48,112,126)'], [0.5, 'rgb(24,66,86)'], [1, 'rgb(10,30,48)']]
             : [[0, 'rgb(86,168,186)'], [0.5, 'rgb(46,128,156)'], [1, 'rgb(20,74,104)']],
     trunk: d ? 'rgb(74,48,38)' : 'rgb(107,72,34)',
@@ -942,7 +944,7 @@ function button(T, i, key, size) {
 <path d="M358 64L480 12V64Z" fill="url(#q-iceRefl)"/>
 <path d="M0 56C70 64 160 64 240 62C330 60 410 63 480 55V64H0Z" fill="${T.btnBotShadow}" opacity=".4"/>
 </g>
-<rect x=".6" y=".6" width="478.8" height="62.8" rx="21.5" fill="none" stroke="url(#q-rim)" stroke-width="1.2"/>
+<rect x=".6" y=".6" width="478.8" height="62.8" rx="21.5" fill="none" stroke="url(#q-rim)" stroke-width="1.4"/>
 <path d="M42 61.8H438" fill="none" stroke="${arcBot}" stroke-width="1.2" stroke-linecap="round"/>
 <g class="q-anim q-capgrow" style="--cd:${650 + i * 140}ms"><use href="#q-snowbtn" transform="translate(0 3)" fill="url(#q-capsh)" opacity=".55"/><use href="#q-snowbtn" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width="1.1"/><path d="M22 3.2H458" fill="none" stroke="${T.capHi}" stroke-width="1.5" stroke-linecap="round" opacity=".78"/><path d="M8 9.8C8 6.8 12 4.6 17 4.2" fill="none" stroke="${T.capHi}" stroke-width="1.3" stroke-linecap="round" opacity=".65"/><path d="M102 11.2l2 6.4 2.2-6.6M238 12l2 7.2 2.2-7.2M372 11.4l2 6.2 2.2-6.4" fill="url(#q-cap)" stroke="${T.capEdge}" stroke-width=".7" stroke-linejoin="round"/><circle cx="54" cy="5.4" r="1" fill="${T.capHi}" opacity=".85"/><circle cx="176" cy="4.2" r=".9" fill="${T.capHi}" opacity=".75"/><circle cx="306" cy="4.6" r="1" fill="${T.capHi}" opacity=".8"/><circle cx="428" cy="5.6" r=".9" fill="${T.capHi}" opacity=".75"/><path d="M60 11.6Q64 18 72 19M420 11.2Q414 17 405 17.6" fill="none" stroke="${CAP_DRIP}" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>
 <use href="#q-flk" transform="translate(21 32) scale(.9)" color="${T.flake}" opacity=".85"/>
@@ -961,7 +963,7 @@ function plaque(T) {
   const twR = [[60, 44, 3.2, 0.85, 0], [224, 48, 3.6, 0.88, 0], [82, 160, 2.8, 0.7, 1], [216, 168, 3.2, 0.8, 1], [22, 132, 2.4, 0.6, 0], [268, 118, 2.8, 0.68, 1], [244, 38, 2.4, 0.6, 1], [144, 32, 2.6, 0.72, 1], [106, 44, 2, 0.6, 0]];
   const dust = [[30, 60, 1.2, 0.35], [258, 84, 1.4, 0.35], [282, 46, 1.2, 0.3], [14, 148, 1, 0.3], [272, 188, 1.5, 0.4], [44, 170, 1.1, 0.3], [260, 224, 1.2, 0.35], [74, 64, 1, 0.28], [100, 28, 1.1, 0.3], [186, 28, 1.2, 0.3], [128, 52, 1, 0.28], [248, 62, 1.1, 0.3]];
   const sheen = `<path d="M0 104L126 0H180L0 142Z" fill="url(#q-sheenA)"/><path d="M0 168L214 0H228L0 185Z" fill="url(#q-sheenB)"/><path d="M180 240L288 176V240Z" fill="url(#q-iceRefl)"/>`;
-  const rim = `<rect x=".55" y=".55" width="286.9" height="238.9" rx="27.5" fill="none" stroke="url(#q-rim)" stroke-width="1.1"/><path d="M104 3.4H184" fill="none" stroke="url(#q-arcL)" stroke-width="1.4" stroke-linecap="round"/><path d="M56 236.6H232" fill="none" stroke="url(#q-bot)" stroke-width="1.3" stroke-linecap="round"/>`;
+  const rim = `<rect x=".55" y=".55" width="286.9" height="238.9" rx="27.5" fill="none" stroke="url(#q-rim)" stroke-width="1.3"/><path d="M104 3.4H184" fill="none" stroke="url(#q-arcL)" stroke-width="1.4" stroke-linecap="round"/><path d="M56 236.6H232" fill="none" stroke="url(#q-bot)" stroke-width="1.3" stroke-linecap="round"/>`;
   // v4.1: the glass card was scaled down ~0.94 and re-anchored (user's Figma edit)
   // to open up margins on the right and bottom edges; content scales with it.
   let out = `<g transform="translate(526 49) scale(0.9425)"><g class="q-anim q-pop" style="--d:150ms"><rect y="6" width="288" height="240" rx="28" fill="${T.plqShadow}" opacity=".5"/><rect width="288" height="240" rx="28" fill="url(#q-pfill)"/><g clip-path="url(#q-plqclip)">${sheen}${fireplace(T)}</g>${rim}</g>`;
@@ -1025,7 +1027,7 @@ function snowLip(T) {
 
 // ---- assemble ----
 function build(T) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="332" viewBox="0 0 840 332" role="img" aria-labelledby="q-title q-desc"><title id="q-title">About Qubert — About me</title><desc id="q-desc">${esc(T.desc)}</desc><defs><style><![CDATA[${CSS}]]></style>${defs(T)}</defs><g clip-path="url(#q-frameclip)"><g class="q-anim q-bg">${backdrop(T)}</g><g class="q-anim q-scene">${header(T)}${button(T, 0, LINES[0], 17)}${button(T, 1, LINES[1], 17)}${button(T, 2, LINES[2], 17)}${plaque(T)}</g>${fallingSnow(T)}${freezeLayer(T)}${snowLip(T)}</g><rect x=".75" y=".75" width="838.5" height="330.5" rx="27.25" fill="none" stroke="url(#q-fr)" stroke-width="1.5"/><rect x="3" y="3" width="834" height="326" rx="25" fill="none" stroke="${T.inner}" stroke-width="1"/><path d="M30 2.4H810" fill="none" stroke="url(#q-ptop)" stroke-width="1.6" opacity=".9"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="332" viewBox="0 0 840 332" role="img" aria-labelledby="q-title q-desc"><title id="q-title">About Qubert — About me</title><desc id="q-desc">${esc(T.desc)}</desc><defs><style><![CDATA[${CSS}]]></style>${defs(T)}</defs><g clip-path="url(#q-frameclip)"><g class="q-anim q-bg">${backdrop(T)}</g><g class="q-anim q-scene">${header(T)}${button(T, 0, LINES[0], 17)}${button(T, 1, LINES[1], 17)}${button(T, 2, LINES[2], 17)}${plaque(T)}</g>${fallingSnow(T)}${freezeLayer(T)}${snowLip(T)}</g><rect x=".9" y=".9" width="838.2" height="330.2" rx="27.1" fill="none" stroke="${T.outer}" stroke-width="1.6"/><rect x="2.3" y="2.3" width="835.4" height="327.4" rx="25.7" fill="none" stroke="url(#q-fr)" stroke-width="1.2"/><rect x="3.5" y="3.5" width="833" height="325" rx="24.5" fill="none" stroke="${T.inner}" stroke-width="1"/><path d="M30 2.4H810" fill="none" stroke="url(#q-ptop)" stroke-width="1.6" opacity=".9"/></svg>`;
 }
 
 const THEMES = {
@@ -1047,7 +1049,7 @@ function pruneDefs(svg) {
   return svg.replace(m[0], `<defs>${defs}</defs>`);
 }
 
-const VER = 'v6';
+const VER = 'v7';
 const ALT = 'About me: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control.';
 const outDir = `${ROOT}assets/`;
 for (const [name, T] of Object.entries(THEMES)) {

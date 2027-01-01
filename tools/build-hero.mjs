@@ -307,13 +307,24 @@ const THEMES = {
     snowCapA: 'rgba(242,251,255,.94)',
     snowCapB: 'rgba(242,251,255,.58)',
     snowCapEdge: 'rgba(165,228,255,.50)',
+    snowCapShadow: 'rgba(0,0,0,.38)',
+    icicleTop: 'rgba(242,251,255,.95)',
+    icicleBot: 'rgba(165,228,255,.72)',
+    icicleEdge: 'rgba(76,195,242,.35)',
     fern: C['ice-300'],
+    fernOp: [0.78, 0.62, 0.45],
+    tuftOp: [0.62, 0.5, 0.38],
+    starOp: 0.7,
+    frostDustOp: 0.4,
     dust: C.snow,
     dustOp: 0.3,
     noiseOp: 0.14,
     frameA: 'rgba(242,251,255,.62)',
     frameM: 'rgba(242,251,255,.14)',
     frameB: 'rgba(76,195,242,.40)',
+    rimInner: 'rgba(242,251,255,.34)',
+    rimHair: 'rgba(6,11,24,.55)',
+    rimGlint: 'rgba(242,251,255,.75)',
     innerEdge: 'rgba(242,251,255,.09)',
     nameA: C.snow,
     nameB: C['ice-300'],
@@ -431,10 +442,10 @@ const THEMES = {
   },
   light: {
     id: 'light',
-    bg0: C.snow,
-    bgA: C.snow,
-    bgB: 'rgba(165,228,255,.52)',
-    bgC: 'rgba(76,195,242,.36)',
+    bg0: '#E4F4FF',
+    bgA: '#E4F4FF',
+    bgB: '#C4E8FF',
+    bgC: '#9FD9F8',
     glowCore: 'rgba(255,255,255,.85)',
     glowMain: 'rgba(76,195,242,.16)',
     dockGlow: 'rgba(76,195,242,.14)',
@@ -451,16 +462,27 @@ const THEMES = {
     freezeRim: 'rgba(255,255,255,.72)',
     freezeEdge: 'rgba(76,195,242,.22)',
     snowCapA: 'rgba(255,255,255,.98)',
-    snowCapB: 'rgba(255,255,255,.72)',
-    snowCapEdge: 'rgba(76,195,242,.45)',
-    fern: C['ice-500'],
+    snowCapB: 'rgba(255,255,255,.86)',
+    snowCapEdge: '#6FB4E4',
+    snowCapShadow: 'rgba(18,60,110,.28)',
+    icicleTop: 'rgba(255,255,255,.95)',
+    icicleBot: '#6FB4E4',
+    icicleEdge: 'rgba(18,60,110,.28)',
+    fern: '#4FA9D6',
+    fernOp: [0.86, 0.72, 0.52],
+    tuftOp: [0.74, 0.6, 0.48],
+    starOp: 0.85,
+    frostDustOp: 0.52,
     dust: C['night-700'],
     dustOp: 0.2,
     noiseOp: 0.06,
-    frameA: 'rgba(255,255,255,.98)',
-    frameM: 'rgba(18,28,51,.14)',
-    frameB: 'rgba(18,28,51,.26)',
-    innerEdge: 'rgba(18,28,51,.08)',
+    frameA: 'rgba(255,255,255,.95)',
+    frameM: 'rgba(18,28,51,.20)',
+    frameB: 'rgba(18,28,51,.34)',
+    rimInner: 'rgba(255,255,255,.92)',
+    rimHair: 'rgba(18,28,51,.26)',
+    rimGlint: 'rgba(255,255,255,.96)',
+    innerEdge: 'rgba(18,28,51,.10)',
     nameA: C['night-900'],
     nameB: C['night-700'],
     nameShadow: 'rgba(255,255,255,.7)',
@@ -473,14 +495,14 @@ const THEMES = {
     nameAura: 'rgba(255,255,255,.72)',
     nameShine: 'rgba(255,255,255,.95)',
     nameStreak: 'rgba(255,255,255,.26)',
-    orbBodyA: 'rgba(255,255,255,.94)',
-    orbBodyB: 'rgba(255,255,255,.62)',
-    orbBodyC: 'rgba(165,228,255,.55)',
-    orbRimA: 'rgba(255,255,255,1)',
-    orbRimB: 'rgba(165,228,255,.55)',
-    orbRimC: 'rgba(18,28,51,.24)',
-    orbInner: 'rgba(18,28,51,.08)',
-    orbShadow: 'rgba(18,28,51,.22)',
+    orbBodyA: 'rgba(255,255,255,.86)',
+    orbBodyB: 'rgba(235,247,255,.76)',
+    orbBodyC: 'rgba(214,240,255,.72)',
+    orbRimA: 'rgba(255,255,255,.98)',
+    orbRimB: 'rgba(214,240,255,.62)',
+    orbRimC: 'rgba(18,28,51,.30)',
+    orbInner: 'rgba(18,28,51,.10)',
+    orbShadow: 'rgba(18,28,51,.24)',
     orbGlint: 'rgba(255,255,255,.98)',
     orbIcon: C['ice-500'],
     orbIcon2: C['night-700'],
@@ -494,36 +516,36 @@ const THEMES = {
     haloMid: 'rgba(34,211,238,.10)',
     avatarShadow: 'rgba(18,28,51,.22)',
     avatarFrameA: 'rgba(255,255,255,.86)',
-    avatarFrameB: 'rgba(165,228,255,.42)',
+    avatarFrameB: 'rgba(214,240,255,.72)',
     avatarRingA: 'rgba(255,255,255,1)',
-    avatarRingB: 'rgba(18,28,51,.24)',
+    avatarRingB: 'rgba(18,28,51,.30)',
     avatarInner: 'rgba(18,28,51,.10)',
     avatarSheen: 'rgba(255,255,255,.35)',
     bigFlakeA: C['ice-500'],
     bigFlakeB: C['ice-300'],
     bigFlakeOp: 0.42,
     smallFlakeOp: 0.42,
-    trayFillA: 'rgba(255,255,255,.88)',
-    trayFillB: 'rgba(255,255,255,.52)',
+    trayFillA: 'rgba(255,255,255,.82)',
+    trayFillB: 'rgba(214,240,255,.72)',
     trayRimA: 'rgba(255,255,255,1)',
-    trayRimB: 'rgba(18,28,51,.20)',
+    trayRimB: 'rgba(18,28,51,.28)',
     traySheen: 'rgba(255,255,255,.9)',
-    trayShadow: 'rgba(18,28,51,.16)',
-    trayInner: 'rgba(18,28,51,.06)',
+    trayShadow: 'rgba(18,28,51,.22)',
+    trayInner: 'rgba(18,28,51,.09)',
     btnPFillA: 'rgba(6,11,24,.95)',
     btnPFillB: 'rgba(18,28,51,.88)',
     btnPRimA: 'rgba(18,28,51,.60)',
     btnPRimB: 'rgba(76,195,242,.42)',
     btnPText: C.snow,
-    btnSFillA: 'rgba(255,255,255,.88)',
-    btnSFillB: 'rgba(255,255,255,.56)',
+    btnSFillA: 'rgba(255,255,255,.82)',
+    btnSFillB: 'rgba(214,240,255,.72)',
     btnSRimA: 'rgba(255,255,255,1)',
-    btnSRimB: 'rgba(18,28,51,.22)',
+    btnSRimB: 'rgba(18,28,51,.28)',
     btnSText: C['night-900'],
-    chipFillA: 'rgba(255,255,255,.84)',
-    chipFillB: 'rgba(255,255,255,.52)',
+    chipFillA: 'rgba(255,255,255,.82)',
+    chipFillB: 'rgba(214,240,255,.72)',
     chipRimA: 'rgba(255,255,255,1)',
-    chipRimB: 'rgba(18,28,51,.18)',
+    chipRimB: 'rgba(18,28,51,.28)',
     chipText: C['night-900'],
     chipIcon: C['ice-500'],
     ctrlSheen: 'rgba(255,255,255,.85)',
@@ -534,16 +556,16 @@ const THEMES = {
     flakeNear: C['night-700'],
     twinkle: C['ice-500'],
     specG: C.snow,
-    plateShadow: 'rgba(18,28,51,.15)',
-    plateFillA: 'rgba(255,255,255,.94)',
-    plateFillB: 'rgba(244,251,255,.84)',
-    plateFillC: 'rgba(208,238,255,.74)',
-    plateRimA: 'rgba(255,255,255,1)',
-    plateRimB: 'rgba(18,28,51,.20)',
-    plateInner: 'rgba(18,28,51,.06)',
-    plateStreak: 'rgba(255,255,255,.55)',
+    plateShadow: 'rgba(18,28,51,.18)',
+    plateFillA: 'rgba(255,255,255,.82)',
+    plateFillB: 'rgba(236,248,255,.78)',
+    plateFillC: 'rgba(214,240,255,.72)',
+    plateRimA: 'rgba(255,255,255,.98)',
+    plateRimB: 'rgba(18,28,51,.28)',
+    plateInner: 'rgba(18,28,51,.10)',
+    plateStreak: 'rgba(255,255,255,.62)',
     plateShine: 'rgba(255,255,255,.98)',
-    plateSpec: 'rgba(76,195,242,.22)',
+    plateSpec: 'rgba(76,195,242,.24)',
     gloss: 'rgba(255,255,255,.95)',
     trayGlint: 'rgba(255,255,255,.95)',
     beam: 'rgba(76,195,242,.15)',
@@ -567,7 +589,7 @@ const THEMES = {
     snowmanB: 'rgba(232,247,255,.98)',
     snowmanC: 'rgba(165,220,250,.94)',
     snowmanRim: 'rgba(255,255,255,1)',
-    snowmanShade: 'rgba(76,140,190,.22)',
+    snowmanShade: 'rgba(18,60,110,.28)',
     coal: C['night-900'],
     scarf: C.moroz,
     scarfDark: 'rgba(150,42,18,.9)',
@@ -952,17 +974,17 @@ function frostLayers(T) {
   const add = (x0, x1, y0, y1, svg) => layers.push({ x0, x1, y0, y1, svg });
   // corner + top ferns growing inward from the pane corners (sides kept clean)
   const ferns = [
-    { x: 5, y: 5, a: 52, len: 88, seed: 11, w: 1.35 },
-    { x: 835, y: 5, a: 129, len: 118, seed: 23, w: 1.35 },
+    { x: 5, y: 5, a: 52, len: 98, seed: 11, w: 1.45 },
+    { x: 835, y: 5, a: 129, len: 126, seed: 23, w: 1.45 },
     { x: 5, y: 415, a: 310, len: 108, seed: 37, w: 1.3 },
     { x: 835, y: 415, a: 229, len: 114, seed: 53, w: 1.35 },
-    { x: 556, y: 2, a: 98, len: 42, seed: 61, w: 1.1 },
-    { x: 420, y: 3, a: 88, len: 34, seed: 83, w: 1.0 }
+    { x: 556, y: 2, a: 98, len: 46, seed: 61, w: 1.2 },
+    { x: 420, y: 3, a: 88, len: 36, seed: 83, w: 1.1 }
   ];
   for (const f of ferns) {
     const lv = fern(f.x, f.y, f.a, f.len, f.seed, 2);
     const r = f.len * 1.1;
-    add(f.x - r, f.x + r, f.y - r, f.y + r, fernSvg(lv, T.fern, f.w, [0.78, 0.62, 0.45]));
+    add(f.x - r, f.x + r, f.y - r, f.y + r, fernSvg(lv, T.fern, f.w, T.fernOp));
   }
   // short frost tufts along the edges (иней от краёв)
   const tufts = [
@@ -974,7 +996,7 @@ function frostLayers(T) {
   for (const [x, y, a, len, seed] of tufts) {
     const lv = fern(x, y, a, len, seed, 1);
     const r = len * 1.4;
-    add(x - r, x + r, y - r, y + r, fernSvg(lv, T.fern, 1.0, [0.62, 0.5, 0.38]));
+    add(x - r, x + r, y - r, y + r, fernSvg(lv, T.fern, 1.0, T.tuftOp));
   }
   // six-armed crystal stars (static; twinkles are layered separately)
   const stars = [
@@ -985,7 +1007,7 @@ function frostLayers(T) {
     { x: 610, y: 12, r: 6, rot: 12, seed: 63, w: .75 }
   ];
   for (const s of stars) {
-    add(s.x - s.r, s.x + s.r, s.y - s.r, s.y + s.r, `<g transform="translate(0 0)" stroke="${T.fern}" stroke-width="${s.w}" stroke-linecap="round" opacity=".7">${crystalStar(s.x, s.y, s.r, s.rot, s.seed)}</g>`);
+    add(s.x - s.r, s.x + s.r, s.y - s.r, s.y + s.r, `<g transform="translate(0 0)" stroke="${T.fern}" stroke-width="${s.w}" stroke-linecap="round" opacity="${T.starOp}">${crystalStar(s.x, s.y, s.r, s.rot, s.seed)}</g>`);
   }
   return layers;
 }
@@ -1021,7 +1043,7 @@ function frostDust(T) {
       parts.push(`M${fnum(x - s, 1)} ${fnum(y, 1)}L${fnum(x + s, 1)} ${fnum(y, 1)}M${fnum(x, 1)} ${fnum(y - s, 1)}L${fnum(x, 1)} ${fnum(y + s, 1)}`);
     }
   }
-  return `<path d="${parts.join('')}" fill="none" stroke="${T.fern}" stroke-width=".85" stroke-linecap="round" opacity=".4"/>`;
+  return `<path d="${parts.join('')}" fill="none" stroke="${T.fern}" stroke-width=".85" stroke-linecap="round" opacity="${T.frostDustOp}"/>`;
 }
 
 // ---- gradient & pattern defs (full 840×420 user space so card + strip tiles align) ----
@@ -1041,11 +1063,13 @@ function bgDefs(T) {
 <linearGradient id="q-ice-right" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${T.freezeEdge}"/><stop offset="1" stop-color="${T.freezeEdge}" stop-opacity="0"/></linearGradient>
 <linearGradient id="q-snowcap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.snowCapA}"/><stop offset="0.5" stop-color="${T.snowCapB}"/><stop offset="1" stop-color="${T.snowCapB}" stop-opacity="0"/></linearGradient>
 <linearGradient id="q-edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}"><stop offset="0" stop-color="${T.frameA}"/><stop offset="0.5" stop-color="${T.frameM}"/><stop offset="1" stop-color="${T.frameB}"/></linearGradient>
+<linearGradient id="q-icicle" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="${T.icicleTop}"/><stop offset="1" stop-color="${T.icicleBot}"/></linearGradient>
 <linearGradient id="q-frost-left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.frostSideA}"/><stop offset="1" stop-color="${T.frostSideA}" stop-opacity="0"/></linearGradient>
 <linearGradient id="q-frost-right" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${T.frostSideA}"/><stop offset="1" stop-color="${T.frostSideA}" stop-opacity="0"/></linearGradient>
 <linearGradient id="q-rib1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.ribbonA}"/><stop offset="1" stop-color="${T.ribbonB}"/></linearGradient>
 <linearGradient id="q-rib2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.ribbonC}"/><stop offset="1" stop-color="${T.ribbonB}"/></linearGradient>
 <radialGradient id="q-bokeh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${T.bokeh}"/><stop offset="0.5" stop-color="${T.bokeh}" stop-opacity=".35"/><stop offset="1" stop-color="${T.bokeh}" stop-opacity="0"/></radialGradient>
+<radialGradient id="q-bead" cx="0.34" cy="0.28" r="0.8"><stop offset="0" stop-color="${T.orbBodyA}"/><stop offset="1" stop-color="${T.orbBodyC}"/></radialGradient>
 <linearGradient id="q-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.beam}" stop-opacity="0"/><stop offset="0.5" stop-color="${T.beam}"/><stop offset="1" stop-color="${T.beam}" stop-opacity="0"/></linearGradient>
 <pattern id="q-noise" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r=".7" fill="${T.dust}"/><circle cx="15" cy="16" r=".5" fill="${T.dust}"/></pattern>`;
 }
@@ -1075,7 +1099,8 @@ function snowCap(T) {
   }
   d += `L0 ${fnum(pts[pts.length - 1][1], 1)}Z`;
   edge += `L0 ${fnum(pts[pts.length - 1][1], 1)}`;
-  return `<path d="${d}" fill="url(#q-snowcap)"/><path d="${edge}" fill="none" stroke="${T.snowCapEdge}" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>`;
+  return `<path d="${edge}" transform="translate(0 2.6)" fill="none" stroke="${T.snowCapShadow}" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<path d="${d}" fill="url(#q-snowcap)"/><path d="${edge}" fill="none" stroke="${T.snowCapEdge}" stroke-width="1.1" stroke-linecap="round" opacity=".85"/>`;
 }
 
 const bgBase = (T) => `<rect width="${W}" height="${H}" fill="${T.bg0}"/>
@@ -1493,6 +1518,8 @@ function nameMarkup(T) {
 <circle cx="${x + 26}" cy="${y + 34}" r="3.4" fill="${T.plateShine}" opacity=".6"/>
 <circle cx="${x + w - 30}" cy="${y + 24}" r="2.2" fill="${T.plateShine}" opacity=".55"/>
 <circle cx="${x + w - 20}" cy="${y + 62}" r="1.5" fill="${T.plateShine}" opacity=".45"/>
+<path d="M${x + 12} ${y + h - 14}Q${x + 10} ${y + 12} ${x + 46} ${y + 7}" fill="none" stroke="${T.plateShine}" stroke-width="2.2" stroke-linecap="round" opacity=".5"/>
+<path d="M${x + w - 16} ${y + 16}Q${x + w - 10} ${y + 22} ${x + w - 18} ${y + 30}" fill="none" stroke="${T.plateShine}" stroke-width="1.5" stroke-linecap="round" opacity=".45"/>
 </g>
 <rect x="${x + e}" y="${y + e}" width="${w - 2 * e}" height="${h - 2 * e}" rx="${rx - e}" fill="none" stroke="url(#q-plate-e)" stroke-width="1.5"/>
 <rect x="${x + 2.5}" y="${y + 2.5}" width="${w - 5}" height="${h - 5}" rx="${rx - 2.5}" fill="none" stroke="${T.plateInner}" stroke-width="1"/>
@@ -1575,8 +1602,8 @@ function bgExtras(T) {
 // ---- v2 static background details: icicles under the snow cap, star sparks, snow dust, soft bokeh ----
 function bgDetails(T) {
   const lt = T.id === 'light';
-  const iceFill = lt ? T.flakeFar : T.snowCapA;
-  const iceOp = lt ? '.62' : '.78';
+  const iceFill = lt ? '#6FB4E4' : T.snowCapA;
+  const iceOp = lt ? '.72' : '.78';
   // icicles hanging from the top snow cap (left of the snowman, clear of the plate and hat)
   const ICICLES = [[12, 9, 4.2], [23, 15, 5.2], [35, 8, 4], [47, 12, 4.6], [138, 10, 4.8], [153, 19, 5.6], [170, 8, 4.2], [188, 16, 5.4], [205, 11, 4.6], [241, 9, 4.4], [277, 12, 4.8], [311, 9, 4.4]];
   const icicles = ICICLES.map(([x, len, w]) =>
@@ -1594,8 +1621,64 @@ function bgDetails(T) {
   ).join('');
   // snow dust specks (deterministic scatter, away from the warm copy zone)
   const DUST = [[352, 64, 1], [372, 178, 1.2], [526, 170, 1.1], [794, 94, 0.9], [822, 220, 1.1], [646, 296, 1], [22, 152, 1], [586, 30, 0.9]];
-  const dust = DUST.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${T.fern}" opacity=".45"/>`).join('');
+  const dust = DUST.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${T.fern}" opacity="${lt ? '.55' : '.45'}"/>`).join('');
   return `<g class="q-bg-details"><g class="q-icicles">${icicles}</g>${flakes}${sparks}${dust}</g>`;
+}
+
+// ---- v9.25 outer icicle row across the whole top edge (y≈0, static) ----
+function outerIcicles(T) {
+  const rnd = rng(881);
+  let d = '', hl = '', x = 7;
+  while (x < W - 8) {
+    const w = 3 + rnd() * 2.6;
+    const len = 4 + rnd() * 12;
+    const tip = x + w / 2 + (rnd() - 0.5) * 1.6;
+    d += `M${fnum(x, 1)} 0h${fnum(w, 1)}L${fnum(tip, 1)} ${fnum(len, 1)}Z`;
+    hl += `M${fnum(x + w * 0.42, 1)} 1v${fnum(Math.max(2, len * 0.55), 1)}`;
+    x += 22 + rnd() * 4;
+  }
+  return `<g class="q-icicles-outer"><path d="${d}" fill="url(#q-icicle)" stroke="${T.icicleEdge}" stroke-width=".55" stroke-linejoin="round"/><path d="${hl}" fill="none" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".78"/></g>`;
+}
+
+// ---- v9.25 static ornaments in the free zones of the 840×336 card ----
+function cardOrnaments(T) {
+  const star4 = (x, y, r, o = '.85') =>
+    `M${x} ${fnum(y - r, 1)}Q${fnum(x + r * 0.18, 2)} ${fnum(y - r * 0.18, 2)} ${x + r} ${y}Q${fnum(x + r * 0.18, 2)} ${fnum(y + r * 0.18, 2)} ${x} ${fnum(y + r, 1)}Q${fnum(x - r * 0.18, 2)} ${fnum(y + r * 0.18, 2)} ${x - r} ${y}Q${fnum(x - r * 0.18, 2)} ${fnum(y - r * 0.18, 2)} ${x} ${fnum(y - r, 1)}Z`;
+  const sparks = [[386, 150, 5], [452, 96, 3.2], [368, 136, 2.6], [508, 132, 3.4], [366, 280, 3.2], [740, 184, 3.6], [756, 266, 3], [19, 232, 3.4], [346, 118, 2.8]];
+  const starPaths = sparks.map(([x, y, r]) => star4(x, y, r)).join('');
+  const crystals = [[482, 116, 6.5, 12, 31], [382, 238, 7.5, 6, 47]];
+  const crystalSvg = crystals.map(([x, y, r, rot, seed]) =>
+    `<g stroke="${T.fern}" stroke-width=".95" stroke-linecap="round" opacity="${T.starOp}">${crystalStar(x, y, r, rot, seed)}</g>`
+  ).join('');
+  const bead = (x, cy, r, tip) =>
+    `<path d="M${x} 6V${cy - r}" stroke="${T.garlandWire}" stroke-width=".9" opacity=".85"/>` +
+    `<circle cx="${x}" cy="${cy}" r="${r}" fill="url(#q-bead)" stroke="rgba(18,28,51,.28)" stroke-width=".6"/><circle cx="${x - r * 0.32}" cy="${cy - r * 0.34}" r="${fnum(r * 0.3, 1)}" fill="#fff" opacity=".85"/>` +
+    `<path d="M${x} ${cy + r}l${tip} ${tip * 1.5}-${tip} ${tip * 1.6}-${tip}-${tip * 1.6}Z" fill="${T.icicleBot}" stroke="${T.icicleEdge}" stroke-width=".4" opacity=".9"/>`;
+  const pendants = bead(15, 34, 4.2, 3.2) + bead(344, 26, 3.4, 2.6);
+  return `<g class="q-card-ornaments">
+<path d="${starPaths}" fill="${T.fern}" opacity=".82"/>
+${crystalSvg}
+${pendants}
+<circle cx="388" cy="154" r="1.1" fill="${T.fern}" opacity=".7"/><circle cx="494" cy="122" r="1.2" fill="${T.fern}" opacity=".7"/><circle cx="378" cy="243" r="1.2" fill="${T.fern}" opacity=".65"/><circle cx="744" cy="188" r="1" fill="${T.fern}" opacity=".7"/>
+</g>`;
+}
+
+// ---- v9.25 liquid-glass double rim + corner glints ----
+function frameMarkup(T) {
+  const lt = T.id === 'light';
+  const ring = (i, sw, stroke) => `<rect x="${i}" y="${i}" width="${fnum(W - 2 * i, 2)}" height="${fnum(H - 2 * i, 2)}" rx="${fnum(RX - i, 2)}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
+  const glint = (d) => `<path d="${d}" fill="none" stroke="${T.rimGlint}" stroke-width="1.6" stroke-linecap="round"/>`;
+  const lp = 5.4, r = 24;
+  return `<g class="q-frame">
+${ring(1, 2, lt ? 'rgba(18,28,51,.34)' : 'url(#q-edge)')}
+${ring(2.7, 1, lt ? 'url(#q-edge)' : T.rimInner)}
+${ring(4.2, lt ? 0.9 : 0.7, T.rimHair)}
+${glint(`M${lp} ${lp + r}Q${lp} ${lp} ${lp + r} ${lp}`)}
+${glint(`M${W - lp - r} ${lp}Q${W - lp} ${lp} ${W - lp} ${lp + r}`)}
+${glint(`M${W - lp} ${H - lp - r}Q${W - lp} ${H - lp} ${W - lp - r} ${H - lp}`)}
+${glint(`M${lp + r} ${H - lp}Q${lp} ${H - lp} ${lp} ${H - lp - r}`)}
+<circle cx="30.5" cy="6.2" r="1.2" fill="${T.rimGlint}" opacity=".9"/><circle cx="${W - 30.5}" cy="6.2" r="1.2" fill="${T.rimGlint}" opacity=".9"/>
+</g>`;
 }
 
 function beamMarkup() {
@@ -1671,8 +1754,6 @@ ${ball(350, 54, .85, g2)}${ball(726, 50, .8, g3)}
 }
 
 // ---- full hero / README card ----
-const FRAME_BORDER = `<rect x="0.75" y="0.75" width="${W - 1.5}" height="${H - 1.5}" rx="${RX - 0.75}" fill="none" stroke="url(#q-edge)" stroke-width="1.5"/>`;
-
 function buildHero(T, mode) {
   const full = mode === 'full';
   const vbH = full ? H : SPLIT;
@@ -1707,6 +1788,8 @@ ${frostLayerList(T).map((l) => l.svg).join('')}
 ${iceDust(T)}
 </g>
 ${snowCap(T)}
+${outerIcicles(T)}
+${cardOrnaments(T)}
 ${copyMarkup(T)}
 ${avatarMarkup(T)}
 ${decorMarkup(T)}
@@ -1717,7 +1800,7 @@ ${full ? traySvg(T) + controlsMarkup(T, true) + trayGlintMarkup(T) : ''}
 ${beamMarkup()}
 </g>
 </g>
-${FRAME_BORDER}
+${frameMarkup(T)}
 ${snowmanMarkup(T)}
 </svg>
 `;
@@ -1812,7 +1895,7 @@ ${bgStrip(T, tile.x0, tile.x1)}
 ${traySvg(T)}
 ${tile.kind !== 'bg' ? controlTile(T, tile) : ''}
 <g id="q-strip-snow">${stripSnow(T, tile)}</g>
-${FRAME_BORDER}
+${frameMarkup(T)}
 </g>
 </svg>
 `;
@@ -1820,8 +1903,8 @@ ${FRAME_BORDER}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
-const README_VER = '-v98';
-const CARD_VER = '-v103';  // cache-bust: hero-card name back to v98 size/gradient + hat/scarf
+const README_VER = '-v99';
+const CARD_VER = '-v104';  // cache-bust: v9.25 unified theme + liquid-glass frame/icicles/ornaments
 function readmeImg(name, widthAttr, alt, ver = README_VER) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${ver}.svg"><img src="assets/${name}-dark${ver}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }

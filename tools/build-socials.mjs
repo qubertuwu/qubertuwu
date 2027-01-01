@@ -136,7 +136,7 @@ function fern(x, y, angle, len, seed, depth = 2) {
   grow(x, y, angle, len, 0, true);
   return levels;
 }
-function fernSvg(levels, color, width, opacities = [0.72, 0.56, 0.42]) {
+function fernSvg(levels, color, width, opacities = [0.72, 0.56, 0.46]) {
   return levels
     .map((segs, i) =>
       segs.length
@@ -312,31 +312,31 @@ const THEMES = {
     decoGlow: 'rgba(255,209,102,.30)',
   },
   light: {
-    bg0: C['snow'],
-    bg1: 'rgba(165,228,255,.72)',
-    bg2: 'rgba(76,195,242,.34)',
-    glowA: 'rgba(255,255,255,.85)',
-    glowB: 'rgba(76,195,242,.14)',
-    vign: 'rgba(76,195,242,.10)',
-    rimA: 'rgba(255,255,255,1)',
-    rimM: 'rgba(18,28,51,.10)',
-    rimB: 'rgba(18,28,51,.24)',
-    inner: 'rgba(18,28,51,.06)',
+    bg0: '#E4F4FF',
+    bg1: '#C4E8FF',
+    bg2: '#9FD9F8',
+    glowA: 'rgba(255,255,255,.55)',
+    glowB: 'rgba(111,180,228,.18)',
+    vign: 'rgba(18,60,110,.10)',
+    rimA: 'rgba(255,255,255,.95)',
+    rimM: 'rgba(18,28,51,.34)',
+    rimB: 'rgba(18,28,51,.34)',
+    inner: 'rgba(255,255,255,.92)',
     top: 'rgba(255,255,255,.96)',
     topBand: 'rgba(255,255,255,.42)',
     side: 'rgba(255,255,255,.58)',
     gloss: 'rgba(255,255,255,.24)',
-    fern: C['ice-500'],
-    star: C['ice-500'],
+    fern: '#4FA9D6',
+    star: '#4FA9D6',
     speck: C['night-700'],
-    twinkle: C['ice-500'],
+    twinkle: '#6FB4E4',
     bokeh: 'rgba(255,255,255,.60)',
-    pillFillA: 'rgba(255,255,255,.94)',
-    pillFillB: 'rgba(255,255,255,.58)',
-    pillRimA: 'rgba(255,255,255,1)',
-    pillRimB: 'rgba(18,28,51,.20)',
-    pillInner: 'rgba(18,28,51,.07)',
-    pillShadow: 'rgba(18,28,51,.20)',
+    pillFillA: 'rgba(255,255,255,.82)',
+    pillFillB: 'rgba(214,240,255,.72)',
+    pillRimA: 'rgba(18,28,51,.26)',
+    pillRimB: 'rgba(18,28,51,.32)',
+    pillInner: 'rgba(18,28,51,.10)',
+    pillShadow: 'rgba(18,60,110,.26)',
     pillGloss: 'rgba(255,255,255,.55)',
     pillGloss2: 'rgba(255,255,255,.32)',
     pillTop: 'rgba(255,255,255,.98)',
@@ -344,15 +344,15 @@ const THEMES = {
     iconFill: C['snow'],
     iconShadow: 'rgba(18,28,51,.50)',
     iconStroke: 'rgba(18,28,51,.88)',
-    snowShade: 'rgba(76,195,242,.95)',
-    snowShadow: 'rgba(76,195,242,.50)',
+    snowShade: '#6FB4E4',
+    snowShadow: '#6FB4E4',
     glint: 'rgba(255,255,255,.82)',
     rib1: 'rgba(76,195,242,.22)',
     rib2: 'rgba(255,255,255,.85)',
-    snowTop: C['snow'],
-    snowBot: 'rgba(165,228,255,.88)',
-    snowEdge: 'rgba(76,195,242,.42)',
-    flake: C['ice-500'],
+    snowTop: '#FFFFFF',
+    snowBot: '#D6ECFF',
+    snowEdge: 'rgba(18,60,110,.28)',
+    flake: '#FFFFFF',
     decoGold: C['amber'],
     decoRed: C['moroz'],
     decoLeaf: C['ice-500'],
@@ -674,7 +674,7 @@ ${rimMarkup(T)}
 </svg>`;
 }
 
-const TILE_VER = 'v13';
+const TILE_VER = 'v14';
 
 function readmeImg(name, pct, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light-${TILE_VER}.svg"><img src="assets/${name}-dark-${TILE_VER}.svg" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;

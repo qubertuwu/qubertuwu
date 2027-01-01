@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the animated Projects README banner (dark + light, v14).
+"""Build the animated Projects README banner (dark + light, v15).
 
 Redesign in the About me v5 / Tech stack v3 language: 840x450 canvas with a
 10px transparent strip on top (iced glass window 840x440, r28), deep winter
@@ -33,6 +33,10 @@ v13 edge dressing: the side margins now carry hanging ornament strings (baubles,
 star, crystal snowflake), vertical fairy-light strings down both window borders,
 snow-laden pines in the lower corners, large frost snowflakes and twinkling
 sparkle stars.
+v15: unified light glass theme (v9.25) — blue ice base gradient
+(#E4F4FF -> #C4E8FF -> #9FD9F8), translucent glass cards/chips
+(not pure #FFFFFF), stronger navy outlines and blue frost; renamed
+outputs to v15 (about defs now come from about-*-v7.svg).
 v14: much denser snowfall (72 drifting dots in three layers plus 28 falling
 crystal snowflakes), and the banner is also emitted as two seamless 420 px
 halves (projects-{dark,light}-{left,right}-v14.svg) so the README can wrap the
@@ -43,7 +47,7 @@ chips and links) shaped by tools/shape-projects-text.py.  Village defs
 (q-horizon, q-bg-decor, q-pine, q-gift, ...) are reused from the generated
 About v5 asset of the same theme so both banners stay pixel-consistent.
 
-Writes assets/projects-{dark,light}-v13.svg, -left/-right halves and data/readme-projects.html.
+Writes assets/projects-{dark,light}-v15.svg, -left/-right halves and data/readme-projects.html.
 CSS keyframes only; no fonts, scripts, SMIL or external resources.
 """
 import json
@@ -55,9 +59,9 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "assets")
-VER = "v14"
+VER = "v15"
 TEXT = json.load(open(os.path.join(ROOT, "data/projects-text-shapes.json"), encoding="utf-8"))
-ABOUT = {t: open(os.path.join(OUT, "about-%s-v6.svg" % t), encoding="utf-8").read()
+ABOUT = {t: open(os.path.join(OUT, "about-%s-v7.svg" % t), encoding="utf-8").read()
          for t in ("dark", "light")}
 
 TITLE = "Qubert — Projects"
@@ -131,30 +135,30 @@ DARK = dict(
 
 LIGHT = dict(
     theme="light",
-    bg0="#F2FBFF", bg1="rgba(165,228,255,.72)", bg2="rgba(76,195,242,.34)",
-    glow="rgba(255,255,255,.9)", glow2="rgba(76,195,242,.14)",
-    sheen="rgba(255,255,255,.55)", topBand="rgba(255,255,255,.42)",
+    bg0="#E4F4FF", bg1="#C4E8FF", bg2="#9FD9F8",
+    glow="rgba(255,255,255,.62)", glow2="rgba(76,195,242,.14)",
+    sheen="rgba(255,255,255,.42)", topBand="rgba(255,255,255,.42)",
     rib1="rgba(76,195,242,.16)", rib2="rgba(165,228,255,.20)",
-    cardGlass="#FFFFFF",
+    cardGlass="rgba(255,255,255,.82)",
     title="#0C2949", body="#123354",
     gold="#8A5A0B", violet="#5737BE",
     linkGold="#8A5A0B", linkViolet="#5737BE",
     chipText="#1F3F63", count="#0C2949",
-    divider="rgba(76,195,242,.36)",
+    divider="rgba(18,60,110,.28)",
     dotGold="#E08A00", dotViolet="#6C4BE0",
-    tileGoldStroke="rgba(199,141,25,.78)", tileVioletStroke="rgba(110,82,220,.72)",
+    tileGoldStroke="rgba(199,141,25,.80)", tileVioletStroke="rgba(110,82,220,.76)",
     iconGold="#99630A", iconViolet="#5536BE",
     starA="#F8C653", starB="#E08A00",
-    capEdge="rgba(76,195,242,.45)", capHi="rgba(255,255,255,.95)",
-    capSh=("rgba(18,28,51,.22)", "rgba(18,28,51,.09)", "rgba(18,28,51,0)"),
-    rim=("rgba(255,255,255,1)", "rgba(242,251,255,.9)", "rgba(124,180,220,.42)",
-         "rgba(76,195,242,.42)", "rgba(18,28,51,.22)"),
-    pillStroke="rgba(76,195,242,.5)", pillShadow="rgba(18,28,51,.16)",
-    chipBg="#FFFFFF",
+    capEdge="rgba(18,60,110,.30)", capHi="rgba(255,255,255,.95)",
+    capSh=("rgba(18,60,110,.28)", "rgba(18,60,110,.12)", "rgba(18,60,110,0)"),
+    rim=("rgba(255,255,255,.95)", "rgba(214,240,255,.82)", "rgba(76,140,200,.5)",
+         "rgba(18,28,51,.28)", "rgba(18,28,51,.34)"),
+    pillStroke="rgba(18,28,51,.30)", pillShadow="rgba(18,28,51,.22)",
+    chipBg="rgba(255,255,255,.82)",
     snowDot="#FFFFFF", stump="#8A5A3C",
-    smA="#FFFFFF", smB="#CFE7F8", smHat="#27466E", smScarf="#E4572E",
+    smA="#FFFFFF", smB="#BFE0F5", smHat="#27466E", smScarf="#E4572E",
     spark="#FFFFFF", sparkGold="#F2B544",
-    frost="#6FB4E4", fernOp=0.60, iceBot="#8CC8EC", crack="#5BA6D6",
+    frost="#4FA9D6", fernOp=0.62, iceBot="#6FB4E4", crack="#4FA9D6",
 )
 
 # ---------------------------------------------------------------------------
@@ -407,8 +411,8 @@ def defs(p, theme):
         a(rad("j-tintGold", [(0, "rgba(255,209,102,.30)"), (0.55, "rgba(255,209,102,.10)"), (1, "rgba(255,209,102,0)")]))
         a(rad("j-tintViolet", [(0, "rgba(139,124,255,.34)"), (0.55, "rgba(139,124,255,.11)"), (1, "rgba(139,124,255,0)")]))
     else:
-        a(lin("j-card", [(0, "rgba(255,255,255,.98)"), (0.3, "rgba(246,252,255,.93)"),
-                         (0.68, "rgba(226,244,255,.88)"), (1, "rgba(204,235,252,.82)")]))
+        a(lin("j-card", [(0, "rgba(255,255,255,.82)"), (0.3, "rgba(240,250,255,.80)"),
+                         (0.68, "rgba(224,243,255,.76)"), (1, "rgba(214,240,255,.72)")]))
         a(rad("j-tintGold", [(0, "rgba(255,214,130,.62)"), (0.55, "rgba(255,232,186,.22)"), (1, "rgba(255,236,200,0)")]))
         a(rad("j-tintViolet", [(0, "rgba(196,178,255,.58)"), (0.55, "rgba(220,210,255,.20)"), (1, "rgba(230,224,255,0)")]))
     a(lin("j-rim", [(0, p["rim"][0]), (0.2, p["rim"][1]), (0.46, p["rim"][2]), (0.72, p["rim"][3]), (1, p["rim"][4])], 0, 0, 1, 1))
@@ -417,8 +421,8 @@ def defs(p, theme):
         a(rad("j-haloGold", [(0, "#FFD166", 0.24), (0.55, "#FFD166", 0.09), (1, "#FFD166", 0)]))
         a(rad("j-haloViolet", [(0, "#9B87FF", 0.28), (0.55, "#9B87FF", 0.11), (1, "#9B87FF", 0)]))
     else:
-        a(rad("j-haloGold", [(0, "#FFD166", 0.34), (0.55, "#FFD166", 0.12), (1, "#FFD166", 0)]))
-        a(rad("j-haloViolet", [(0, "#B9A5FF", 0.36), (0.55, "#B9A5FF", 0.13), (1, "#B9A5FF", 0)]))
+        a(rad("j-haloGold", [(0, "#FFD166", 0.30), (0.55, "#FFD166", 0.10), (1, "#FFD166", 0)]))
+        a(rad("j-haloViolet", [(0, "#B9A5FF", 0.32), (0.55, "#B9A5FF", 0.11), (1, "#B9A5FF", 0)]))
     if theme == "dark":
         rimGold = [(0, "#FFF9E3"), (0.32, "#FFD166"), (0.68, "#D99A1E"), (1, "#FFE8A6")]
         rimViolet = [(0, "#F8F3FF"), (0.32, "#CDBBFF"), (0.68, "#8A6CF0"), (1, "#E7DEFF")]
@@ -441,7 +445,8 @@ def defs(p, theme):
     a(lin("j-iceRefl", [(0, "rgba(76,195,242,.18)" if theme == "dark" else "rgba(76,195,242,.16)"),
                         (1, "rgba(76,195,242,0)")], 0, 1, 0, 0))
     a(lin("j-bot", [(0, "rgba(76,195,242,0)"), (0.5, "rgba(76,195,242,.5)" if theme == "dark" else "rgba(76,195,242,.38)"), (1, "rgba(76,195,242,0)")], 0, 0, 1, 0))
-    a(lin("j-cap", [(0, "rgba(242,251,255,.98)"), (0.5, "rgba(242,251,255,.92)"), (1, "rgba(196,230,250,.76)")]))
+    a(lin("j-cap", [(0, "rgba(242,251,255,.98)"), (0.5, "rgba(242,251,255,.92)"), (1, "rgba(196,230,250,.76)")]) if theme == "dark" else
+      lin("j-cap", [(0, "#FFFFFF"), (0.5, "rgba(255,255,255,.95)"), (1, "rgba(214,240,255,.88)")]))
     a(lin("j-capSh", [(0, p["capSh"][0]), (0.55, p["capSh"][1]), (1, p["capSh"][2])]))
     a(lin("j-iceGrad", [(0, "#FFFFFF"), (1, "#A5E4FF")]))
     # freeze / rime gradients (adapted from the Frozen Ice Station palette)
@@ -463,14 +468,14 @@ def defs(p, theme):
     a(lin("j-frostB", [(0, "rgba(255,255,255,.46)" if theme == "dark" else "rgba(255,255,255,.9)"),
                        (0.6, "rgba(230,247,255,.13)" if theme == "dark" else "rgba(230,247,255,.34)"),
                        (1, "rgba(255,255,255,0)")], 0, 1, 0, 0))
-    a(lin("j-chip", [(0, "rgba(190,228,255,.16)" if theme == "dark" else "rgba(255,255,255,.94)"),
-                     (1, "rgba(12,24,46,.44)" if theme == "dark" else "rgba(222,241,255,.88)")]))
-    a(lin("j-pill", [(0, "rgba(190,228,255,.18)" if theme == "dark" else "rgba(255,255,255,.96)"),
-                     (1, "rgba(12,24,46,.52)" if theme == "dark" else "rgba(224,242,255,.9)")]))
-    a(lin("j-tileGold", [(0, "rgba(255,209,102,.22)" if theme == "dark" else "rgba(255,244,214,.97)"),
-                         (1, "rgba(255,209,102,.05)" if theme == "dark" else "rgba(255,224,160,.74)")]))
-    a(lin("j-tileViolet", [(0, "rgba(180,164,255,.24)" if theme == "dark" else "rgba(238,233,255,.97)"),
-                           (1, "rgba(180,164,255,.06)" if theme == "dark" else "rgba(211,200,255,.78)")]))
+    a(lin("j-chip", [(0, "rgba(190,228,255,.16)" if theme == "dark" else "rgba(255,255,255,.82)"),
+                     (1, "rgba(12,24,46,.44)" if theme == "dark" else "rgba(214,240,255,.72)")]))
+    a(lin("j-pill", [(0, "rgba(190,228,255,.18)" if theme == "dark" else "rgba(255,255,255,.82)"),
+                     (1, "rgba(12,24,46,.52)" if theme == "dark" else "rgba(214,240,255,.72)")]))
+    a(lin("j-tileGold", [(0, "rgba(255,209,102,.22)" if theme == "dark" else "rgba(255,242,210,.88)"),
+                         (1, "rgba(255,209,102,.05)" if theme == "dark" else "rgba(255,220,150,.76)")]))
+    a(lin("j-tileViolet", [(0, "rgba(180,164,255,.24)" if theme == "dark" else "rgba(232,226,255,.88)"),
+                           (1, "rgba(180,164,255,.06)" if theme == "dark" else "rgba(206,194,255,.76)")]))
     a(lin("j-starGrad", [(0, p["starA"]), (1, p["starB"])]))
     a(rad("j-bulbHalo", [(0, "rgba(255,246,216,.62)"), (1, "rgba(255,246,216,0)")]))
     a(rad("j-windowGlow", [(0, "rgba(255,201,90,.55)"), (1, "rgba(255,201,90,0)")]))
@@ -1017,8 +1022,7 @@ def card(p, c, rng):
     s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 290))
     s.append('<rect x="%s" y="%s" width="%s" height="26" rx="13" fill="url(#j-chip)" stroke="%s" stroke-width="1"/>' % (
         f(sx), f(sy), f(sw_), "rgba(255,217,140,.7)" if c["accent"] == "gold" and dark else
-        ("rgba(205,191,255,.7)" if c["accent"] == "violet" and dark else
-         ("rgba(199,141,25,.75)" if c["accent"] == "gold" else "rgba(110,82,220,.72)"))))
+        ("rgba(205,191,255,.7)" if c["accent"] == "violet" and dark else "rgba(18,28,51,.28)")))
     s.append('<path d="%s" transform="translate(%s %s)" fill="url(#j-starGrad)"/>' % (star_d(5.0, 0.46), f(sx + 15), f(sy + 13)))
     s.append(T("count", c["stars"], sx + 24, sy + 16.6, p["count"]))
     s.append('</g>')
@@ -1040,8 +1044,7 @@ def card(p, c, rng):
         s.append('<g class="j-pop" style="--d:%sms">' % (c["delay"] + 410 + i * 55))
         s.append('<rect x="%s" y="%s" width="%s" height="24" rx="12" fill="url(#j-chip)" stroke="%s" stroke-width="1"/>' % (
             f(cx), f(cy), f(cw), "rgba(255,217,140,.55)" if gold and dark else
-            ("rgba(205,191,255,.55)" if not gold and dark else
-             ("rgba(199,141,25,.68)" if gold else "rgba(110,82,220,.62)"))))
+            ("rgba(205,191,255,.55)" if not gold and dark else "rgba(18,28,51,.28)")))
         if dot:
             s.append('<circle cx="%s" cy="%s" r="2.1" fill="%s"/>' % (f(cx + 9), f(cy + 12), p[c["dot"]]))
             s.append(T("chip", label, cx + 15, cy + 15.9, p["chipText"]))
@@ -1392,16 +1395,18 @@ def frame_dressing(p, rng):
     s = []
     # frost ferns in the corners
     dark = p["theme"] == "dark"
-    fcol = "#D8F1FF" if dark else "#6FB4E4"
-    fop = 0.62 if dark else 0.55
+    fcol = "#D8F1FF" if dark else "#4FA9D6"
+    fop = 0.62 if dark else 0.62
     s.append(frost_fern(12, 22, 24, 0.95, fcol, fop, 1.05))
     s.append(frost_fern(828, 22, 156, 0.95, fcol, fop, 1.05))
     s.append(frost_fern(11, 438, -22, 0.72, fcol, fop * 0.7, 0.95))
     s.append(frost_fern(829, 438, 202, 0.72, fcol, fop * 0.7, 0.95))
     # outer window rim + inner hairline + top highlight line
-    s.append('<rect x="1" y="11" width="838" height="438" rx="27" fill="none" stroke="url(#j-rim)" stroke-width="1.6"/>')
-    s.append('<rect x="3.2" y="13.2" width="833.6" height="433.6" rx="25" fill="none" stroke="%s" stroke-width="1"/>' % (
-        "rgba(242,251,255,.08)" if dark else "rgba(18,28,51,.06)"))
+    s.append('<rect x="1" y="11" width="838" height="438" rx="27" fill="none" stroke="%s" stroke-width="1.6"/>' % (
+        "rgba(242,251,255,.32)" if dark else "rgba(18,28,51,.34)"))
+    s.append('<rect x="2.4" y="12.4" width="835.2" height="435.2" rx="25.6" fill="none" stroke="url(#j-rim)" stroke-width="1.2"/>')
+    s.append('<rect x="3.6" y="13.6" width="832.8" height="432.8" rx="24.4" fill="none" stroke="%s" stroke-width="1"/>' % (
+        "rgba(242,251,255,.08)" if dark else "rgba(255,255,255,.92)"))
     s.append('<path d="M30 11.4H810" fill="none" stroke="rgba(242,251,255,.82)" stroke-width="1.6" opacity="%s"/>' % ("0.5" if dark else "0.95"))
     return "".join(s)
 
