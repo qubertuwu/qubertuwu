@@ -850,3 +850,19 @@ Feedback: «вот эти игрушки поправь» (скриншот ни
 - **Проверки:** `python3 tools/activity/qa.py` — ALL CHECKS PASSED (тёмная min 4.7, светлая min 5.1; future 3.89+/2.88+; cap shadow ok; 53 ссылки/тему, 19 `@keyframes`/204 узла). rsvg-рендер 1680×960 на фоне GitHub: углы прозрачные/скруглённые, рамка видна в тёмной и светлой темах. Локальный Playwright: 106 HTML-хитов, 0 SVG-ссылок, тултип, Blizzard → 84, клик открывает `?tab=stars`, 0 ошибок.
 - **Validation:** XML ok, 53 unique links per theme, 0 duplicate ids / dangling refs, no `<text>/<script>/<foreignObject>/SMIL`; `python3 tools/activity/qa.py` passes all checks (one anti-alias edge warning allowed); build is deterministic; GitHub Actions workflow `.github/workflows/activity.yml` runs fetch → build → QA twice a day (05:43 / 17:43 UTC) and on `workflow_dispatch`.
 - **Figma:** файл «Qubert — GitHub Activity Banner — v6 FINAL», fileKey `4wpDogi7qtVmbbWkbP1EHB`, узел `1-2` — https://www.figma.com/design/4wpDogi7qtVmbbWkbP1EHB?node-id=1-2.
+
+### Banner v9.24 — GitHub activity v7: одна тема с Projects, стекло, игрушки, расписание (01.01.2027)
+
+Обратная связь: «вот сравни нужен отступ между ними замерзание такое же шрифт такой же и справа снизу баг цвета пофиксить а так жеигрушки правильно размешать с гирляндой и жидкое стекло подправить и весь текс чтоб он не багался и ровно стоял» (уточнение: «Зазор между баннерами»).
+
+- **Зазор в README:** перед блоком activity добавлен спейсер `<div align="center">&nbsp;</div>` (строка 16) — ровно 24 px между баннерами, как у остальных (коммит `b7a71a5`, замерено на живой странице).
+- **Шрифт как в Projects:** title `golos600` 31 px ls 0 (был `unb600` 33 / −0.66), значения плиток `golos600` 34 px ls 0 (был `unb600` 34 / −0.68); `HEAD_SIZE` 33→31.
+- **Ровные подписи:** `TILE_LABEL_SLOT = 144` (TW 172 − 2×14) + авто-shrink в `build.mjs` для `tile\d-label` (кап 11 px) и жёсткая проверка переполнения; `tile3-label` «Contributions this year» ужат с 153.9 до ≤144 px. QA проверяет `label.x + label.w ≤ tile.x + 158`.
+- **Баг цвета справа снизу:** тёплое оранжевое пятно (`qa-warm`, `qa-winWarm`, тёплые концы `cardRim`/`qa-rimG`) перекрашено в холодное ледяное свечение в обеих темах — коричневое пятно на тёмной странице GitHub убрано.
+- **Замерзание как в Projects:** новая `cardIcicles()` — 34 сосульки по внешнему верхнему краю карточки (y 1.2, шаг 24 px, под `qa-cardclip`), итого 62 `icicle` на тему; 6 усиленных морозных папоротников по углам (`outerFerns`, длины 50/44/34).
+- **Игрушки и гирлянда:** гирлянда и шары подвешены к верхнему морозному краю карточки (`topFrom: 1.4` + крепления-кристаллы на y 2.6 в `decor.mjs`) вместо парения в воздухе; в нижней полосе — «деревня» по центру (2 мини-ёлочки + 2 подарка `gIce`/`gGold`), всего 4 `mini-gift` и 2 `tree-star`.
+- **Жидкое стекло:** ярче градиентный рим окна (`stroke-width` 2.6), угловые блики-дуги `winSpecHi`, двойная внутренняя кромка `glassEdge`, верхние блики плиток 2 px и нижняя кромка 1.8 px.
+- **Расписание (коммит `12a6d74`):** cron workflow `0 18,6 * * *` (= 00:00 и 12:00 Asia/Omsk), env `ACTIVITY_TZ: Asia/Omsk`, `fetch-activity.mjs` считает «today» через `Intl.DateTimeFormat('en-CA', {timeZone})` вместо UTC.
+- **Актуальные ассеты:** `assets/activity-{dark,light}-v7.svg` (840×480, 324 422 / 324 376 Б ≈ 317 KiB, бюджет поднят до 330 KiB), `docs/activity.html` (638 327 Б), `index.html` (503 541 Б); старые `activity-*-v6.svg` удалены, README/workflow переведены на v7.
+- **Проверки:** `python3 tools/activity/qa.py` — ALL CHECKS PASSED (icicles 62, flakes 103, sparks 67, mini-gifts 4, 53 ссылки/тему, 19 `@keyframes`/204 узла; единственный WARN — AA-край dark leg2-pct 2.19). Живой README: htmlpreview 200, raw v7 ассеты 200.
+- **Figma:** захват v7 не выполнялся (лимит Starter); остаётся файл v6 `4wpDogi7qtVmbbWkbP1EHB`.

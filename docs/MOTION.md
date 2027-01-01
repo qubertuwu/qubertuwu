@@ -563,3 +563,10 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Motion unchanged from v5:** 19 `@keyframes` / 204 animated nodes per theme; `prefers-reduced-motion: reduce` disables all. `compose()` wraps every layer in `<g clip-path="url(#qa-cardclip)">` and adds static `card-rim` frames above the clipped content.
 - **Interactive page:** htmlpreview-compatible HTML overlay anchors (`<a class="qa-hit">`, 106 total) unchanged; live checks after deploy: tooltip, Blizzard → 84 snowflakes, real click opens GitHub, 0 errors.
 - **Figma:** «Qubert — GitHub Activity Banner — v6 FINAL», fileKey `4wpDogi7qtVmbbWkbP1EHB`, node `1-2` — https://www.figma.com/design/4wpDogi7qtVmbbWkbP1EHB?node-id=1-2.
+
+## Appendix — Banner v9.24 motion — GitHub activity v7
+
+- **Assets:** `assets/activity-{dark,light}-v7.svg` (840×480, 324 422 / 324 376 Б); `docs/activity.html` 638 327 Б; `index.html` 503 541 Б.
+- **Motion unchanged from v6:** 19 `@keyframes` / 204 animated nodes per theme, `prefers-reduced-motion: reduce` disables all. The hanging ornaments/swag are now attached to the frozen top edge (static `topFrom: 1.4` strings + crystal hooks at y 2.6); the 34 outer card-edge icicles (`cardIcicles`) and the 6 outer ferns are static.
+- **Interactive page:** htmlpreview-compatible HTML overlay anchors (106 total) unchanged; 53 links per theme.
+- **Schedule:** `.github/workflows/activity.yml` runs at `0 18,6 * * *` UTC = 00:00 / 12:00 Asia/Omsk with `ACTIVITY_TZ: Asia/Omsk`.
