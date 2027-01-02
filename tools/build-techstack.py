@@ -27,7 +27,7 @@ NS = 'http://www.w3.org/2000/svg'
 N = '{' + NS + '}'
 ET.register_namespace('', NS)
 
-VER = 'v6'
+VER = 'v7'
 ALT = ('Tech stack: C#, C++, Python, Rust, Java; Electron, Lua, CSS, Bash; Linux, CachyOS, NixOS; '
        'Gemini 4 Neon, Carbon, Helium; Git, GitHub Actions, Figma, Blender. '
        'Animated winter banner with falling snow, glowing ornaments and a shining tree star.')
@@ -218,7 +218,7 @@ CSS = (
     '@keyframes q-halo{from{opacity:.45}to{opacity:1}}'
     '@keyframes q-sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}'
     '@keyframes q-star{from{opacity:.72;transform:scale(.94)}to{opacity:1;transform:scale(1.07)}}'
-    '@media (max-width:600px){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}'
+    '@media (max-width:388px){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}'
     '@media (prefers-reduced-motion:reduce){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}'
 )
 

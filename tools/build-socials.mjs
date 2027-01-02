@@ -380,6 +380,18 @@ for (const s of SOCIALS) {
 }
 
 // ---- tiles ----
+// Per-tile mobile cutoff (CSS px of the rendered image). Measured live: phones
+// <=460 CSS px stay below the threshold, desktop >=768 CSS px stay above it.
+const TILE_MOBILE_PX = {
+  'bg-a': 73.88,
+  telegram: 75.67,
+  'gap-telegram': 4.555,
+  channel: 92.98,
+  'gap-channel': 4.555,
+  discord: 57.44,
+  'gap-discord': 73.88,
+  'bg-b': 73.88
+};
 const TILES = [];
 {
   let prev = 0;
@@ -595,7 +607,7 @@ function animatedPill(T, s, i) {
 }
 
 // ---- SVG builders ----
-const css = (mobileW = 600) => `
+const css = (mobileW = 388) => `
 .q-scene{animation:q-scenein 520ms ease both}
 .q-pop{animation:q-pop 560ms cubic-bezier(.22,.8,.24,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
 .q-medin{animation:q-medin 460ms cubic-bezier(.22,.8,.24,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
@@ -664,7 +676,7 @@ function buildTile(T, tile) {
   const idx = social ? SOCIALS.indexOf(social) : 0;
   const decorSide = tile.kind === 'bg' && tile.x1 - tile.x0 >= 100 ? (tile.x0 < W / 2 ? 'left' : 'right') : null;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${FH}" viewBox="${tile.x0} 0 ${w} ${FH}"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'}>
-<defs><clipPath id="s-tile">${tileClip(tile)}</clipPath>${defs(T, social ? [social.label] : [], social, false, decorSide)}<style><![CDATA[${css(100)}]]></style></defs>
+<defs><clipPath id="s-tile">${tileClip(tile)}</clipPath>${defs(T, social ? [social.label] : [], social, false, decorSide)}<style><![CDATA[${css(TILE_MOBILE_PX[tile.name] ?? 100)}]]></style></defs>
 <g transform="translate(0 ${PAD_TOP})"><g clip-path="url(#s-tile)">
 <g class="q-anim q-bg">${bgMarkup(T, decorSide)}</g>
 ${social ? `<g class="q-anim q-pop" style="--d:${60 + idx * 80}ms"><g class="q-anim q-float" style="--fd:${(4.8 + idx * 0.6).toFixed(1)}s;--fl:${(-idx * 0.9).toFixed(1)}s">${pillSvg(T, social, idx)}</g></g>` : ''}
@@ -675,7 +687,7 @@ ${rimMarkup(T)}
 </svg>`;
 }
 
-const TILE_VER = 'v15';
+const TILE_VER = 'v16';
 
 function readmeImg(name, pct, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light-${TILE_VER}.svg"><img src="assets/${name}-dark-${TILE_VER}.svg" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;

@@ -809,13 +809,13 @@ function blinkKeyframes(sel) {
 }
 
 // controls share the socials' language: soft pop-in, gentle idle bob, periodic glass glint sweep
-const controlCss = () => `.q-ctl{transform-box:fill-box;transform-origin:center;animation:q-ctl-in 680ms ${POP} both,q-ctl-float var(--fdur,4.8s) ease-in-out infinite alternate;animation-delay:var(--d,0ms),calc(var(--d,0ms) + 720ms)}
+const controlCss = (mobileW = 388) => `.q-ctl{transform-box:fill-box;transform-origin:center;animation:q-ctl-in 680ms ${POP} both,q-ctl-float var(--fdur,4.8s) ease-in-out infinite alternate;animation-delay:var(--d,0ms),calc(var(--d,0ms) + 720ms)}
 @keyframes q-ctl-in{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes q-ctl-float{from{translate:0 -1.4px}to{translate:0 1.4px}}
 .q-glint{opacity:0;animation:q-glint var(--gs,7.4s) linear infinite;animation-delay:var(--gd,0s)}
 @keyframes q-glint{0%{transform:translateX(-30px);opacity:0}5%{opacity:.5}16%{transform:translateX(var(--gw,240px));opacity:.5}22%,100%{transform:translateX(var(--gw,240px));opacity:0}}
 @media (prefers-reduced-motion:reduce){.q-ctl,.q-glint{animation:none !important}.q-glint{opacity:0 !important}}
-@media (max-width:78px){.q-ctl,.q-glint{animation:none !important}.q-glint{opacity:0 !important}}
+@media (max-width:${mobileW}px){.q-ctl,.q-glint{animation:none !important}.q-glint{opacity:0 !important}}
 `;
 
 function css() {
@@ -876,7 +876,7 @@ ${controlCss()}
 .q-freeze{animation:q-freeze 12s ease-in-out 300ms infinite both;transform-box:fill-box;transform-origin:center}
 @keyframes q-freeze{0%{opacity:.08;transform:scale(1.1)}22%{opacity:1;transform:scale(1)}74%{opacity:1;transform:scale(1)}100%{opacity:.08;transform:scale(1.03)}}
 
-@media (max-width:600px){
+@media (max-width:388px){
   .q-anim,[class^="q-"],[class*=" q-"]{animation:none !important}
   .q-type-anim{display:none !important}
   .q-type-static{display:inline !important}
@@ -1814,15 +1814,15 @@ ${snowmanMarkup(T)}
 
 // ---- README strip tiles (static crops of the same 840×420 artwork) ----
 const TILES = [
-  { name: 'bg-a', x0: 0, x1: 53, kind: 'bg' },
-  { name: 'projects', x0: 53, x1: 229, kind: 'btnProjects' },
-  { name: 'contact', x0: 229, x1: 359, kind: 'btnContact' },
-  { name: 'csharp', x0: 359, x1: 438, kind: 'chip', chip: 'csharp' },
-  { name: 'rust', x0: 438, x1: 522, kind: 'chip', chip: 'rust' },
-  { name: 'cpp', x0: 522, x1: 600, kind: 'chip', chip: 'cpp' },
-  { name: 'python', x0: 600, x1: 702, kind: 'chip', chip: 'python' },
-  { name: 'java', x0: 702, x1: 811, kind: 'chip', chip: 'java' },
-  { name: 'bg-b', x0: 811, x1: 840, kind: 'bg' }
+  { name: 'bg-a', x0: 0, x1: 53, kind: 'bg', mobileW: 24.16 },
+  { name: 'projects', x0: 53, x1: 229, kind: 'btnProjects', mobileW: 80.23 },
+  { name: 'contact', x0: 229, x1: 359, kind: 'btnContact', mobileW: 59.28 },
+  { name: 'csharp', x0: 359, x1: 438, kind: 'chip', chip: 'csharp', mobileW: 36 },
+  { name: 'rust', x0: 438, x1: 522, kind: 'chip', chip: 'rust', mobileW: 38.3 },
+  { name: 'cpp', x0: 522, x1: 600, kind: 'chip', chip: 'cpp', mobileW: 35.57 },
+  { name: 'python', x0: 600, x1: 702, kind: 'chip', chip: 'python', mobileW: 46.49 },
+  { name: 'java', x0: 702, x1: 811, kind: 'chip', chip: 'java', mobileW: 49.71 },
+  { name: 'bg-b', x0: 811, x1: 840, kind: 'bg', mobileW: 13.2 }
 ];
 // integer percent widths ×100 that sum to exactly 10000 (basis points)
 function tileWidthsBp() {
@@ -1869,10 +1869,10 @@ const STRIP_SNOW = (() => {
   }
   return out;
 })();
-const stripSnowCss = () => `.q-strip-fall{animation:q-strip-fall var(--fd,9s) linear infinite;animation-delay:var(--dl,0s)}
+const stripSnowCss = (mobileW = 388) => `.q-strip-fall{animation:q-strip-fall var(--fd,9s) linear infinite;animation-delay:var(--dl,0s)}
 @keyframes q-strip-fall{from{transform:translateY(-32px)}to{transform:translateY(104px)}}
 @media (prefers-reduced-motion:reduce){.q-anim{animation:none !important}}
-@media (max-width:78px){.q-anim{animation:none !important}}`;
+@media (max-width:${mobileW}px){.q-anim{animation:none !important}}`;
 function stripSnow(T, tile) {
   const colors = { far: T.flakeFar, mid: T.flakeMid, near: T.flakeNear };
   const op = { far: 0.46, mid: 0.68, near: 0.9 };
@@ -1895,7 +1895,7 @@ ${keys.length ? keys.map((k) => glyphDefsFor([k])).join('') : ''}
 ${tile.kind === 'chip' ? iconDefs([tile.chip]) + chipDefs(T) : ''}
 ${miniFlake()}
 ${tile.kind !== 'bg' ? controlDefs(T) : ''}
-<style><![CDATA[${tile.kind !== 'bg' ? controlCss() : ''}${stripSnowCss()}]]></style>
+<style><![CDATA[${tile.kind !== 'bg' ? controlCss(tile.mobileW) : ''}${stripSnowCss(tile.mobileW)}]]></style>
 </defs>
 <g clip-path="url(#q-tile)">
 ${bgStrip(T, tile.x0, tile.x1)}
@@ -1910,8 +1910,8 @@ ${frameMarkup(T)}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
-const README_VER = '-v100';
-const CARD_VER = '-v105';  // cache-bust: v9.25 unified theme + liquid-glass frame/icicles/ornaments
+const README_VER = '-v101';
+const CARD_VER = '-v106';  // cache-bust: v9.27 calibrated mobile width threshold (388px) — desktop unaffected
 function readmeImg(name, widthAttr, alt, ver = README_VER) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${ver}.svg"><img src="assets/${name}-dark${ver}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }

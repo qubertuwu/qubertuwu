@@ -582,3 +582,10 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 
 - Every README SVG now carries a `@media (max-width: Npx)` block that disables animations (`animation:none!important`) below phone width: 600px for full-width banners (hero-card/hero, techstack v6, about v8, activity v8), 300px for projects v16 halves, 100px for socials v15 tiles, 78px for strip v100 tiles. Hero also swaps the SMIL typewriter for the static slogan under 600px.
 - Desktop motion is unchanged (hero 28 keyframes/143 nodes, techstack 25/154, about 22/85, projects 17/225 per half, activity 19/204, socials 19 per document, strip snow + control); `prefers-reduced-motion` rules unchanged.
+
+## Appendix — Banner v9.27 motion — desktop restored, calibrated phone cutoffs
+
+- v9.26 cutoffs were too aggressive: GitHub's README content column shrinks to 530–590px at desktop windows ≤~1035 CSS px, so `max-width:600px` / `300px` cut animation on real desktops. Recalibrated against live widths between phone (460px viewport: full banners 378px, project halves 189px) and the narrowest desktop layout (768px viewport: full 398px, halves 199px).
+- New cutoffs (CSS px of the rendered image): full banners (hero-card/hero, about, techstack, activity) **388**; projects halves **194**; socials tiles — bg-a/gap-discord 73.88, telegram 75.67, gap-telegram/gap-channel 4.555, channel 92.98, discord 57.44; strip tiles — bg-a 24.16, bg-b 13.2, contact 59.28, cpp 35.57, csharp 36, java 49.71, projects 80.23, python 46.49, rust 38.3.
+- Chromium rounds the image viewport width used by media queries to whole CSS px; all phone cases still match and all desktop cases stay above the cutoffs (verified with per-asset probes and frame-diff runs). Desktop keyframes/animations are unchanged; `prefers-reduced-motion` rules unchanged.
+- Assets: hero-card v106, strip v101, socials v16, about v9, projects v17, techstack v7, activity v9.

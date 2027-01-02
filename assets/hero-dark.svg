@@ -56,13 +56,13 @@
 .q-glint{opacity:0;animation:q-glint var(--gs,7.4s) linear infinite;animation-delay:var(--gd,0s)}
 @keyframes q-glint{0%{transform:translateX(-30px);opacity:0}5%{opacity:.5}16%{transform:translateX(var(--gw,240px));opacity:.5}22%,100%{transform:translateX(var(--gw,240px));opacity:0}}
 @media (prefers-reduced-motion:reduce){.q-ctl,.q-glint{animation:none !important}.q-glint{opacity:0 !important}}
-@media (max-width:78px){.q-ctl,.q-glint{animation:none !important}.q-glint{opacity:0 !important}}
+@media (max-width:388px){.q-ctl,.q-glint{animation:none !important}.q-glint{opacity:0 !important}}
 
 
 .q-freeze{animation:q-freeze 12s ease-in-out 300ms infinite both;transform-box:fill-box;transform-origin:center}
 @keyframes q-freeze{0%{opacity:.08;transform:scale(1.1)}22%{opacity:1;transform:scale(1)}74%{opacity:1;transform:scale(1)}100%{opacity:.08;transform:scale(1.03)}}
 
-@media (max-width:600px){
+@media (max-width:388px){
   .q-anim,[class^="q-"],[class*=" q-"]{animation:none !important}
   .q-type-anim{display:none !important}
   .q-type-static{display:inline !important}

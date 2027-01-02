@@ -890,3 +890,17 @@ Feedback: «вот эти игрушки поправь» (скриншот ни
   - strip-тайлы v100 — `max-width:78px` (в `controlCss` и `stripSnowCss`); socials v15 — full 600px, тайлы 100px (`css(mobileW)`).
 - **Версии:** `hero-card-{dark,light}-v105` (149 841/149 598 Б), `strip-*-v100`, `socials-*-v15`, `techstack-{dark,light}-v6` (935 785/978 460 Б), `about-{dark,light}-v8` (128 331/128 564 Б), `projects-*-v16` (~278–279 КБ), `activity-{dark,light}-v8` (325 849/325 812 Б) + `docs/activity.html` (641 199 Б), `index.html` (506 443 Б). Старые версии удалены; README, `data/readme-*.html`, workflow `activity.yml` и `data/readme-monitor.html` переведены на новые версии.
 - **Проверки:** все 44 ассета README — XML well-formed, 0 дублей id, 0 пропавших; в каждом новом ассете присутствует `@media (max-width:…)`; activity QA — `ALL CHECKS PASSED` (v8; WARN dark leg2-pct 2.19 как прежде); десктопный вид не менялся.
+
+### Banner v9.27 — fix desktop animations: calibrated mobile width thresholds (02.01.2027)
+
+Обратная связь: «А у меня пропали анимации на компе».
+
+- **Причина:** в v9.26 мобильные пороги (`max-width:600px` для полноширинных баннеров, `300px` для projects, `100px` для socials, `78px` для strip) были взяты с запасом. На живом профиле ширина картинок зависит от CSS-вьюпорта GitHub: при окне ≥1280 — 846px, при 1024 — 590px, при 1050 — 616px, при 1000 — 566px. На ноутбуках/окнах ≤~1035 CSS px (например, 1366 при масштабе 150%) полноширинные баннеры становились 530–590px < 600 → медиа-запрос ошибочно выключал анимации на десктопе. Проекты (2×295 при 1024 ≤300) и тайлы socials/strip тоже попадали под пороги.
+- **Решение:** пороги откалиброваны по реальным замерам ширин картинок (Chromium, живой профиль) между телефоном (вьюпорт 460 CSS px) и минимальным десктопным расположением (вьюпорт 768 CSS px):
+  - полноширинные hero-card/hero, techstack, about, activity: телефон 378px, десктоп минимум 398px → **`max-width:388px`**;
+  - projects (половины 50%): телефон 189px, десктоп минимум 199px → **`max-width:194px`**;
+  - socials — индивидуальный порог на тайл: bg-a / gap-discord **73.88px**, telegram **75.67px**, gap-telegram / gap-channel **4.555px**, channel **92.98px**, discord **57.44px**;
+  - strip — индивидуальный порог на тайл: bg-a **24.16px**, bg-b **13.2px**, contact **59.28px**, cpp **35.57px**, csharp **36px**, java **49.71px**, projects **80.23px**, python **46.49px**, rust **38.3px**.
+  - В Chromium ширина в media-query внутри SVG-картинки округляется до целого CSS px; пороги проверены с учётом округления.
+- **Версии:** `hero-card-{dark,light}-v106` (149 842/149 599 Б), `strip-*-v101`, `socials-*-v16`, `about-{dark,light}-v9` (128 331/128 564 Б), `projects-*-v17` (~278–279 КБ), `techstack-{dark,light}-v7` (935 785/978 460 Б), `activity-{dark,light}-v9` (325 657/325 620 Б) + `docs/activity.html` (640 815 Б), `tools/activity/index.html` (506 443 Б). Старые версии удалены; README, `data/readme-*.html`, `data/readme-monitor.html` и `.github/workflows/activity.yml` обновлены. Свежий `data.json` из авто-коммита `2ef15e6` влит в пересборку.
+- **Проверки:** все 44 ассета README — XML well-formed, 0 дублей id, 0 пропавших; probe-тест в Chromium на всех 22 light-ассетах: на телефонной ширине (460px-вьюпорта) media-правило срабатывает у всех, на десктопной (768px) — ни у одного; покадровое сравнение (1.5 с) реальных SVG: hero-card, techstack, activity, about, projects-left, socials-bg-a на телефоне статичны, на десктопе анимируются; activity QA — `ALL CHECKS PASSED` (WARN dark leg2-pct 2.19 как прежде).
