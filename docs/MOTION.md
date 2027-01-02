@@ -577,3 +577,8 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - **Tech stack v5:** new keyframes `q-ico-bob` (icon groups `g.q-ico-anim`: rotate −5°…5°, translateY −1…1 px, alternate, 3.2–4.8 s, staggered `--idel`), `q-lbl-in` (label groups `g.q-lbl-anim`: opacity 0→1, translateX −6→0 px, 420 ms, delay chip+80 ms) and `q-lbl-breathe` (opacity .82→1, alternate, 3.8–5.2 s, `--bph`); 19 icon + 19 label groups per theme, `transform-box: fill-box`, reduced-motion blanket rule still disables every `q-*` class; 154 animated nodes.
 - **About v7, Projects v15, Socials v14:** motion unchanged (about 21 keyframes, projects 17 `j-*` keyframes, socials 18 keyframes).
 - **Assets:** `hero-card-*-v104.svg`, `strip-*-v99.svg`, `techstack-*-v5.svg`, `about-*-v7.svg`, `projects-*-v15.svg`, `socials-*-v14.svg`; README/data readme blocks updated.
+
+## Appendix — Banner v9.26 motion — mobile lite mode
+
+- Every README SVG now carries a `@media (max-width: Npx)` block that disables animations (`animation:none!important`) below phone width: 600px for full-width banners (hero-card/hero, techstack v6, about v8, activity v8), 300px for projects v16 halves, 100px for socials v15 tiles, 78px for strip v100 tiles. Hero also swaps the SMIL typewriter for the static slogan under 600px.
+- Desktop motion is unchanged (hero 28 keyframes/143 nodes, techstack 25/154, about 22/85, projects 17/225 per half, activity 19/204, socials 19 per document, strip snow + control); `prefers-reduced-motion` rules unchanged.

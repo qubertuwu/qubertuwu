@@ -535,5 +535,6 @@ export const STYLE = `<style>
 .qa-hit:hover .qa-hov,.qa-hit:active .qa-hov,.qa-hit:focus-visible .qa-hov{opacity:1}
 .qa-hit:focus-visible .qa-hov{stroke-width:2.6}
 .qa-hit:active .qa-hov{fill:rgba(255,255,255,.18)}
+@media (max-width:600px){.qa-tw,.qa-dot,.qa-fl,.qa-fl2,.qa-fl3,.qa-sp,.qa-sheen,.qa-run,.qa-shim,.qa-swirl,.qa-fall,.qa-flick,.qa-halo,.qa-sway,.qa-sway2,.qa-breath,.qa-today,.qa-aur,.qa-bubble{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.qa-tw,.qa-dot,.qa-fl,.qa-fl2,.qa-fl3,.qa-sp,.qa-sheen,.qa-run,.qa-shim,.qa-swirl,.qa-fall,.qa-flick,.qa-halo,.qa-sway,.qa-sway2,.qa-breath,.qa-today,.qa-aur,.qa-bubble{animation:none!important}}
 </style>`;

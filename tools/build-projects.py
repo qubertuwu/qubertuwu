@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the animated Projects README banner (dark + light, v15).
+"""Build the animated Projects README banner (dark + light, v16).
 
 Redesign in the About me v5 / Tech stack v3 language: 840x450 canvas with a
 10px transparent strip on top (iced glass window 840x440, r28), deep winter
@@ -36,7 +36,7 @@ sparkle stars.
 v15: unified light glass theme (v9.25) — blue ice base gradient
 (#E4F4FF -> #C4E8FF -> #9FD9F8), translucent glass cards/chips
 (not pure #FFFFFF), stronger navy outlines and blue frost; renamed
-outputs to v15 (about defs now come from about-*-v7.svg).
+outputs to v16 (about defs now come from about-*-v8.svg).
 v14: much denser snowfall (72 drifting dots in three layers plus 28 falling
 crystal snowflakes), and the banner is also emitted as two seamless 420 px
 halves (projects-{dark,light}-{left,right}-v14.svg) so the README can wrap the
@@ -47,7 +47,7 @@ chips and links) shaped by tools/shape-projects-text.py.  Village defs
 (q-horizon, q-bg-decor, q-pine, q-gift, ...) are reused from the generated
 About v5 asset of the same theme so both banners stay pixel-consistent.
 
-Writes assets/projects-{dark,light}-v15.svg, -left/-right halves and data/readme-projects.html.
+Writes assets/projects-{dark,light}-v16.svg, -left/-right halves and data/readme-projects.html.
 CSS keyframes only; no fonts, scripts, SMIL or external resources.
 """
 import json
@@ -59,9 +59,9 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "assets")
-VER = "v15"
+VER = "v16"
 TEXT = json.load(open(os.path.join(ROOT, "data/projects-text-shapes.json"), encoding="utf-8"))
-ABOUT = {t: open(os.path.join(OUT, "about-%s-v7.svg" % t), encoding="utf-8").read()
+ABOUT = {t: open(os.path.join(OUT, "about-%s-v8.svg" % t), encoding="utf-8").read()
          for t in ("dark", "light")}
 
 TITLE = "Qubert — Projects"
@@ -200,6 +200,7 @@ CSS = (
     "@keyframes j-glint{0%{opacity:0;transform:translateX(0)}3%{opacity:.32}15%{opacity:.32;transform:translateX(var(--gw,420px))}21%,100%{opacity:0;transform:translateX(var(--gw,420px))}}"
     "@keyframes j-shim{from{opacity:.38}to{opacity:.92}}"
     "@keyframes j-freeze{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}"
+    "@media (max-width:300px){.j-bg,.j-scene,.j-card,.j-cap,.j-pop,.j-snow-a,.j-snow-b,.j-snow-c,.j-fall,.j-tw,.j-twinkle,.j-fairy,.j-glow,.j-star,.j-glint,.j-shim,[class^='j-'],[class*=' j-']{animation:none!important}.j-glint{opacity:0}}"
     "@media (prefers-reduced-motion:reduce){.j-bg,.j-scene,.j-card,.j-cap,.j-pop,.j-snow-a,.j-snow-b,.j-snow-c,.j-fall,.j-tw,.j-twinkle,.j-fairy,.j-glow,.j-star,.j-glint,.j-shim,[class^='j-'],[class*=' j-']{animation:none!important}.j-glint{opacity:0}}"
 )
 

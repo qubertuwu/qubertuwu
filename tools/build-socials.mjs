@@ -595,7 +595,7 @@ function animatedPill(T, s, i) {
 }
 
 // ---- SVG builders ----
-const css = () => `
+const css = (mobileW = 600) => `
 .q-scene{animation:q-scenein 520ms ease both}
 .q-pop{animation:q-pop 560ms cubic-bezier(.22,.8,.24,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
 .q-medin{animation:q-medin 460ms cubic-bezier(.22,.8,.24,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
@@ -633,6 +633,7 @@ const css = () => `
 @keyframes q-drift{from{transform:translate(0,0)}to{transform:translate(12px,-7px)}}
 @keyframes q-twinkle{from{opacity:.15}to{opacity:.9}}
 @keyframes q-pglint{0%{transform:translateX(0);opacity:0}7%{opacity:.7}22%{transform:translateX(1100px);opacity:.7}31%,100%{transform:translateX(1100px);opacity:0}}
+@media (max-width:${mobileW}px){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}
 @media (prefers-reduced-transparency:reduce){.q-glass{fill-opacity:1}}
 `;
@@ -663,7 +664,7 @@ function buildTile(T, tile) {
   const idx = social ? SOCIALS.indexOf(social) : 0;
   const decorSide = tile.kind === 'bg' && tile.x1 - tile.x0 >= 100 ? (tile.x0 < W / 2 ? 'left' : 'right') : null;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${FH}" viewBox="${tile.x0} 0 ${w} ${FH}"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'}>
-<defs><clipPath id="s-tile">${tileClip(tile)}</clipPath>${defs(T, social ? [social.label] : [], social, false, decorSide)}<style><![CDATA[${css()}]]></style></defs>
+<defs><clipPath id="s-tile">${tileClip(tile)}</clipPath>${defs(T, social ? [social.label] : [], social, false, decorSide)}<style><![CDATA[${css(100)}]]></style></defs>
 <g transform="translate(0 ${PAD_TOP})"><g clip-path="url(#s-tile)">
 <g class="q-anim q-bg">${bgMarkup(T, decorSide)}</g>
 ${social ? `<g class="q-anim q-pop" style="--d:${60 + idx * 80}ms"><g class="q-anim q-float" style="--fd:${(4.8 + idx * 0.6).toFixed(1)}s;--fl:${(-idx * 0.9).toFixed(1)}s">${pillSvg(T, social, idx)}</g></g>` : ''}
@@ -674,7 +675,7 @@ ${rimMarkup(T)}
 </svg>`;
 }
 
-const TILE_VER = 'v14';
+const TILE_VER = 'v15';
 
 function readmeImg(name, pct, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light-${TILE_VER}.svg"><img src="assets/${name}-dark-${TILE_VER}.svg" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;
