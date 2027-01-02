@@ -645,7 +645,7 @@ const css = (mobileW = 388) => `
 @keyframes q-drift{from{transform:translate(0,0)}to{transform:translate(12px,-7px)}}
 @keyframes q-twinkle{from{opacity:.15}to{opacity:.9}}
 @keyframes q-pglint{0%{transform:translateX(0);opacity:0}7%{opacity:.7}22%{transform:translateX(1100px);opacity:.7}31%,100%{transform:translateX(1100px);opacity:0}}
-@media (max-width:${mobileW}px){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}
+@media (max-width:${mobileW}px){.q-anim,[class^="q-"],[class*=" q-"]{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;animation-fill-mode:none!important}}
 @media (prefers-reduced-motion:reduce){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}
 @media (prefers-reduced-transparency:reduce){.q-glass{fill-opacity:1}}
 `;
@@ -687,7 +687,7 @@ ${rimMarkup(T)}
 </svg>`;
 }
 
-const TILE_VER = 'v16';
+const TILE_VER = 'v17';
 
 function readmeImg(name, pct, alt) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light-${TILE_VER}.svg"><img src="assets/${name}-dark-${TILE_VER}.svg" width="${pct}" align="top" alt="${esc(alt)}"></picture>`;

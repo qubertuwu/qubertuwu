@@ -589,3 +589,9 @@ All v9 social motion is unchanged (scene/background intro, two drifting radial g
 - New cutoffs (CSS px of the rendered image): full banners (hero-card/hero, about, techstack, activity) **388**; projects halves **194**; socials tiles — bg-a/gap-discord 73.88, telegram 75.67, gap-telegram/gap-channel 4.555, channel 92.98, discord 57.44; strip tiles — bg-a 24.16, bg-b 13.2, contact 59.28, cpp 35.57, csharp 36, java 49.71, projects 80.23, python 46.49, rust 38.3.
 - Chromium rounds the image viewport width used by media queries to whole CSS px; all phone cases still match and all desktop cases stay above the cutoffs (verified with per-asset probes and frame-diff runs). Desktop keyframes/animations are unchanged; `prefers-reduced-motion` rules unchanged.
 - Assets: hero-card v106, strip v101, socials v16, about v9, projects v17, techstack v7, activity v9.
+
+## Appendix — Banner v9.28 motion — Firefox-safe mobile pause
+
+- Firefox bug: `animation:none` (or animation-name/play-state changes) inside a false width-based `@media (max-width:…)` in an SVG-as-image freezes CSS animations at their first keyframe, hiding intro elements that start at `opacity:0`.
+- All six generators now neutralize animations inside width media queries with longhands instead: `animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;animation-fill-mode:none!important`. Desktop (query false) keeps full motion; phone (query true) renders base styles statically with all content visible. Hero's static slogan swap rules remain. `prefers-reduced-motion` blocks keep `animation:none!important` and stay last.
+- Assets: hero-card v107, strip v102, socials v17, about v10, projects v18, techstack v8, activity v10. Thresholds unchanged from v9.27 (388/194/per-tile).

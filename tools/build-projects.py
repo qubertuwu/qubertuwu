@@ -47,7 +47,7 @@ chips and links) shaped by tools/shape-projects-text.py.  Village defs
 (q-horizon, q-bg-decor, q-pine, q-gift, ...) are reused from the generated
 About v5 asset of the same theme so both banners stay pixel-consistent.
 
-Writes assets/projects-{dark,light}-v17.svg, -left/-right halves and data/readme-projects.html.
+Writes assets/projects-{dark,light}-v18.svg, -left/-right halves and data/readme-projects.html.
 CSS keyframes only; no fonts, scripts, SMIL or external resources.
 """
 import json
@@ -59,9 +59,9 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "assets")
-VER = "v17"
+VER = "v18"
 TEXT = json.load(open(os.path.join(ROOT, "data/projects-text-shapes.json"), encoding="utf-8"))
-ABOUT = {t: open(os.path.join(OUT, "about-%s-v9.svg" % t), encoding="utf-8").read()
+ABOUT = {t: open(os.path.join(OUT, "about-%s-v10.svg" % t), encoding="utf-8").read()
          for t in ("dark", "light")}
 
 TITLE = "Qubert — Projects"
@@ -200,7 +200,7 @@ CSS = (
     "@keyframes j-glint{0%{opacity:0;transform:translateX(0)}3%{opacity:.32}15%{opacity:.32;transform:translateX(var(--gw,420px))}21%,100%{opacity:0;transform:translateX(var(--gw,420px))}}"
     "@keyframes j-shim{from{opacity:.38}to{opacity:.92}}"
     "@keyframes j-freeze{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}"
-    "@media (max-width:194px){.j-bg,.j-scene,.j-card,.j-cap,.j-pop,.j-snow-a,.j-snow-b,.j-snow-c,.j-fall,.j-tw,.j-twinkle,.j-fairy,.j-glow,.j-star,.j-glint,.j-shim,[class^='j-'],[class*=' j-']{animation:none!important}.j-glint{opacity:0}}"
+    "@media (max-width:194px){.j-bg,.j-scene,.j-card,.j-cap,.j-pop,.j-snow-a,.j-snow-b,.j-snow-c,.j-fall,.j-tw,.j-twinkle,.j-fairy,.j-glow,.j-star,.j-glint,.j-shim,[class^='j-'],[class*=' j-']{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;animation-fill-mode:none!important}.j-glint{opacity:0}}"
     "@media (prefers-reduced-motion:reduce){.j-bg,.j-scene,.j-card,.j-cap,.j-pop,.j-snow-a,.j-snow-b,.j-snow-c,.j-fall,.j-tw,.j-twinkle,.j-fairy,.j-glow,.j-star,.j-glint,.j-shim,[class^='j-'],[class*=' j-']{animation:none!important}.j-glint{opacity:0}}"
 )
 

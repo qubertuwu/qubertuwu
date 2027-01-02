@@ -815,7 +815,7 @@ const controlCss = (mobileW = 388) => `.q-ctl{transform-box:fill-box;transform-o
 .q-glint{opacity:0;animation:q-glint var(--gs,7.4s) linear infinite;animation-delay:var(--gd,0s)}
 @keyframes q-glint{0%{transform:translateX(-30px);opacity:0}5%{opacity:.5}16%{transform:translateX(var(--gw,240px));opacity:.5}22%,100%{transform:translateX(var(--gw,240px));opacity:0}}
 @media (prefers-reduced-motion:reduce){.q-ctl,.q-glint{animation:none !important}.q-glint{opacity:0 !important}}
-@media (max-width:${mobileW}px){.q-ctl,.q-glint{animation:none !important}.q-glint{opacity:0 !important}}
+@media (max-width:${mobileW}px){.q-ctl,.q-glint{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;animation-fill-mode:none!important}.q-glint{opacity:0 !important}}
 `;
 
 function css() {
@@ -877,7 +877,7 @@ ${controlCss()}
 @keyframes q-freeze{0%{opacity:.08;transform:scale(1.1)}22%{opacity:1;transform:scale(1)}74%{opacity:1;transform:scale(1)}100%{opacity:.08;transform:scale(1.03)}}
 
 @media (max-width:388px){
-  .q-anim,[class^="q-"],[class*=" q-"]{animation:none !important}
+  .q-anim,[class^="q-"],[class*=" q-"]{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;animation-fill-mode:none!important}
   .q-type-anim{display:none !important}
   .q-type-static{display:inline !important}
 }
@@ -1872,7 +1872,7 @@ const STRIP_SNOW = (() => {
 const stripSnowCss = (mobileW = 388) => `.q-strip-fall{animation:q-strip-fall var(--fd,9s) linear infinite;animation-delay:var(--dl,0s)}
 @keyframes q-strip-fall{from{transform:translateY(-32px)}to{transform:translateY(104px)}}
 @media (prefers-reduced-motion:reduce){.q-anim{animation:none !important}}
-@media (max-width:${mobileW}px){.q-anim{animation:none !important}}`;
+@media (max-width:${mobileW}px){.q-anim{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;animation-fill-mode:none!important}}`;
 function stripSnow(T, tile) {
   const colors = { far: T.flakeFar, mid: T.flakeMid, near: T.flakeNear };
   const op = { far: 0.46, mid: 0.68, near: 0.9 };
@@ -1910,8 +1910,8 @@ ${frameMarkup(T)}
 
 // ---- README block ----
 const ALT_CARD = 'Qbert — Full-stack developer. Any whim — for the right price.';
-const README_VER = '-v101';
-const CARD_VER = '-v106';  // cache-bust: v9.27 calibrated mobile width threshold (388px) — desktop unaffected
+const README_VER = '-v102';
+const CARD_VER = '-v107';  // cache-bust: v9.27 calibrated mobile width threshold (388px) — desktop unaffected
 function readmeImg(name, widthAttr, alt, ver = README_VER) {
   return `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${name}-light${ver}.svg"><img src="assets/${name}-dark${ver}.svg" width="${widthAttr}" align="top"${alt ? ` alt="${alt}"` : ' alt=""'}></picture>`;
 }

@@ -624,7 +624,7 @@ const CSS = `
 @keyframes q-cflame{0%{transform:scaleY(1) skewX(0deg)}100%{transform:scaleY(1.14) skewX(3deg)}}
 .q-ember{animation:q-ember 2.8s linear infinite}
 @keyframes q-ember{0%{transform:translate(0,0);opacity:0}12%{opacity:.95}70%{opacity:.75}100%{transform:translate(-4px,-34px);opacity:0}}
-@media (max-width:388px){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}
+@media (max-width:388px){.q-anim,[class^="q-"],[class*=" q-"]{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;animation-fill-mode:none!important}}
 @media (prefers-reduced-motion:reduce){.q-anim,[class^="q-"],[class*=" q-"]{animation:none!important}}
 `;
 
@@ -1050,7 +1050,7 @@ function pruneDefs(svg) {
   return svg.replace(m[0], `<defs>${defs}</defs>`);
 }
 
-const VER = 'v9';
+const VER = 'v10';
 const ALT = 'About me: 18-year-old full-stack developer. Programs and utilities for Windows and Linux. Web design, 3D models, automation and AI control.';
 const outDir = `${ROOT}assets/`;
 for (const [name, T] of Object.entries(THEMES)) {
